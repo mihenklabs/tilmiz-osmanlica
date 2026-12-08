@@ -28,7 +28,7 @@ Arapça uygulamasının mantığı burada geçerli değil: hedef **okumayı çö
   - `sentences.json`: 99 kısa cümle (her harf düzeyinde 10+; 1. düzeyde yalnızca 2, o düzeyde “Cümle oku” kapalı) `[osm, okunuş, bugünkü Türkçe]`; okuma metinlerinin cümleleri de cümle havuzuna katılır. Okunuş boşluklarla kelime kelime eşleşir (test denetler).
   - `texts.json`: 7 kısa okuma metni.
 - `app.config.json`: ad, geliştirici, repo `tilmiz-osmanlica`, paket `io.github.mihenklabs.tilmiz.osmanlica` (öneri), tema rengi. `{{APP_NAME}}` vb. derlemede doldurulur.
-- `tools/build.mjs` → `dist/tilmiz-osmanlica.html` (tek dosya; testler bunu açar) ve `dist/site/` (PWA). `tools/serve.mjs` yerel sunucu (8093; `.claude/launch.json` "site"). Not: yerelde yeni derlemeyi görmek için tarayıcıda service worker'ı ve önbelleği temizlemek gerekebilir. `tools/icons.mjs` simgeleri bağımlılıksız üretir.
+- `tools/build.mjs` → `dist/tilmiz-osmanlica.html` (tek dosya, ~500 KB; Amiri Arapça ve Rubik yazı tipleri base64 gömülü, çift tıklayınca internetsiz açılır; testler de bunu açar) ve `dist/site/` (PWA). `tools/serve.mjs` yerel sunucu (8093; `.claude/launch.json` "site"). Not: yerelde yeni derlemeyi görmek için tarayıcıda service worker'ı ve önbelleği temizlemek gerekebilir. `tools/icons.mjs` simgeleri bağımlılıksız üretir.
 - `test/`: node:test + jsdom, `npm test` (21 test). Git pre-commit kancası `.githooks/pre-commit` (bu depoda `core.hooksPath` ayarlı). Git kimliği depo düzeyinde "Mihenk Labs" (Tilmiz'deki gibi).
 - Node bash'te PATH'te değil: `export PATH="/c/Program Files/nodejs:$PATH"`. Windows'ta Python ile dosya yazarken `newline=""`.
 

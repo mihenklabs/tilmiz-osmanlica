@@ -32,8 +32,15 @@ const names = s => s.replaceAll("{{APP_NAME}}", cfg.name).replaceAll("{{APP_SHOR
 // JSON'u <script> içine güvenle koy
 const safe = s => s.replace(/<\/(script)/gi, "<\\/$1");
 
-export function buildStandalone(p = loadParts()) {
-  const head = `<style>\n${p.css}</style>\n`;
+// Tek dosya sürümünde yazı tipleri dosyanın içine gömülür (çift tıklayınca internetsiz ve doğru görünsün).
+// Amiri'nin yalnızca Arapça harf alt kümesi gerekir; Latin metin Rubik ile yazılır.
+function embeddedFonts() {
+  const css = read("src/fonts/fonts.css");
+  return css.split("@font-face").filter(b => /amiri-arabic|rubik-latin/.test(b)).map(b => "@font-face" + b.replace(/url\(fonts\/([^)]+)\)/, (m, f) => `url(data:font/woff2;base64,${fs.readFileSync(r("src/fonts/" + f)).toString("base64")})`)).join("");
+}
+
+export function buildStandalone(p = loadParts(), fonts = true) {
+  const head = `<style>\n${fonts ? embeddedFonts() : ""}${p.css}</style>\n`;
   const dataTags = p.order.map(k => `<script type="application/json" id="${k}">${safe(p.data[k])}</script>\n`).join("");
   return names(fill(p.tpl, head, dataTags + `<script>\n${p.js}</script>\n`));
 }
