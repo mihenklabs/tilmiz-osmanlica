@@ -1,0 +1,118 @@
+// Derleme: src/ + data/ → dist/
+//   dist/<repo>.html : tek dosya (her şey gömülü; testler bunu açar, yazı tipleri gömülmez)
+//   dist/site/       : GitHub Pages / Play sürümü (PWA; veri içerik özetli ayrı dosyalarda, service worker önbelleği otomatik sürümlenir)
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const r = p => path.join(root, p);
+const read = p => fs.readFileSync(r(p), "utf8");
+const hash = s => crypto.createHash("sha256").update(s).digest("hex").slice(0, 10);
+const cfg = JSON.parse(read("app.config.json"));
+const pkgVersion = JSON.parse(read("package.json")).version;
+
+export function loadParts() {
+  const tpl = read("src/index.html");
+  const css = read("src/style.css");
+  const js = read("src/app.js");
+  const order = JSON.parse(read("data/_order.json"));
+  const data = {};
+  for (const k of order) data[k] = JSON.stringify(JSON.parse(read("data/" + k + ".json")));
+  return { tpl, css, js, order, data };
+}
+
+const fill = (tpl, head, scripts) => tpl.replace("<!-- @head -->\n", head).replace("<!-- @scripts -->\n", scripts);
+const names = s => s.replaceAll("{{APP_NAME}}", cfg.name).replaceAll("{{APP_SHORT}}", cfg.shortName).replaceAll("{{DEV_NAME}}", cfg.developer)
+  .replaceAll("{{GITHUB_USER}}", cfg.githubUser).replaceAll("{{REPO}}", cfg.repo).replaceAll("{{PACKAGE_ID}}", cfg.packageId)
+  .replaceAll("{{THEME_COLOR}}", cfg.themeColor).replaceAll("{{TAGLINE}}", cfg.tagline)
+  .replaceAll("{{CONTACT_EMAIL}}", cfg.contactEmail || "").replaceAll("{{VERSION}}", pkgVersion);
+
+// JSON'u <script> içine güvenle koy
+const safe = s => s.replace(/<\/(script)/gi, "<\\/$1");
+
+export function buildStandalone(p = loadParts()) {
+  const head = `<style>\n${p.css}</style>\n`;
+  const dataTags = p.order.map(k => `<script type="application/json" id="${k}">${safe(p.data[k])}</script>\n`).join("");
+  return names(fill(p.tpl, head, dataTags + `<script>\n${p.js}</script>\n`));
+}
+
+export function buildSite(out = r("dist/site"), p = loadParts()) {
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(path.join(out, "data"), { recursive: true });
+  const files = [];
+  const emit = (rel, content) => { const f = path.join(out, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, content); files.push(rel.replace(/\\/g, "/")); return rel; };
+
+  const dataUrls = {};
+  for (const k of p.order) dataUrls[k] = emit(`data/${k}.${hash(p.data[k])}.json`, p.data[k]);
+  const js = names(p.js);
+  const jsName = emit(`app.${hash(js)}.js`, js);
+
+  // Yazı tipleri yerelde (çevrimdışı, üçüncü tarafa istek yok)
+  const fontCss = read("src/fonts/fonts.css");
+  for (const f of fs.readdirSync(r("src/fonts"))) if (/\.(woff2|txt)$/.test(f)) emit("fonts/" + f, fs.readFileSync(r("src/fonts/" + f)));
+
+  // PWA statik dosyaları (sw.js ayrıca sürümlenir)
+  const pwa = r("src/pwa");
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  for (const f of walk(pwa)) {
+    const rel = path.relative(pwa, f);
+    if (rel === "sw.js") continue;
+    const buf = fs.readFileSync(f);
+    emit(rel, /\.(html|webmanifest|md|json)$/.test(rel) ? names(buf.toString("utf8")) : buf);
+  }
+  emit("LICENSE", fs.readFileSync(r("LICENSE")));
+  emit(".nojekyll", "");
+
+  const boot = `<script>
+(function () {
+  var U = ${JSON.stringify(dataUrls)}, D = window.__TO_DATA = {};
+  var msg = function (t) { var a = document.getElementById("app"); if (a) a.innerHTML = '<p class="sub" style="padding-top:40px;text-align:center">' + t + "</p>"; };
+  Promise.all(Object.keys(U).map(function (k) { return fetch(U[k]).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { D[k] = j; }); }))
+    .then(function () { var s = document.createElement("script"); s.src = ${JSON.stringify(jsName)}; document.body.appendChild(s); })
+    .catch(function () { msg("Veriler yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile."); });
+})();
+// Güncelleme: yeni service worker devralınca uygulama arka plandaysa öne gelince yenilenir
+if ("serviceWorker" in navigator) {
+  var swHad = !!navigator.serviceWorker.controller, swNew = false;
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { if (swNew) location.reload(); else reg.update().catch(function () {}); } });
+    }).catch(function () {});
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", function () { if (!swHad) { swHad = true; return; } swNew = true; if (document.visibilityState !== "visible") location.reload(); });
+}
+</script>
+`;
+  const preload = Object.values(dataUrls).map(u => `<link rel="preload" href="${u}" as="fetch" crossorigin="anonymous">\n`).join("") + `<link rel="preload" href="${jsName}" as="script">\n`;
+  const siteUrl = `https://${cfg.githubUser}.github.io/${cfg.repo}/`;
+  const seoDesc = "Türkçe konuşanlar için ücretsiz, reklamsız Osmanlı Türkçesi: Osmanlı alfabesi, okuma ve yazım kuralları, aralıklı tekrarla kelimeler ve kısa okuma metinleri.";
+  const ld = { "@context": "https://schema.org", "@type": "WebApplication", name: cfg.name, url: siteUrl, applicationCategory: "EducationalApplication", operatingSystem: "Android, Web", inLanguage: "tr", description: seoDesc, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" }, author: { "@type": "Organization", name: cfg.developer } };
+  const pwaHead = `<meta name="theme-color" content="${cfg.themeColor}">
+<meta name="description" content="${seoDesc}">
+<link rel="canonical" href="${siteUrl}">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="${cfg.name}">
+<meta property="og:title" content="${cfg.name} – ücretsiz Osmanlıca öğren"><meta property="og:description" content="${seoDesc}"><meta property="og:url" content="${siteUrl}">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+${preload}`;
+  const head = pwaHead + `<style>\n${fontCss}${p.css}</style>\n`;
+  emit("index.html", names(fill(p.tpl, head, boot)));
+
+  const version = hash(files.slice().sort().map(f => f + ":" + hash(fs.readFileSync(path.join(out, f)))).join("|"));
+  const core = ["./", ...files.filter(f => !/\.(md|txt)$/.test(f) && f !== "LICENSE" && f !== ".nojekyll")];
+  emit("sw.js", names(read("src/pwa/sw.js")).replace("__VERSION__", version).replace("__CORE__", JSON.stringify(core)));
+  return { out, files, version };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  fs.mkdirSync(r("dist"), { recursive: true });
+  fs.writeFileSync(r("dist/" + cfg.repo + ".html"), buildStandalone());
+  const s = buildSite();
+  const size = f => (fs.statSync(f).size / 1024).toFixed(0) + " KB";
+  console.log("dist/" + cfg.repo + ".html", size(r("dist/" + cfg.repo + ".html")));
+  console.log("dist/site/ ", s.files.length, "dosya, sürüm", s.version, "· index.html", size(path.join(s.out, "index.html")));
+}

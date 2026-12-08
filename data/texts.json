@@ -1,0 +1,46 @@
+[
+{"t": "Mektep", "lv": 1, "s": [
+  ["بو بر مكتبدر.", "Bu bir mektebdir.", "Bu bir okuldur."],
+  ["مكتبده چوق طلبه وار.", "Mektebde çok talebe var.", "Okulda çok öğrenci var."],
+  ["معلم درس ويرييور.", "Muallim ders veriyor.", "Öğretmen ders veriyor."],
+  ["طلبه كتاب اوقويور.", "Talebe kitâb okuyor.", "Öğrenciler kitap okuyor."],
+  ["درس كوزلدر.", "Ders güzeldir.", "Ders güzeldir."]
+]},
+{"t": "Bizim ev", "lv": 1, "s": [
+  ["بزم او بيوكدر.", "Bizim ev büyükdür.", "Bizim ev büyüktür."],
+  ["اوده بابا، آنا و ايكى چوجق وار.", "Evde baba, ana ve iki çocuk var.", "Evde baba, anne ve iki çocuk var."],
+  ["قيز مكتبه كيدييور.", "Kız mektebe gidiyor.", "Kız okula gidiyor."],
+  ["اوغلان صو ايچييور.", "Oğlan su içiyor.", "Oğlan su içiyor."],
+  ["آقشام يمك يرز.", "Akşam yemek yeriz.", "Akşam yemek yeriz."]
+]},
+{"t": "Çarşıda", "lv": 1, "s": [
+  ["بن چارشويه كيتدم.", "Ben çarşuya gitdim.", "Ben çarşıya gittim."],
+  ["اكمك و الما آلدم.", "Ekmek ve elma aldım.", "Ekmek ve elma aldım."],
+  ["پاره ويردم.", "Para verdim.", "Para verdim."],
+  ["صوڭره اوه دوندم.", "Soñra eve döndüm.", "Sonra eve döndüm."]
+]},
+{"t": "Kış", "lv": 2, "s": [
+  ["قيش كلدى.", "Kış geldi.", "Kış geldi."],
+  ["هوا صوغوقدر.", "Hava soğukdur.", "Hava soğuktur."],
+  ["طاغلره قار ياغدى.", "Dağlara kar yağdı.", "Dağlara kar yağdı."],
+  ["چوجقلر چوق سويندى.", "Çocuklar çok sevindi.", "Çocuklar çok sevindi."],
+  ["بز اوده چاى ايچدك.", "Biz evde çay içdik.", "Biz evde çay içtik."]
+]},
+{"t": "İstanbul", "lv": 2, "s": [
+  ["استانبول بيوك بر شهردر.", "İstanbul büyük bir şehirdir.", "İstanbul büyük bir şehirdir."],
+  ["شهرده چوق جامع وار.", "Şehirde çok câmi var.", "Şehirde çok cami var."],
+  ["دڭز چوق كوزلدر.", "Deñiz çok güzeldir.", "Deniz çok güzeldir."],
+  ["قوشلر دڭز اوستنده اوچويور.", "Kuşlar deñiz üstünde uçuyor.", "Kuşlar denizin üstünde uçuyor."]
+]},
+{"t": "Bir mektup", "lv": 3, "s": [
+  ["عزيز دوستم،", "Azîz dostum,", "Sevgili dostum,"],
+  ["مكتوبڭزى آلدم.", "Mektûbuñuzu aldım.", "Mektubunuzu aldım."],
+  ["چوق ممنون اولدم.", "Çok memnûn oldum.", "Çok sevindim."],
+  ["سلام و دعا ايله.", "Selâm ve duâ ile.", "Selam ve dua ile."]
+]},
+{"t": "Atasözleri", "lv": 3, "s": [
+  ["طاملايه طاملايه كول اولور.", "Damlaya damlaya göl olur.", "Küçük birikimler zamanla büyür."],
+  ["آغاج ياشكن اكيلير.", "Ağaç yaşken eğilir.", "İnsan küçükken eğitilir."],
+  ["صاقلا صامانى كلير زمانى.", "Sakla samanı gelir zamanı.", "Gereksiz görünen şey bir gün işe yarar."]
+]}
+]

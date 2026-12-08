@@ -1,0 +1,17 @@
+{
+  "name": "tilmiz-osmanlica",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Türkçe konuşanlar için ücretsiz, reklamsız Osmanlı Türkçesi öğrenme uygulaması",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/build.mjs && node --test \"test/*.test.mjs\"",
+    "serve": "node tools/serve.mjs",
+    "icons": "node tools/icons.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1"
+  }
+}

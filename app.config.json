@@ -1,0 +1,11 @@
+{
+  "name": "Tilmiz Osmanlıca",
+  "shortName": "Osmanlıca",
+  "developer": "Mihenk Labs",
+  "githubUser": "mihenklabs",
+  "repo": "tilmiz-osmanlica",
+  "packageId": "io.github.mihenklabs.tilmiz.osmanlica",
+  "tagline": "Osmanlı Türkçesi: elifbâ, okuma kuralları, kelimeler ve kısa metinler.",
+  "themeColor": "#5A2A27",
+  "contactEmail": "mihenklabs@gmail.com"
+}
