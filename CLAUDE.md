@@ -25,7 +25,7 @@ Arapça uygulamasının mantığı burada geçerli değil: hedef **okumayı çö
   - `letters.json`: 34 işaret `[harf, ad, ses, sonrakine bağlanır mı 1/0, örnekler, not]`.
   - `lessons.json`: 20 ders: 8 harf dersi (`k: "alf"`, `L`: harfler; sorular koddan üretilir; **harf sırası buradan gelir**) + 12 kural dersi (`k: "kural"`, `q`, `c[0]` doğru cevap). Sorudaki “…” içindeki Osmanlıca ifade kartta büyük gösterilir (`splitQ`).
   - `words.json`: 209 kelimelik okuma havuzu `[osmanlıca, okunuş, bugünkü anlam, köken t/a/f/d, konu]`. Artık ilerleme kelime sırasına bağlı değil (yalnızca `S.werr` dizin kullanır; yine de sona eklemek iyi olur).
-  - `sentences.json`: 33 kısa cümle `[osm, okunuş, bugünkü Türkçe]`; okuma metinlerinin cümleleri de cümle havuzuna katılır. Okunuş boşluklarla kelime kelime eşleşir (test denetler).
+  - `sentences.json`: 99 kısa cümle (her harf düzeyinde 10+; 1. düzeyde yalnızca 2, o düzeyde “Cümle oku” kapalı) `[osm, okunuş, bugünkü Türkçe]`; okuma metinlerinin cümleleri de cümle havuzuna katılır. Okunuş boşluklarla kelime kelime eşleşir (test denetler).
   - `texts.json`: 7 kısa okuma metni.
 - `app.config.json`: ad, geliştirici, repo `tilmiz-osmanlica`, paket `io.github.mihenklabs.tilmiz.osmanlica` (öneri), tema rengi. `{{APP_NAME}}` vb. derlemede doldurulur.
 - `tools/build.mjs` → `dist/tilmiz-osmanlica.html` (tek dosya; testler bunu açar) ve `dist/site/` (PWA). `tools/serve.mjs` yerel sunucu (8093; `.claude/launch.json` "site"). Not: yerelde yeni derlemeyi görmek için tarayıcıda service worker'ı ve önbelleği temizlemek gerekebilir. `tools/icons.mjs` simgeleri bağımlılıksız üretir.
@@ -38,7 +38,7 @@ Arapça uygulamasının mantığı burada geçerli değil: hedef **okumayı çö
 - Bilinçli notlar: bazı yazılışlar başka kelime de okunur (او ev/o, كوز göz/güz, عالم âlim/âlem…); okuma sorusunda bu yüzden o/ö/u/ü değişimi seçenek yapılmaz. -yor eki iki yazılışla geçiyor (كليور / كيدييور), ikisi de dönemde var.
 
 ## Yapılabilecekler (kullanıcı kararı bekler)
-0. Cümle havuzunu büyütmek (asıl iş): her harf düzeyi için 15–20 kısa cümle; özellikle 1. düzeyde (yalnızca ا ب ت ن ى) cümle yok, 6–8. düzeyde az. Alt ajanla denetlet.
+0. Cümle havuzu 8 Aralık'ta 99'a çıkarıldı ve alt ajanla denetlendi (“بو مال.” argo anlamı yüzünden, “بابا يا آنا؟” doğal olmadığı için çıkarıldı). İstenirse düzey başına 20'ye çıkarılabilir; 1. düzeyde bu beş harfle doğal cümle neredeyse yok.
 0b. Konuşma tanıma: telefon Türkçe konuşmayı cihaz içinde tanıyabiliyorsa (SpeechRecognition, processLocally) sesli okumada otomatik kontrol; Tilmiz'deki `src/pron.js` örnek. Sunucu modu kullanılmaz.
 1. Yayın: GitHub deposu `mihenklabs/tilmiz-osmanlica`, Pages (Tilmiz'deki `.github/workflows/pages.yml` örnek alınabilir), kök sitede tanıtım, Play (TWA; ayrı paket ve imza anahtarı, kapalı test 12 testçi × 14 gün). Hepsi kullanıcı onayıyla.
 2. İçerik çoğaltma: daha çok kelime (yalnızca sona ekle), rika/nesih el yazısı örnekleri, tarih ve rakamlar (Arap rakamları ٠١٢٣), daha uzun metinler (telif süresi dolmuş eserlerden; kaynağı ve lisansı not edilerek).

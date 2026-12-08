@@ -155,9 +155,9 @@ function wordQ(i) {
   return { q: "Nasıl okunur?", show: w[0], opts: opts4(w[1], nearMiss(w[1], 3)), info: `${w[1]}: ${w[2]}`, say: w[1], word: i };
 }
 function sentQ(item) {
-  const [o, r, tr] = item.s, toks = r.split(" "), cands = shuffle(toks.map((t, i) => i).filter(i => /[a-zçğıöşü]{2,}/i.test(toks[i])));
+  const [o, r, tr] = item.s, toks = r.split(" "), cands = shuffle(toks.map((t, i) => i).filter(i => /[a-zçğıöşüâîûñ]{2,}/i.test(toks[i])));
   const wrong = [];
-  for (const i of cands) { const m = toks[i].match(/^(.*?)([.,!?؟]*)$/); for (const v of nearMiss(m[1], 2)) { const t2 = toks.slice(); t2[i] = v + m[2]; wrong.push(t2.join(" ")); } if (wrong.length >= 6) break; }
+  for (const i of cands) { const m = toks[i].match(/^(.*?)([.,!?؟]*)$/); for (const v of nearMiss(m[1], cands.length > 1 ? 2 : 3)) { const t2 = toks.slice(); t2[i] = v + m[2]; wrong.push(t2.join(" ")); } if (wrong.length >= 6) break; }
   return { q: "Bu cümle nasıl okunur?", show: o, long: true, opts: opts4(r, shuffle(wrong)), info: tr, say: r };
 }
 const wordsUpTo = g => W.map((w, i) => i).filter(i => LEVEL_W[i] <= g);
