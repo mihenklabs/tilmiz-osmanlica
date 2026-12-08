@@ -21,7 +21,7 @@ test("service worker: sürümlü önbellek, bütün çekirdek dosyalar listede",
   const core = JSON.parse(sw.match(/const CORE = (\[.*\]);/)[1]);
   for (const f of core) if (f !== "./") assert.ok(fs.existsSync(path.join(site, f)), f);
   assert.ok(core.some(f => /^app\.[0-9a-f]+\.js$/.test(f)));
-  assert.ok(core.filter(f => f.startsWith("data/")).length === 4);
+  assert.ok(core.filter(f => f.startsWith("data/")).length === 5);
 });
 
 test("üçüncü taraf isteği yok: index.html ve uygulama kodu dış kaynak yüklemez", () => {

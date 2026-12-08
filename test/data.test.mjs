@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readData } from "./helpers.mjs";
 
-const W = readData("words"), LET = readData("letters"), LES = readData("lessons"), TX = readData("texts");
+const SEN = readData("sentences"), W = readData("words"), LET = readData("letters"), LES = readData("lessons"), TX = readData("texts");
 const AR = /^[؀-ۿ‍\s،.؟!:]+$/;
 const LAT = /[؀-ۿ]/;
 // Osmanlıca imlâ kuralları: Arapça kef (ك, U+0643) ve ye (ي/ى); Farsça ک ve ی kullanılmaz.
@@ -57,6 +57,14 @@ test("dersler: her harf bir harf dersinde; sorular geçerli", () => {
       q.c.filter(isAr => /[؀-ۿ]/.test(isAr)).forEach(c => imla(c, L.id));
     }
   }
+});
+
+test("cümleler: okunuş kelime kelime eşleşir, imlâ", () => {
+  assert.ok(SEN.length >= 30);
+  SEN.forEach(([o, r, tr], i) => {
+    assert.match(o, AR); assert.ok(r && tr && !LAT.test(r) && !LAT.test(tr)); imla(o, "cümle #" + i);
+    assert.equal(o.split(" ").length, r.split(" ").length, `cümle #${i}: kelime sayıları eşit olmalı`);
+  });
 });
 
 test("metinler: okunuş kelime kelime eşleşir", () => {

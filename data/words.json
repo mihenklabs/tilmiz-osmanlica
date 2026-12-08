@@ -199,5 +199,13 @@
 ["عثمانلى", "Osmanlı", "Osmanlı", "t", "kultur"],
 ["استانبول", "İstanbul", "İstanbul", "d", "kultur"],
 ["مژده", "müjde", "müjde, iyi haber", "f", "kultur"],
-["بيچاره", "bîçâre", "çaresiz, zavallı", "f", "sifat"]
+["بيچاره", "bîçâre", "çaresiz, zavallı", "f", "sifat"],
+["مال", "mal", "mal", "a", "temel"],
+["بال", "bal", "bal", "t", "yiyecek"],
+["يل", "yel", "yel, rüzgâr", "t", "doga"],
+["اى", "ey", "ey (seslenme)", "f", "temel"],
+["يا", "yâ", "ya, veya", "f", "temel"],
+["اوزون", "uzun", "uzun", "t", "sifat"],
+["كيشى", "kişi", "kişi", "t", "insan"],
+["باشلامق", "başlamak", "başlamak", "t", "fiil"]
 ]

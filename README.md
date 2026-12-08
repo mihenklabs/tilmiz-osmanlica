@@ -1,6 +1,6 @@
 # Tilmiz Osmanlıca
 
-Türkçe konuşanlar için ücretsiz, reklamsız Osmanlı Türkçesi öğrenme uygulaması (PWA): Osmanlı alfabesi ve harf biçimleri, okuma ve yazım kuralları, aralıklı tekrarla kelimeler, kısa okuma metinleri. Kişisel veri toplamaz.
+Türkçe konuşanlar için ücretsiz, reklamsız Osmanlı Türkçesi öğrenme uygulaması (PWA): Osmanlı alfabesi ve harf biçimleri, okuma ve yazım kuralları, öğrenilen harflerle kelime ve cümle okuma antrenmanı, sesli okuma, kısa okuma metinleri. Kişisel veri toplamaz.
 
 ```
 npm install

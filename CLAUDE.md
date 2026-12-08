@@ -7,32 +7,39 @@ Kullanıcıyla Türkçe konuş. Bu, Mihenk Labs'ın Arapça öğreten **Tilmiz**
 - Hedef kitle 7+. Lisans GPL-3.0-or-later. Şifre ve anahtarlar asla dosyalara yazılmaz.
 - Yayın (GitHub deposu, Pages, Play) ancak kullanıcı ayrıca onay verince. 8 Aralık 2026 itibarıyla hiçbir şey yayınlanmadı; depo yalnızca yerelde.
 
+## Akış (8 Aralık 2026, kullanıcı kararı)
+Arapça uygulamasının mantığı burada geçerli değil: hedef **okumayı çözmek**, kelime ezberlemek değil. Bu yüzden kelime kartları, yıldız/aralıklı tekrar, günlük plan ve rozetler **çıkarıldı** (1. sürümde vardı, commit af33908). Basit kalsın.
+- **3 sekme:** Dersler · Antrenman · Gelişim; ⚙ Ayarlar üstte.
+- **Dersler** tek yol, sırayla açılır (geçmek: 8 sorudan 6). Önce 8 harf dersi, sonra 12 kural dersi. Harfler alfabe sırasıyla değil, **okumayı en çabuk açan sırayla**: 1) ا ب ت ن ى 2) ل م و ه لا 3) د ر ز 4) ك ق س ش 5) ج چ ح خ 6) پ ژ گ ڭ 7) ص ض ط ظ 8) ع غ ف ث ذ. Harf dersi: anlatım → harf tablosu (biçimler, ses, dinle, yalnızca bilinen harflerle örnek) → alıştırma (harf soruları + bilinen harflerle kelime okuma). Kilitli derse dokununca onayla açılır; Ayarlar → Ders kilidi kapatılabilir.
+- **Ana ilke:** kullanıcı bilmediği harfi görmez. Her kelime ve cümlenin düzeyi (`levelOf`) içindeki harflerin ders sırasından **otomatik** hesaplanır; antrenman yalnızca `level()` (başlanmış/geçilmiş son harf dersi) altındakileri gösterir. Test bunu 8 düzey için denetler.
+- **Antrenman:** Karışık (harf + kelime + cümle; zorlanılanlar daha sık), Harf → ses, Kelime oku, Cümle oku, Sesli okuma, Okuma metinleri (harfleri öğrenilince açılır).
+- **Benzer seçenekler:** harf sorularında aynı gövdeli harfler (`FAMILY`); okunuş sorularında `nearMiss` doğru okunuşu **yazılışla çelişecek** biçimde tek harf değiştirir (b/t/n/y, c/ç/h, d/z/r, s/ş, f/k/l, m/n, v/f; و ünlüsü → a/e/ı/i). k↔g, ı↔i, a↔e, o/ö/u/ü değiştirilmez: aynı Osmanlıca harf bunların hepsini gösterebildiği için seçenek doğru olabilirdi. Cümlede yalnızca bir kelime değişir.
+- **Sesli okuma:** kullanıcı okur ve kaydeder (MediaRecorder, yalnızca bellekte, sıradakinde silinir), kendi sesini ve doğru okunuşu dinler, “Doğru okudum / Zorlandım” der. Doğru okunuş cihazın **Türkçe TTS**’iyle Latin okunuştan seslendirilir (`forTTS` â/î/û/ñ'yi düzler); ses dosyası yok. Gizlilik politikasında mikrofon bölümü var.
+- **Basit uyarlama:** yıldız yok; `S.err[harf]` ve `S.werr[kelime]` (yanlışta +2, doğruda −1) karışık antrenmanda ağırlık olur, Gelişim’de “Zorlandığın harfler”.
+- XP, günlük XP hedefi, seri, 30 gün grafiği. Yedekle/geri yükle, sıfırla, tema, ses efektleri, titreşim, TTS aç/kapa.
+- localStorage anahtarı `tilmiz-osmanlica-v1` (değiştirme); kayıt `v: 2`; 1. sürüm kaydı `normalize` ile taşınır (kelime kartı/rozet alanları silinir, XP ve dersler kalır).
+
 ## Depo yapısı
 - `src/index.html` (şablon), `src/style.css`, `src/app.js` (bütün uygulama; veriyi `DATA("ad")` ile okur), `src/pwa/` (manifest, `sw.js` şablonu, privacy.html, simgeler), `src/fonts/` (Amiri + Rubik, OFL; Tilmiz'den kopya).
 - `data/*.json` (`data/_order.json` gömme sırası):
-  - `letters.json`: 34 işaret `[harf, ad, ses, sonrakine bağlanır mı 1/0, örnekler [[osm, okunuş, anlam]], not]`.
-  - `words.json`: 201 kelime `[osmanlıca, okunuş, bugünkü anlam, köken t/a/f/d, konu]`. **Kelime kimliği dizideki sıradır**: kullanıcı ilerlemesi (`S.p[id]`) buna bağlı, bu yüzden yeni kelimeler yalnızca **sona eklenir**, araya eklenmez, silinmez (silmek gerekirse yerine düzeltilmiş kayıt koy).
-  - `lessons.json`: 20 ders. 7 harf dersi (`k: "alf"`, `L`: harfler; sorular koddan üretilir) + 13 kural dersi (`k: "kural"`, `q`: sorular, `c[0]` doğru cevap). Sorudaki “…” içindeki Osmanlıca ifade kartta büyük gösterilir (`splitQ`).
-  - `texts.json`: 7 kısa okuma metni `[osm, okunuş, bugünkü Türkçe]`; okunuş boşluklarla kelime kelime eşleşir (test denetler).
-- `app.config.json`: ad, geliştirici, repo `tilmiz-osmanlica`, paket `io.github.mihenklabs.tilmiz.osmanlica` (henüz Play'de yok; öneri), tema rengi. `{{APP_NAME}}` vb. yer tutucular derlemede doldurulur.
-- `tools/build.mjs` → `dist/tilmiz-osmanlica.html` (tek dosya; testler bunu açar, yazı tipi gömülü değil) ve `dist/site/` (PWA; içerik özetli veri dosyaları, sürümlü service worker). `tools/serve.mjs` yerel sunucu (8093; `.claude/launch.json` "site"). `tools/icons.mjs` simgeleri bağımlılıksız üretir (bordo zemin, altın sekiz köşeli yıldız).
-- `test/`: node:test + jsdom. `npm test` derler ve 22 testi çalıştırır (veri biçimi ve imlâ kuralları, kelime tekrarı, ders kilidi, plan/öneri, seri, yedek, pratik, Gelişim, Ayarlar, site/SW, üçüncü taraf isteği yok). Git pre-commit kancası `.githooks/pre-commit` (etkinleştirmek: `git config core.hooksPath .githooks`; bu depoda ayarlandı).
+  - `letters.json`: 34 işaret `[harf, ad, ses, sonrakine bağlanır mı 1/0, örnekler, not]`.
+  - `lessons.json`: 20 ders: 8 harf dersi (`k: "alf"`, `L`: harfler; sorular koddan üretilir; **harf sırası buradan gelir**) + 12 kural dersi (`k: "kural"`, `q`, `c[0]` doğru cevap). Sorudaki “…” içindeki Osmanlıca ifade kartta büyük gösterilir (`splitQ`).
+  - `words.json`: 209 kelimelik okuma havuzu `[osmanlıca, okunuş, bugünkü anlam, köken t/a/f/d, konu]`. Artık ilerleme kelime sırasına bağlı değil (yalnızca `S.werr` dizin kullanır; yine de sona eklemek iyi olur).
+  - `sentences.json`: 33 kısa cümle `[osm, okunuş, bugünkü Türkçe]`; okuma metinlerinin cümleleri de cümle havuzuna katılır. Okunuş boşluklarla kelime kelime eşleşir (test denetler).
+  - `texts.json`: 7 kısa okuma metni.
+- `app.config.json`: ad, geliştirici, repo `tilmiz-osmanlica`, paket `io.github.mihenklabs.tilmiz.osmanlica` (öneri), tema rengi. `{{APP_NAME}}` vb. derlemede doldurulur.
+- `tools/build.mjs` → `dist/tilmiz-osmanlica.html` (tek dosya; testler bunu açar) ve `dist/site/` (PWA). `tools/serve.mjs` yerel sunucu (8093; `.claude/launch.json` "site"). Not: yerelde yeni derlemeyi görmek için tarayıcıda service worker'ı ve önbelleği temizlemek gerekebilir. `tools/icons.mjs` simgeleri bağımlılıksız üretir.
+- `test/`: node:test + jsdom, `npm test` (21 test). Git pre-commit kancası `.githooks/pre-commit` (bu depoda `core.hooksPath` ayarlı). Git kimliği depo düzeyinde "Mihenk Labs" (Tilmiz'deki gibi).
 - Node bash'te PATH'te değil: `export PATH="/c/Program Files/nodejs:$PATH"`. Windows'ta Python ile dosya yazarken `newline=""`.
-
-## Özellikler
-- 4 sekme: **Çalış** (kelime kartları + tek satır “Bugünün planı” / Hızlı başla / Ne çalışayım?), **Dersler** (harf dersleri + kurallar, sıradaki ders kartı), **Pratik** (harfleri tanı, harf biçimleri, kelime oku, kelime yaz, harf dizme, 7 okuma metni), **Gelişim** (Özet | Kelimelerim | Rozetler). Üstte ⚙ Ayarlar.
-- Kelime tekrarı Tilmiz kurallarıyla: kutu 1–8 (1 dk, 10 dk, 1, 3, 7, 16, 30, 60 gün), 1–4★, “Bilmiyorum”, doğru bilinen kelime o gün yeniden sorulmaz (`S.day.ok`), yanlış bilinen 3 kart sonra yeniden gelir (`RETRY_GAP`), yıldız ancak son çalışmadan farklı bir günde artar, yanlışta bir kademe düşer. Soru yönleri: Osm→Tr, Tr→Osm, okunuş.
-- Dersler sırayla açılır (bir dersi geçmek: 8 sorudan 6 doğru). Kilitli derse dokununca onayla açılabilir (`S.unl`); Ayarlar → Ders kilidi → “Kilidi kapat” (`S.set.seq=false`). Geçilen ders aralıklı tekrara girer (1, 3, 7, 16, 35, 60 gün), tekrarı gelince planda ve öneride çıkar.
-- XP, günlük XP hedefi, seri, 36 rozet. Yedekle/geri yükle (JSON dosyası ya da metin), sıfırla, tema (sistem/açık/koyu), ses efektleri, titreşim, otomatik geçiş.
-- localStorage anahtarı `tilmiz-osmanlica-v1` (değiştirme; yedekler `app: "tilmiz-osmanlica"` taşır). Service worker yalnızca `tilmiz-osmanlica-*` önbelleklerini siler (aynı kökendeki kardeş uygulamalara dokunmaz).
-- Sesli okuma yok (Osmanlıca TTS yok). İleride Latin okunuşu cihazın Türkçe sesiyle okutmak düşünülebilir.
 
 ## İçerik ve doğruluk
 - Bütün içerik bu proje için yazıldı (dış kaynak metni kopyalanmadı; lisans kaydı gerekmiyor). Yazılışlar 19. yy sonu – 20. yy başı basılı imlâyı izler; Arapça ك ve ي/ى, kelime sonunda ى (test denetler), sağır kef için ڭ.
-- 8 Aralık 2026: iki bağımsız alt ajan bütün veriyi gözden geçirdi; “kesin yanlış” bulunan her şey düzeltildi (ör. يلدز, اوغل, اكمك, “sağır kef” adı, kef'in y okunuşu, kalın/ince ünsüz kuralının yumuşatılması, iki doğru cevaplı sorular, fu'alâ kalıbı, ال okunuşunda “çoğunlukla”). Yine de yayından önce **bir Osmanlıca hocasının kontrolü önerilir**.
-- Bilinçli bırakılan notlar: bazı yazılışlar başka kelime de okunur (او ev/o, اوت evet/ot, كوز göz/güz, عالم âlim/âlem, علم ilim/alem, شكر şeker/şükür, ترك Türk/terk); yanlış seçenekler aynı yazılışı hiç göstermez, ama ileride kelime kartına “başka okunuşu” notu eklenebilir. -yor eki iki yazılışla geçiyor (كليور / كيدييور), ikisi de dönemde var.
+- Üç ayrı alt ajan denetimi (8 Aralık 2026) yapıldı; “kesin yanlış” bulunanlar düzeltildi. Yayından önce yine **bir Osmanlıca hocasının kontrolü önerilir**.
+- Bilinçli notlar: bazı yazılışlar başka kelime de okunur (او ev/o, كوز göz/güz, عالم âlim/âlem…); okuma sorusunda bu yüzden o/ö/u/ü değişimi seçenek yapılmaz. -yor eki iki yazılışla geçiyor (كليور / كيدييور), ikisi de dönemde var.
 
 ## Yapılabilecekler (kullanıcı kararı bekler)
+0. Cümle havuzunu büyütmek (asıl iş): her harf düzeyi için 15–20 kısa cümle; özellikle 1. düzeyde (yalnızca ا ب ت ن ى) cümle yok, 6–8. düzeyde az. Alt ajanla denetlet.
+0b. Konuşma tanıma: telefon Türkçe konuşmayı cihaz içinde tanıyabiliyorsa (SpeechRecognition, processLocally) sesli okumada otomatik kontrol; Tilmiz'deki `src/pron.js` örnek. Sunucu modu kullanılmaz.
 1. Yayın: GitHub deposu `mihenklabs/tilmiz-osmanlica`, Pages (Tilmiz'deki `.github/workflows/pages.yml` örnek alınabilir), kök sitede tanıtım, Play (TWA; ayrı paket ve imza anahtarı, kapalı test 12 testçi × 14 gün). Hepsi kullanıcı onayıyla.
 2. İçerik çoğaltma: daha çok kelime (yalnızca sona ekle), rika/nesih el yazısı örnekleri, tarih ve rakamlar (Arap rakamları ٠١٢٣), daha uzun metinler (telif süresi dolmuş eserlerden; kaynağı ve lisansı not edilerek).
 3. Mağaza görselleri ve og.png (Tilmiz'deki `tools/assets` örnek).

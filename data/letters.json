@@ -1,5 +1,5 @@
 [
-["ا", "elif", "a, e", 0, [["آت", "at", "at"], ["ال", "el", "el"], ["بابا", "baba", "baba"]], "Kelime başında a ya da e sesini gösterir; başta a sesi çoğu zaman medli elif (آ) ile yazılır. Kelime başında و ya da ى ile birlikte o, ö, u, ü ya da ı, i sesini taşır: اوچ üç, ايكى iki. Kelime içinde a ya da uzun â okunur. Kendinden sonraki harfe bağlanmaz."],
+["ا", "elif", "a, e", 0, [["آت", "at", "at"], ["ال", "el", "el"], ["بابا", "baba", "baba"]], "Kelime başında a ya da e sesini gösterir; başta a sesi çoğu zaman medli elif (آ) ile yazılır. Kelime başında و ya da ى ile birlikte o, ö, u, ü ya da ı, i sesini de taşır. Kelime içinde a ya da uzun â okunur. Kendinden sonraki harfe bağlanmaz."],
 ["ب", "be", "b", 1, [["بابا", "baba", "baba"], ["كتاب", "kitâb", "kitap"]], "Altında bir nokta vardır."],
 ["پ", "pe", "p", 1, [["پاره", "para", "para"], ["پاشا", "paşa", "paşa"]], "Arapçada yoktur; Farsçadan gelir. Altında üç nokta vardır."],
 ["ت", "te", "t", 1, [["تاريخ", "târih", "tarih"], ["تپه", "tepe", "tepe"]], "Üstünde iki nokta vardır."],
