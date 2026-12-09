@@ -15,11 +15,11 @@ Hedef yalnızca **okumayı öğretmek**. Dil bilgisi, kelime anlamı ve duyulan�
 4. Okuma alıştırmalarında **yazım sorusu sorulmasın**. Örnek: “k ile mi g ile mi yazılır?”. Bu tür sorular Yazım bölümüne aittir.
 
 ## B. Alıştırma motoru
-5. **Doğru cevaptan sonra otomatik geçiş yok.** Kullanıcı “Devam”a basınca geçer.
+5. **Doğru cevapta otomatik olarak sonraki soruya geçilir** (şimdiki gibi). Yanlışta doğru cevap gösterilir, “Devam” ile geçilir.
 6. **Önceki karta dönme** düğmesi ekle. Önceki kart cevabıyla birlikte salt okunur gösterilir.
 7. **8 soru sınırı kalksın, ustalığa göre ilerlesin.**
    - Öğrenci yeterince doğru yapana kadar sorular sürer.
-   - Öneri: her harf ya da biçim art arda 2 kez doğru cevaplanınca “öğrenildi” sayılır.
+   - Her harf, biçim ya da kelime **art arda 2 kez** doğru cevaplanınca “öğrenildi” sayılır (kullanıcı kararı).
    - Yanlış cevaplanan soru birkaç soru sonra tekrar gelir.
    - Dersin ilerlemesi bir çubukla gösterilir.
 8. **Yeni soru türleri** (hepsi okumaya dönük, çoktan seçmeli):
@@ -35,21 +35,21 @@ Hedef yalnızca **okumayı öğretmek**. Dil bilgisi, kelime anlamı ve duyulan�
       - Bitişme.
       - Arapça ve Farsça kelimelerin okunuşu, uzun ünlüler.
       - lâ, tenvin, şedde, -ler/-lar ekinin okunuşu.
-   3. **Yazım kuralları (ileri):** hangi ses hangi harfle yazılır.
+   3. **Yazım kuralları (ileri, bu sürümde var):** hangi ses hangi harfle yazılır.
       - k/g/ñ, s/ṣ/ŝ, z/ẕ/ż/ẓ, t/ṭ, h/ḥ/ḫ seçimi.
       - Türkçe ve Arapça kelime yazımı, ekler.
       - Okuma bitmeden kilitli.
-   4. **Matbu, rika ve diğer yazı türleri:** aynı harf ve kelimelerin rika (ve sonra divanî, sülüs) görünümü, “bu nasıl okunur” alıştırması.
+   4. **Matbu, rika ve diğer yazı türleri:** aynı harf ve kelimelerin rika, divanî, sülüs, talik/nestalik vb. görünümü, “bu nasıl okunur” alıştırması. **En son yapılır** (aşağıdaki F bölümü); Yazım bölümü ondan önce bitirilir.
       - Yazı tipi için **OFL lisanslı** bir rika yazı tipi bulunup lisansı not edilecek (aday: Aref Ruqaa).
       - Yazı tipi yerelde tutulacak, dış istek olmayacak.
 10. **“Harfleri biliyorum” düğmesi** (Harfler bölümünde): onayla bütün harf derslerini geçilmiş sayar, Okuma'yı açar.
 11. **Okuma metinleri** yalnızca harfler bilinince açılsın (mevcut kuralı doğrula; “harfleri biliyorum” da açsın).
 
 ## D. Arayüz
-12. **Alt sekme etiketleri** Osmanlıca olsun.
-    - Şu an: درسلر / تمرين / ترقى. Kullanıcı bunları Arapça buluyor.
-    - Öneri: Türkçe adların Osmanlıca yazılışı, ya da dönemde kullanılan Osmanlıca karşılıklar.
-    - **Hangisi olacağı başlarken kullanıcıya sorulacak.**
+12. **Alt sekme etiketleri** (kullanıcı kararı):
+    - Osmanlıcada kullanılan ama bugün herkesin anladığı kelimeler seçilir.
+    - Üstte Osmanlıca yazılışı, altta **aynı kelimenin** okunuşu yazılır.
+    - Öneri: درسلر Dersler · تعليم Tâlim · ترقى Terakkî. Tâlim ve Terakkî yeterince anlaşılır değilse benzer başka kelime seçilir.
 13. **Osmanlıca–Türkçe sözlük:** üst çubukta küçük bir simge.
     - Arama hem Osmanlıca yazıda hem okunuşta olsun. Başlangıçta `words.json` kullanılır, eski kelimelerle genişletilir.
     - Yeni kelimeler yalnızca sona eklenir. Yazılışlar denetlenir, uydurma yok.
@@ -59,12 +59,19 @@ Hedef yalnızca **okumayı öğretmek**. Dil bilgisi, kelime anlamı ve duyulan�
     - Gelişim sekmesinde gösterilir.
     - Kayıt `v: 3`'e geçer. Eski kayıt `normalize` ile taşınır, localStorage anahtarı aynı kalır.
 
-## E. Son
+## E. Yazım bölümünü bitir
+- Madde 9'daki 3. bölümün içeriği ve alıştırmaları (hangi harfle yazılır, çoktan seçmeli) bu sürümde tamamlanır.
+
+## F. Yazı türleri (en son)
+- Madde 9'daki 4. bölüm: rika ve diğer yazı tipleri. OFL lisanslı yazı tipleri yerelde tutulur, lisansları not edilir.
+
+## G. Son
 15. Testleri yeni akışa göre güncelle: ustalık motoru, geri düğmesi, “bilinmeyen harf görünmez” ilkesi, rika yazı tipinin yerelde olması.
 16. CLAUDE.md devir notunu yeni akışa göre yeniden yaz.
 17. `package.json` sürümünü artır (0.2.0), derle, main'e gönder. Site ve uygulama kendiliğinden güncellenir. Gönderme kullanıcı onayıyla yapılır.
 
-## Açık sorular (başlarken sor)
-- Sekme etiketleri (madde 12).
-- Ustalık eşiği: art arda 2 doğru mu, 3 mü?
-- Yazım bölümü bu sürüme girsin mi, yoksa önce Okuma ve Rika mı yapılsın?
+## Kararlar (9 Aralık 2026)
+- Ustalık eşiği: art arda 2 doğru.
+- Yazım bölümü bu sürüme girer, rika ve diğer yazı türlerinden önce yapılır.
+- Doğru cevapta otomatik geçiş kalır.
+- Rika dışındaki yazı türleri de eklenir.
