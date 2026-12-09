@@ -42,6 +42,8 @@ Arapça uygulamasının mantığı burada geçerli değil: hedef **okumayı çö
 - Bilinçli notlar: bazı yazılışlar başka kelime de okunur (او ev/o, كوز göz/güz, عالم âlim/âlem…); okuma sorusunda bu yüzden o/ö/u/ü değişimi seçenek yapılmaz. -yor eki iki yazılışla geçiyor (كليور / كيدييور), ikisi de dönemde var.
 
 ## Yapılabilecekler (kullanıcı kararı bekler)
+**Önce `YAPILACAKLAR.md` (9 Aralık 2026 kullanıcı geri bildirimi, 2. büyük düzenleme): kullanıcı “başla” deyince sırayla yapılır.** Aşağıdakiler daha eski fikirler.
+
 0. Cümle havuzu 8 Aralık'ta 99'a çıkarıldı ve alt ajanla denetlendi (“بو مال.” argo anlamı yüzünden, “بابا يا آنا؟” doğal olmadığı için çıkarıldı). İstenirse düzey başına 20'ye çıkarılabilir; 1. düzeyde bu beş harfle doğal cümle neredeyse yok.
 0b. Konuşma tanıma: telefon Türkçe konuşmayı cihaz içinde tanıyabiliyorsa (SpeechRecognition, processLocally) sesli okumada otomatik kontrol; Tilmiz'deki `src/pron.js` örnek. Sunucu modu kullanılmaz.
 1. Herkese açık yayın (istenirse): mağaza girişi, ekran görüntüleri, beyanlar (veri güvenliği, içerik derecelendirmesi, hedef kitle 7+ → Aileler politikası), kapalı test 12 testçi × 14 gün, üretim. Kök sitede tanıtım. Hepsi kullanıcı onayıyla.
