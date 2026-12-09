@@ -5,7 +5,11 @@ Kullanıcıyla Türkçe konuş. Bu, Mihenk Labs'ın Arapça öğreten **Tilmiz**
 ## Kesinleşmiş ilkeler (Tilmiz'le aynı)
 - Ücretsiz, reklamsız, abonelik yok. Veri toplanmaz, üçüncü taraf SDK yok, açılışta dış sunucuya istek yok (yazı tipleri yerelde; site testi bunu denetler).
 - Hedef kitle 7+. Lisans GPL-3.0-or-later. Şifre ve anahtarlar asla dosyalara yazılmaz.
-- Yayın (GitHub deposu, Pages, Play) ancak kullanıcı ayrıca onay verince. 8 Aralık 2026 itibarıyla hiçbir şey yayınlanmadı; depo yalnızca yerelde.
+- Yayın adımları kullanıcı onayıyla yapılır. 9 Aralık 2026 (kullanıcı kararı: Tilmiz'deki gibi site + TWA, Tilmiz'in yükleme anahtarı):
+  - GitHub: herkese açık `mihenklabs/tilmiz-osmanlica`, `main`'e her gönderim `.github/workflows/pages.yml` ile test edip `https://mihenklabs.github.io/tilmiz-osmanlica/` adresine yayınlar. Play uygulaması bu siteyi açtığı için **siteyi güncellemek telefondaki uygulamayı da günceller**; yeni paket yalnızca Android tarafı (ad, simge, sürüm) değişince gerekir.
+  - Play: uygulama “Tilmiz Osmanlıca” (Mihenk Labs hesabı 5969695293084892388, uygulama 4976171266567919786), paket `io.github.mihenklabs.tilmiz.osmanlica`. Yalnızca **dahili test** kanalı; testçi listesi “Osmanlıca dahili test” (yalnızca kullanıcı). Katılım: https://play.google.com/apps/internaltest/4701747775616696124 . Mağaza girişi, beyanlar ve üretim yok; kullanıcı “kapalı kalsın” dedi.
+  - Android projesi `D:\Tilmiz\Android\osmanlica-twa` (bubblewrap, `tools/android/generate.mjs` üretir). İmzalı paket: `powershell -ExecutionPolicy Bypass -File toolsndroidelease.ps1` (şifreyi kullanıcı girer; Tilmiz'in yükleme anahtarı `D:\Tilmiz	ilmiz-imza	ilmiz-upload.keystore`, takma ad `tilmiz`). Yeni paketten önce `package.json` sürümünü artır, `npm run build`, projeyi yeniden üret ya da `app/build.gradle` sürümünü güncelle.
+  - Play imza anahtarı SHA-256 `C6:E0:0B:E3:72:DD:CC:DF:3C:01:9A:7D:4E:5F:67:09:CE:57:62:B5:FD:2A:A1:39:03:AE:8C:CB:94:B9:84:42` (+ yükleme anahtarı 9E:45…) kök depo `mihenklabs.github.io/.well-known/assetlinks.json` dosyasına ikinci kayıt olarak eklendi (commit ae37a8d). **Dikkat:** Tilmiz (`D:\ElifBe`) kök siteyi kendi şablonundan üretip kopyalarsa bu kayıt silinir; Tilmiz'in `src/pwa/.well-known/assetlinks.json` şablonuna da eklenmeli (o oturumun işi).
 
 ## Akış (8 Aralık 2026, kullanıcı kararı)
 Arapça uygulamasının mantığı burada geçerli değil: hedef **okumayı çözmek**, kelime ezberlemek değil. Bu yüzden kelime kartları, yıldız/aralıklı tekrar, günlük plan ve rozetler **çıkarıldı** (1. sürümde vardı, commit af33908). Basit kalsın.
@@ -40,7 +44,7 @@ Arapça uygulamasının mantığı burada geçerli değil: hedef **okumayı çö
 ## Yapılabilecekler (kullanıcı kararı bekler)
 0. Cümle havuzu 8 Aralık'ta 99'a çıkarıldı ve alt ajanla denetlendi (“بو مال.” argo anlamı yüzünden, “بابا يا آنا؟” doğal olmadığı için çıkarıldı). İstenirse düzey başına 20'ye çıkarılabilir; 1. düzeyde bu beş harfle doğal cümle neredeyse yok.
 0b. Konuşma tanıma: telefon Türkçe konuşmayı cihaz içinde tanıyabiliyorsa (SpeechRecognition, processLocally) sesli okumada otomatik kontrol; Tilmiz'deki `src/pron.js` örnek. Sunucu modu kullanılmaz.
-1. Yayın: GitHub deposu `mihenklabs/tilmiz-osmanlica`, Pages (Tilmiz'deki `.github/workflows/pages.yml` örnek alınabilir), kök sitede tanıtım, Play (TWA; ayrı paket ve imza anahtarı, kapalı test 12 testçi × 14 gün). Hepsi kullanıcı onayıyla.
+1. Herkese açık yayın (istenirse): mağaza girişi, ekran görüntüleri, beyanlar (veri güvenliği, içerik derecelendirmesi, hedef kitle 7+ → Aileler politikası), kapalı test 12 testçi × 14 gün, üretim. Kök sitede tanıtım. Hepsi kullanıcı onayıyla.
 2. İçerik çoğaltma: daha çok kelime (yalnızca sona ekle), rika/nesih el yazısı örnekleri, tarih ve rakamlar (Arap rakamları ٠١٢٣), daha uzun metinler (telif süresi dolmuş eserlerden; kaynağı ve lisansı not edilerek).
 3. Mağaza görselleri ve og.png (Tilmiz'deki `tools/assets` örnek).
 4. Kalıcı ekran testi (320–412 px, yazı boyutu %200), gerçek telefonda deneme.

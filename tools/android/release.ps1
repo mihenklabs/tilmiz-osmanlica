@@ -1,4 +1,4 @@
-# Tilmiz Osmanlıca: Play'e yüklenecek imzalı .aab üretir.
+﻿# Tilmiz Osmanlıca: Play'e yüklenecek imzalı .aab üretir.
 # Şifre yalnızca bu pencerede sorulur, hiçbir dosyaya yazılmaz.
 # Kullanım (PowerShell, depo kökünde):  powershell -ExecutionPolicy Bypass -File tools\android\release.ps1
 # İmza: Tilmiz'in yükleme anahtarı (kullanıcı kararı, 8 Aralık 2026); Play birden çok uygulamada aynı yükleme anahtarına izin verir.
