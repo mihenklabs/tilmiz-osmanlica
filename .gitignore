@@ -1,7 +1,7 @@
-node_modules/
-dist/
-*.keystore
 *.jks
-signing*
+*.keystore
 .env
 __pycache__/
+dist/
+node_modules/
+signing*

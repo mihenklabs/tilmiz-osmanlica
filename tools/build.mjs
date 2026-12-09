@@ -115,10 +115,34 @@ ${preload}`;
   return { out, files, version };
 }
 
+// Bubblewrap (Android TWA) yapılandırması: tools/android/generate.mjs projeyi bundan üretir.
+// Uygulama https://<githubUser>.github.io/<repo>/ adresini açar; imza anahtarı depoda tutulmaz.
+export function buildTwa(out = r("dist/twa/twa-manifest.json")) {
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  const host = `${cfg.githubUser}.github.io`, base = `https://${host}/${cfg.repo}/`;
+  const [maj, min = 0, pat = 0] = pkgVersion.split(".").map(Number);
+  const dark = "#15120F", bg = "#F3EFE8";
+  const m = {
+    packageId: cfg.packageId, host, name: cfg.name, launcherName: cfg.shortName,
+    display: "standalone", orientation: "portrait", themeColor: cfg.themeColor, themeColorDark: dark,
+    navigationColor: cfg.themeColor, navigationColorDark: dark, navigationDividerColor: cfg.themeColor, navigationDividerColorDark: dark,
+    backgroundColor: bg, enableNotifications: false, splashScreenFadeOutDuration: 300, startUrl: `/${cfg.repo}/`,
+    iconUrl: base + "icons/icon-512.png", maskableIconUrl: base + "icons/maskable-512.png", monochromeIconUrl: base + "icons/monochrome-192.png",
+    webManifestUrl: base + "manifest.webmanifest", fallbackType: "customtabs",
+    appVersion: pkgVersion, appVersionCode: maj * 10000 + min * 100 + pat,
+    features: {}, enableSiteSettingsShortcut: true, isChromeOSOnly: false, isMetaQuest: false, minSdkVersion: 24,
+    signingKey: { path: "D:/Tilmiz/tilmiz-imza/tilmiz-upload.keystore", alias: "tilmiz" },
+    generatorApp: "bubblewrap-cli", shortcuts: [], additionalTrustedOrigins: [], retainedBundles: [], fingerprints: [],
+  };
+  fs.writeFileSync(out, JSON.stringify(m, null, 2) + "\n");
+  return out;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   fs.mkdirSync(r("dist"), { recursive: true });
   fs.writeFileSync(r("dist/" + cfg.repo + ".html"), buildStandalone());
   const s = buildSite();
+  buildTwa();
   const size = f => (fs.statSync(f).size / 1024).toFixed(0) + " KB";
   console.log("dist/" + cfg.repo + ".html", size(r("dist/" + cfg.repo + ".html")));
   console.log("dist/site/ ", s.files.length, "dosya, sürüm", s.version, "· index.html", size(path.join(s.out, "index.html")));
