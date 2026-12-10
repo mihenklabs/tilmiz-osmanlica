@@ -221,3 +221,50 @@ h3.sec small{color:var(--muted);font-weight:400;font-size:.85rem;margin-left:6px
 .ar.f-talik{font-family:"Noto Nastaliq Urdu","Amiri",serif;line-height:2.3}
 .ar.f-kufi{font-family:"Reem Kufi","Amiri",serif}
 .card .f-talik{font-size:.82em}
+
+/* Açılışta harf sorusu */
+.askq{display:flex;align-items:center;gap:12px;margin:12px 0 10px;color:var(--ink)}.askq .ar{font-size:1.9rem;color:var(--tile);line-height:1.3;white-space:nowrap;flex:none}
+.askb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.askb .btn{display:flex;flex-direction:column;gap:2px;padding:12px 10px}.askb small{font-weight:400;font-size:.8rem;opacity:.85}
+/* Rozetler, mozaik, temalar (Tilmiz'deki gibi) */
+.mosaic{width:100%;max-width:320px;display:block;margin:8px auto 4px}
+.mosaic path{stroke:var(--surface);stroke-width:.6}
+.mosaic .m0{fill:var(--soft)}.mosaic .m1{fill:var(--saffron)}.mosaic .m2{fill:var(--tile)}.mosaic .m3{fill:var(--lapis)}.mosaic .m4{fill:color-mix(in srgb,var(--tile) 55%,var(--saffron))}
+.themes{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.th{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 10px;font-size:.85rem;color:var(--ink);min-height:36px}
+.th i{width:14px;height:14px;border-radius:50%;background:var(--c)}.th small{color:var(--muted)}
+.th[aria-pressed="true"]{border-color:var(--tile);box-shadow:0 0 0 2px color-mix(in srgb,var(--tile) 35%,transparent)}.th:disabled{opacity:.55}
+.th-firuze{--c:#1D6F82}.th-zumrut{--c:#1E7A3C}.th-lacivert{--c:#2952A3}.th-bordo{--c:#9E2B3F}.th-mor{--c:#6A3FA0}.th-kehribar{--c:#A35F0E}.th-altin{--c:#B08A2E}
+:root[data-acc="zumrut"]{--tile:#1E7A3C;--lapis:#1B4D33}
+:root[data-acc="lacivert"]{--tile:#2952A3;--lapis:#182C5C}
+:root[data-acc="bordo"]{--tile:#9E2B3F;--lapis:#4A1724}
+:root[data-acc="mor"]{--tile:#6A3FA0;--lapis:#33204F}
+:root[data-acc="kehribar"]{--tile:#A35F0E;--lapis:#4A2E0C}
+:root[data-acc="altin"]{--tile:#8C6B1F;--lapis:#121826;--saffron:#B8902F}
+@media (prefers-color-scheme:dark){
+  :root[data-acc="zumrut"]:not([data-theme="light"]){--tile:#4CC27A;--lapis:#163F2A}
+  :root[data-acc="lacivert"]:not([data-theme="light"]){--tile:#6E9BF0;--lapis:#14244B}
+  :root[data-acc="bordo"]:not([data-theme="light"]){--tile:#E0697D;--lapis:#3A121D}
+  :root[data-acc="mor"]:not([data-theme="light"]){--tile:#A98AE0;--lapis:#281A3F}
+  :root[data-acc="kehribar"]:not([data-theme="light"]){--tile:#E8A54A;--lapis:#3A240A}
+  :root[data-acc="altin"]:not([data-theme="light"]){--tile:#E3C26A;--lapis:#0B0F18}
+}
+:root[data-theme="dark"][data-acc="zumrut"]{--tile:#4CC27A;--lapis:#163F2A}
+:root[data-theme="dark"][data-acc="lacivert"]{--tile:#6E9BF0;--lapis:#14244B}
+:root[data-theme="dark"][data-acc="bordo"]{--tile:#E0697D;--lapis:#3A121D}
+:root[data-theme="dark"][data-acc="mor"]{--tile:#A98AE0;--lapis:#281A3F}
+:root[data-theme="dark"][data-acc="kehribar"]{--tile:#E8A54A;--lapis:#3A240A}
+:root[data-theme="dark"][data-acc="altin"]{--tile:#E3C26A;--lapis:#0B0F18}
+.bcat{margin-top:12px}
+button.bdg{font:inherit;color:var(--ink);cursor:pointer}
+.bdg b{font-weight:500}
+/* Rozet penceresi: dokununca büyüyerek açılır */
+.bmodal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;animation:bfade .18s ease-out}
+.bmodal.out{animation:bfade .18s ease-in reverse forwards}
+.bcard{background:var(--surface);color:var(--ink);border-radius:22px;padding:24px 22px 18px;max-width:320px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3);animation:bpop .28s cubic-bezier(.2,1.4,.4,1)}
+.bcard.on{border:2px solid var(--saffron)}
+.bcard .bic{font-size:4.2rem;line-height:1.2;margin-bottom:6px}
+.bcard b{display:block;font-size:1.25rem}.bcard p{color:var(--muted);margin:6px 0 10px}.bcard .bwhen{color:var(--ink);font-size:.9rem}
+.bcard .meter{margin:10px 0 4px}.bcard .btn{width:100%;margin-top:6px}
+@keyframes bpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes bfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bmodal,.bcard,.bmodal.out{animation:none}}

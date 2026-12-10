@@ -47,14 +47,15 @@ const TX_LV = TX.map(t => Math.max(...t.s.map(s => levelOf(s[0]))));
 
 // ---------- kayıt ----------
 const KEY = "tilmiz-osmanlica-v1";
-const DEF = () => ({ v: 3, t: 0, set: { goal: 60, seq: true, tts: true, fx: true, hap: true, theme: "auto" }, streak: { last: "", c: 0 }, log: {}, xp: 0, les: {}, unl: {}, pr: {}, err: {}, werr: {}, tx: {}, bd: {}, welcomed: 0 });
+const DEF = () => ({ v: 3, t: 0, set: { seq: true, tts: true, fx: true, hap: true, theme: "auto", acc: "firuze" }, streak: { last: "", c: 0 }, log: {}, les: {}, unl: {}, pr: {}, err: {}, werr: {}, tx: {}, bd: {}, pf: {}, dn: 0, welcomed: 0 });
 const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
 function normalize(o) {
   const d = DEF(); o = obj(o);
   const old = (+o.v || 1) < 3, ek1 = old && ((obj(o.les).ek1 || {}).b || 0) >= 6;
-  const r = Object.assign(d, o, { set: Object.assign(d.set, obj(o.set)), streak: Object.assign(d.streak, obj(o.streak)), log: obj(o.log), les: obj(o.les), unl: obj(o.unl), pr: obj(o.pr), err: obj(o.err), werr: obj(o.werr), tx: obj(o.tx), bd: old ? {} : obj(o.bd), xp: +o.xp || 0 });
+  const r = Object.assign(d, o, { set: Object.assign(d.set, obj(o.set)), streak: Object.assign(d.streak, obj(o.streak)), log: obj(o.log), les: obj(o.les), unl: obj(o.unl), pr: obj(o.pr), err: obj(o.err), werr: obj(o.werr), tx: obj(o.tx), bd: old ? {} : obj(o.bd), pf: obj(o.pf), dn: +o.dn || 0 });
   delete r.p; delete r.day; // 1. sürümün kelime kartı alanları artık kullanılmıyor
   delete r.pr.ses; // sesli okuma kaldırıldı
+  delete r.xp; delete r.set.goal; // XP ve günlük hedef kaldırıldı (10 Aralık 2026)
   // 2. sürümde ders, 8 sorudan en az 6 doğruyla geçilirdi (b); şimdi tamamlanınca ok = 1
   for (const k in r.les) { if (!LES.some(L => L.id === k)) { delete r.les[k]; continue; } const s = obj(r.les[k]); if (old && (s.b || 0) >= 6) s.ok = 1; delete s.b; r.les[k] = s; }
   if (ek1) r.les.ekler = { n: 1, ok: 1 }; // ekler dersi ek1'in yerini aldı
@@ -84,13 +85,12 @@ const forTTS = s => s.replace(/[âÂ]/g, "a").replace(/[îÎ]/g, "i").replace(/[
 function say(t) { if (!canSpeak()) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(forTTS(t)); u.lang = "tr-TR"; u.voice = trVoice; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) {} }
 const sayBtn = t => canSpeak() ? `<button class="listen" data-say="${esc(t)}" aria-label="Doğru okunuşu dinle">🔊 Dinle</button>` : "";
 
-// ---------- XP ve seri ----------
-const XPW = { q: 2, lq: 3, L: 20, tx: 10 };
+// ---------- günlük kayıt ve seri ----------
+
 function logDay(f, n) { const e = S.log[dayStr()] = S.log[dayStr()] || {}; e[f] = (e[f] || 0) + n; }
 function markStudy() { const t = dayStr(); if (S.streak.last === t) return; const y = new Date(); y.setDate(y.getDate() - 1); S.streak.c = S.streak.last === dayStr(y) ? S.streak.c + 1 : 1; S.streak.last = t; }
 function streakNow() { const y = new Date(); y.setDate(y.getDate() - 1); return (S.streak.last === dayStr() || S.streak.last === dayStr(y)) ? S.streak.c : 0; }
-function addXP(n) { if (!n) return; S.xp = (S.xp || 0) + n; logDay("xp", n); markStudy(); }
-const todayXP = () => (S.log[dayStr()] || {}).xp || 0;
+function tick(ok) { logDay("a", 1); if (ok) logDay("c", 1); markStudy(); }
 
 // ---------- dersler ----------
 // Dört bölüm, tek yol: Harfler → Okuma → Yazım (ileri). Bir ders, her birimi art arda 2 kez doğru cevaplanınca biter.
@@ -114,7 +114,7 @@ const secOpen = id => S.set.seq === false || LES.some((L, k) => L.s === id && (l
 function lesDone(L) {
   const s = S.les[L.id] = S.les[L.id] || { n: 0 }, first = !s.ok;
   s.n = (s.n || 0) + 1; s.ok = 1; s.at = dayStr();
-  if (first) { logDay("L", 1); addXP(XPW.L); }
+  if (first) { logDay("L", 1); markStudy(); }
   save(); return first;
 }
 // "Harfleri biliyorum": bütün harf dersleri geçilmiş sayılır
@@ -302,7 +302,7 @@ function quizView() {
     const cur = gq.cur; cur.a = k; const ok = k >= 0 && q.opts[k].ok;
     if (ok) gq.right++; else gq.wrong++;
     if (k >= 0) fx(ok); buzz(ok); noteResult(q, ok);
-    if (ok) addXP(gq.xp || XPW.q);
+    tick(ok);
     if (gq.id) { const o = S.pr[gq.id] = S.pr[gq.id] || { r: 0, w: 0 }; o[ok ? "r" : "w"]++; }
     if (cur.u) { const u = cur.u; if (ok) { u.st++; if (u.st >= NEED) u.done = true; } else { u.st = 0; u.wait = 2; u.miss++; } }
     save(); checkBadges(); render();
@@ -338,20 +338,22 @@ function lessonsView() {
   if (lv.mode === "les") return lessonPage(lv.k);
   const nk = nextLesson(), np = LES.filter(passed).length, fresh = !S.welcomed && !Object.keys(S.les).length;
   let h = `<div class="top"><div class="brand"><span class="ar" lang="ota">ت</span>{{APP_NAME}}</div><div class="streak">${streakTxt()}</div>${hdr}</div>`;
-  if (fresh) h += `<section class="welcome"><b>Hoş geldin!</b><p>Burada Osmanlı Türkçesini, yani Türkçenin Arap harfleriyle yazılan eski hâlini okumayı öğreneceksin.</p><p>Önce harfler, sonra okuma gelir. Yazım kuralları ileri seviyedir, okumadan sonra açılır. Harfleri zaten biliyorsan “Harfleri biliyorum” ile doğrudan okumaya geçebilirsin.</p></section>`;
-  if (nk >= 0) h += `<div class="nextc"><span>${fresh ? "İlk ders" : "Kaldığın yerden devam"} · ${esc(SECS.find(s => s.id === LES[nk].s).t)}</span><b>${esc(LES[nk].t)}</b><p>${esc(lesDesc(LES[nk]))}</p><button class="btn" data-les="${nk}">${lesOf(LES[nk]) ? "Devam et" : "Başla"}</button></div>`;
+  if (fresh) h += `<section class="welcome askl"><b>Hoş geldin!</b><p>Burada Osmanlı Türkçesini, yani Türkçenin Arap harfleriyle yazılan eski hâlini okumayı öğreneceksin: önce harfler, sonra okuma; yazım kuralları ve yazı türleri ileri seviyededir.</p>
+    <div class="askq"><span class="ar" lang="ota">ا ب ت</span><b>Osmanlıca harfleri biliyor musun?</b></div>
+    <div class="askb"><button class="btn primary" id="wStart"><b>Hayır</b><small>Harflerden başlayayım</small></button><button class="btn" id="wKnow"><b>Evet</b><small>Doğrudan okumaya geçeyim</small></button></div></section>`;
+  else if (nk >= 0) h += `<div class="nextc"><span>${fresh ? "İlk ders" : "Kaldığın yerden devam"} · ${esc(SECS.find(s => s.id === LES[nk].s).t)}</span><b>${esc(LES[nk].t)}</b><p>${esc(lesDesc(LES[nk]))}</p><button class="btn" data-les="${nk}">${lesOf(LES[nk]) ? "Devam et" : "Başla"}</button></div>`;
   else h += `<div class="nextc"><span>Bütün dersler bitti</span><b>Aferin!</b><p>Artık talimlerle okumanı hızlandırabilirsin.</p><button class="btn" id="goTrain">Talime git</button></div>`;
   h += `<div class="sh2"><b>Ders yolu</b><span>${np}/${LES.length}</span></div><div class="meter"><i style="width:${100 * np / LES.length}%"></i></div>`;
   for (const sec of SECS) {
     const ls = LES.map((L, k) => [L, k]).filter(([L]) => L.s === sec.id), done = ls.filter(([L]) => passed(L)).length;
     h += `<h3 class="sec">${esc(sec.t)} <small>${done}/${ls.length}</small></h3><p class="secd">${esc(sec.d)}</p>`;
-    if (sec.id === "harf" && done < ls.length) h += `<button class="btn knowl" id="knowL">✓ Harfleri biliyorum</button>`;
     h += ls.map(([L, k]) => lesRow(L, k)).join("");
   }
   h += `<p class="note mut">${S.set.seq === false ? "Ders kilidi kapalı: bütün dersler açık. Ayarlar’dan yeniden açabilirsin." : "Dersler sırayla açılır. Bir dersi bitirmek için her soruyu art arda iki kez doğru cevapla; yanlış yaptığın soru biraz sonra yeniden gelir. Konuyu zaten biliyorsan kilitli derse dokunup açabilirsin."}</p>`;
   app.innerHTML = h;
   const gt = $("#goTrain"); if (gt) gt.onclick = () => nav("antrenman");
-  const kl = $("#knowL"); if (kl) kl.onclick = () => { if (!confirm("Bütün harf dersleri bitmiş sayılsın mı? Okuma bölümü ve bütün harflerle talim açılır.")) return; knowLetters(); checkBadges(); toast("Harf dersleri tamam sayıldı. Okuma bölümü açıldı."); render(); };
+  const ws = $("#wStart"); if (ws) ws.onclick = () => { S.welcomed = 1; save(); goLesson(0); };
+  const wk = $("#wKnow"); if (wk) wk.onclick = () => { knowLetters(); checkBadges(); toast("Harf dersleri tamam sayıldı. Okuma bölümü açıldı."); render(); };
   app.querySelectorAll("[data-les]").forEach(b => b.onclick = () => {
     const k = +b.dataset.les, L = LES[k];
     if (!lesUnlocked(k)) {
@@ -395,8 +397,8 @@ function lessonPage(k) {
   const nx = $("#lNext"); if (nx) nx.onclick = () => { lv.step = i + 1; render(); window.scrollTo(0, 0); };
   const quiz = () => {
     if (!lesOf(L)) { S.les[L.id] = { n: 0 }; save(); } // başlanan harf dersi talimde harflerini açar
-    startQuiz({ title: L.t, units: lessonUnits(L), again: () => lessonUnits(L), xp: XPW.lq, backLabel: "Dersler", back: () => { lv = { mode: "list" }; render(); },
-      onDone: full => { if (!full) return "Ders yarıda kaldı. Kaldığın yerden yeniden başlayabilirsin."; const first = lesDone(L), nk = nextLesson(); return (first ? "Dersi bitirdin!" : "Ders pekişti.") + (nk >= 0 && first ? ` Sıradaki ders açıldı: “${LES[nk].t}”.` : "") + (alf && first ? " Talim’de yeni harflerle okuyabilirsin." : ""); } });
+    startQuiz({ title: L.t, units: lessonUnits(L), again: () => lessonUnits(L), backLabel: "Dersler", back: () => { lv = { mode: "list" }; render(); },
+      onDone: full => { if (!full) return "Ders yarıda kaldı. Kaldığın yerden yeniden başlayabilirsin."; const first = lesDone(L), nk = nextLesson(); if (!gq.wrong) { S.pf[L.id] = 1; save(); } return (first ? "Dersi bitirdin!" : "Ders pekişti.") + (nk >= 0 && first ? ` Sıradaki ders açıldı: “${LES[nk].t}”.` : "") + (alf && first ? " Talim’de yeni harflerle okuyabilirsin." : ""); } });
   };
   const q = $("#lQuiz"); if (q) q.onclick = quiz;
   const sk = $("#lSkip"); if (sk) sk.onclick = quiz;
@@ -420,7 +422,7 @@ function mixedQ(g) {
 }
 function trainQuiz(m) {
   const g = level();
-  startQuiz({ id: m.id, title: m.t, gen: () => m.gen(g), xp: XPW.q, backLabel: "Talim", back: () => { av = { mode: "hub" }; render(); } });
+  startQuiz({ id: m.id, title: m.t, gen: () => m.gen(g), backLabel: "Talim", back: () => { av = { mode: "hub" }; render(); } });
 }
 function trainView() {
   if (gq) return quizView();
@@ -455,52 +457,94 @@ function textPage(k) {
   app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { open[b.dataset.w] = !open[b.dataset.w]; textPage(k); });
   app.querySelectorAll("[data-sr]").forEach(b => b.onclick = () => { open[b.dataset.sr] = !open[b.dataset.sr]; textPage(k); });
   app.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { open["t" + b.dataset.st] = !open["t" + b.dataset.st]; textPage(k); });
-  $("#tDone").onclick = () => { const first = !S.tx[k]; S.tx[k] = dayStr(); addXP(first ? XPW.tx : 2); save(); checkBadges(); toast(first ? `“${t.t}” okundu. +${XPW.tx} XP` : "Tekrar okumak pekiştirir."); av = { mode: "hub" }; render(); window.scrollTo(0, 0); };
+  $("#tDone").onclick = () => { const first = !S.tx[k]; S.tx[k] = dayStr(); logDay("t", 1); markStudy(); save(); checkBadges(); toast(first ? `“${t.t}” okundu.` : "Tekrar okumak pekiştirir."); av = { mode: "hub" }; render(); window.scrollTo(0, 0); };
 }
 
-// Gelişim
-const studyDays = () => Object.values(S.log).filter(e => (e.xp || 0) > 0).length;
+// Terakkî: seri, çalışma günleri, son 30 günün doğru cevapları, rozetler ve temalar
+const studyDays = () => Object.values(S.log).filter(e => (e.a || 0) + (e.xp || 0) + (e.L || 0) + (e.t || 0) > 0).length;
+const todayC = () => (S.log[dayStr()] || {}).c || 0;
 function chart30() {
-  const goal = +S.set.goal || 60, days = Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 29 + i); return (S.log[dayStr(d)] || {}).xp || 0; });
-  const mx = Math.max(goal, ...days), W2 = 300, H = 80, bw = W2 / 30;
-  return `<svg viewBox="0 0 ${W2} ${H + 2}" role="img" aria-label="Son 30 günün XP grafiği">${days.map((v, i) => { const h = v ? Math.max(2, H * v / mx) : 0; return `<rect x="${i * bw + 1}" y="${H - h}" width="${bw - 2}" height="${h}" rx="1.5" class="${v >= goal ? "bar g" : "bar"}"/>`; }).join("")}<line x1="0" x2="${W2}" y1="${H - H * goal / mx}" y2="${H - H * goal / mx}" class="gl"/></svg>`;
+  const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 29 + i); const e = S.log[dayStr(d)] || {}; return e.c || (e.xp ? Math.round(e.xp / 2) : 0); });
+  const mx = Math.max(20, ...days), W2 = 300, H = 80, bw = W2 / 30;
+  return `<svg viewBox="0 0 ${W2} ${H + 2}" role="img" aria-label="Son 30 günün doğru cevap grafiği">${days.map((v, i) => { const h = v ? Math.max(2, H * v / mx) : 0; return `<rect x="${i * bw + 1}" y="${H - h}" width="${bw - 2}" height="${h}" rx="1.5" class="${i === 29 ? "bar g" : "bar"}"/>`; }).join("")}</svg>`;
 }
-// Rozetler: durumdan hesaplanır; kazanıldığı gün S.bd'de tutulur
+// Rozetler: kademeli hedefler; durumdan hesaplanır, kazanıldığı gün S.bd'de tutulur. Her rozet bir değer (val) ve hedef (n) taşır.
 const secDone = id => LES.filter(L => L.s === id).every(passed);
 const corrects = () => Object.values(S.pr).reduce((a, o) => a + (o.r || 0), 0);
-const BADGES = [
-  { id: "ilk", i: "🌱", t: "İlk adım", d: "İlk dersi bitir", ok: () => LES.some(passed) },
-  { id: "harf", i: "ا", t: "Elifbâ", d: "Bütün harfleri öğren", ok: () => secDone("harf") },
-  { id: "okuma", i: "📖", t: "Okur", d: "Okuma bölümünü bitir", ok: () => secDone("okuma") },
-  { id: "yazim", i: "✒️", t: "Kâtip", d: "Yazım kurallarını bitir", ok: () => secDone("yazim") },
-  { id: "yazi", i: "🖋️", t: "Hattat", d: "Yazı türlerini bitir", ok: () => secDone("yazi") },
-  { id: "metin1", i: "📜", t: "İlk metin", d: "Bir okuma metni oku", ok: () => Object.keys(S.tx).length >= 1 },
-  { id: "metinler", i: "📚", t: "Kitap kurdu", d: "Bütün okuma metinlerini oku", ok: () => Object.keys(S.tx).length >= TX.length },
-  { id: "d100", i: "🎯", t: "Yüz doğru", d: "Talimde 100 doğru", ok: () => corrects() >= 100 },
-  { id: "d500", i: "🏹", t: "Beş yüz doğru", d: "Talimde 500 doğru", ok: () => corrects() >= 500 },
-  { id: "s3", i: "🔥", t: "Üç gün", d: "3 gün üst üste çalış", ok: () => streakNow() >= 3 },
-  { id: "s7", i: "🗓️", t: "Bir hafta", d: "7 gün üst üste çalış", ok: () => streakNow() >= 7 },
-  { id: "s30", i: "🌙", t: "Bir ay", d: "30 gün üst üste çalış", ok: () => streakNow() >= 30 },
-  { id: "xp1000", i: "⭐", t: "Bin XP", d: "Toplam 1000 XP", ok: () => (S.xp || 0) >= 1000 },
-];
+const prR = id => (S.pr[id] || {}).r || 0;
+const BADGE_CATS = [["ders", "Dersler"], ["talim", "Talim"], ["duzen", "Düzen"], ["okuma", "Okuma ve sözlük"]];
+const BADGES = [];
+const badge = (id, i, t, d, cat, val, n = 1) => BADGES.push({ id, i, t, d, cat, val, n });
+const tier = (cat, idf, i, title, desc, val, list, ids = {}) => list.forEach(n => badge(ids[n] || idf + n, i, title(n), desc(n), cat, val, n));
+badge("ilk", "🌱", "İlk adım", "İlk dersi bitir", "ders", () => LES.filter(passed).length);
+badge("harf", "ا", "Elifbâ", "Bütün harf derslerini bitir", "ders", () => +secDone("harf"));
+badge("okuma", "📖", "Okur", "Okuma bölümünü bitir", "ders", () => +secDone("okuma"));
+badge("yazim", "✒️", "Kâtip", "Yazım kurallarını bitir", "ders", () => +secDone("yazim"));
+badge("yazi", "🖋️", "Hattat", "Yazı türlerini bitir", "ders", () => +secDone("yazi"));
+tier("ders", "L", "📗", n => n === LES.length ? "Bütün dersler" : n + " ders", n => n === LES.length ? "Bütün dersleri bitir" : n + " ders bitir", () => LES.filter(passed).length, [5, 10, 15, LES.length]);
+tier("ders", "pf", "💎", n => n === 1 ? "Kusursuz" : n + " kusursuz ders", n => n === 1 ? "Bir dersi hiç yanlış yapmadan bitir" : n + " dersi hiç yanlış yapmadan bitir", () => Object.keys(S.pf).length, [1, 5, 10]);
+tier("talim", "d", "🎯", n => fmt(n) + " doğru", n => "Talimde toplam " + fmt(n) + " doğru cevap", corrects, [25, 100, 250, 500, 1000, 2500, 5000]);
+tier("talim", "kh", "ب", n => fmt(n) + " harf", n => "Harfler ve biçimleri talimi: " + fmt(n) + " doğru", () => prR("harf"), [50, 250]);
+tier("talim", "kk", "🔤", n => fmt(n) + " kelime", n => "Kelime oku talimi: " + fmt(n) + " doğru", () => prR("kelime"), [50, 250, 1000]);
+tier("talim", "kc", "💬", n => fmt(n) + " cümle", n => "Cümle oku talimi: " + fmt(n) + " doğru", () => prR("cumle"), [25, 100, 500]);
+tier("talim", "km", "🔀", n => fmt(n) + " karışık", n => "Karışık talim: " + fmt(n) + " doğru", () => prR("karisik"), [100, 500]);
+tier("talim", "ky", "✍️", n => fmt(n) + " yazım", n => "Yazım talimi: " + fmt(n) + " doğru", () => prR("yazim"), [25, 100]);
+tier("talim", "kr", "🪶", n => fmt(n) + " hat", n => "Yazı türleri talimi: " + fmt(n) + " doğru", () => prR("yazi"), [25, 100]);
+tier("duzen", "s", "🔥", n => n + " gün seri", n => n + " gün üst üste çalış", () => streakNow(), [3, 7, 14, 30, 60, 100, 365]);
+tier("duzen", "g", "🗓️", n => n + " çalışma günü", n => "Toplam " + n + " gün çalış", studyDays, [5, 10, 25, 50, 100]);
+tier("okuma", "m", "📜", n => n === TX.length ? "Kitap kurdu" : n === 1 ? "İlk metin" : n + " metin", n => n === TX.length ? "Bütün okuma metinlerini oku" : n + " okuma metni oku", () => Object.keys(S.tx).length, [1, 3, TX.length], { 1: "metin1", [TX.length]: "metinler" });
+tier("okuma", "sz", "🔎", n => n === 1 ? "Lügat" : n + " kez sözlük", n => n === 1 ? "Sözlüğü aç" : "Sözlüğü " + n + " kez aç", () => S.dn || 0, [1, 10, 50]);
+const BADGE_IDS = new Set(BADGES.map(b => b.id));
+const badgeCount = () => Object.keys(S.bd).filter(id => BADGE_IDS.has(id)).length;
+// Temalar: rozet sayısıyla açılır (Tilmiz'deki gibi)
+const THEMES = [["firuze", "Firuze", 0], ["zumrut", "Zümrüt", 5], ["lacivert", "Lacivert", 10], ["bordo", "Bordo", 16], ["mor", "Mor", 24], ["kehribar", "Kehribar", 32], ["altin", "Altın gece", 42]];
 function checkBadges() {
-  const fresh = BADGES.filter(b => !S.bd[b.id] && b.ok());
-  if (!fresh.length) return;
+  const before = badgeCount(), fresh = BADGES.filter(b => { if (S.bd[b.id]) return false; try { return b.val() >= b.n; } catch (e) { return false; } });
+  if (!fresh.length) return 0;
   fresh.forEach(b => S.bd[b.id] = dayStr()); save();
-  toast(fresh.length === 1 ? `Yeni rozet: ${fresh[0].i} ${fresh[0].t}` : `${fresh.length} yeni rozet kazandın!`);
+  const th = THEMES.find(x => x[2] > before && x[2] <= badgeCount());
+  toast((fresh.length === 1 ? `🏅 Yeni rozet: ${fresh[0].t}` : `🏅 ${fresh.length} yeni rozet`) + (th ? ` · 🎨 “${th[1]}” teması açıldı` : ""));
+  return fresh.length;
+}
+function mosaic() { // her rozet bir yıldız karo; kazanıldıkça merkezden dışa renkli bir desen tamamlanır
+  const n = BADGES.length, cols = 10, rows = Math.ceil(n / cols), cx = (cols - 1) / 2, cy = (rows - 1) / 2, got = badgeCount();
+  const cells = [...Array(n).keys()].sort((a, b) => Math.hypot(a % cols - cx, Math.floor(a / cols) - cy) - Math.hypot(b % cols - cx, Math.floor(b / cols) - cy));
+  const ring = i => { const d = Math.hypot(i % cols - cx, Math.floor(i / cols) - cy); return d < 1.6 ? "m1" : d < 3 ? "m2" : d < 4.4 ? "m3" : "m4"; };
+  const star = "M0,-9 L2.6,-6.3 6.4,-6.4 6.3,-2.6 9,0 6.3,2.6 6.4,6.4 2.6,6.3 0,9 -2.6,6.3 -6.4,6.4 -6.3,2.6 -9,0 -6.3,-2.6 -6.4,-6.4 -2.6,-6.3Z";
+  return `<svg class="mosaic" viewBox="0 0 ${cols * 20} ${rows * 20}" role="img" aria-label="Rozet mozaiği: ${got}/${n} karo">${cells.map((c, k) => `<path transform="translate(${(c % cols) * 20 + 10},${Math.floor(c / cols) * 20 + 10})" class="${k < got ? ring(c) : "m0"}" d="${star}"/>`).join("")}</svg>`;
+}
+// Rozete dokununca büyüyen pencere: simge, ad, ne yapılacağı, kazanıldığı gün ya da ilerleme
+function badgeOpen(id) {
+  const b = BADGES.find(x => x.id === id); if (!b) return;
+  const got = S.bd[b.id], v = Math.min(b.n, (() => { try { return b.val(); } catch (e) { return 0; } })());
+  const d = got ? new Date(got + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const el = document.createElement("div"); el.className = "bmodal"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", b.t);
+  el.innerHTML = `<div class="bcard${got ? " on" : ""}"><div class="bic">${got ? esc(b.i) : "🔒"}</div><b>${esc(b.t)}</b><p>${esc(b.d)}</p>
+    ${got ? `<p class="bwhen">🏅 ${esc(d)} tarihinde kazandın</p>` : `<div class="meter"><i style="width:${Math.round(100 * v / b.n)}%"></i></div><p class="bwhen">${fmt(v)} / ${fmt(b.n)}</p>`}
+    <button class="btn" id="bClose">Kapat</button></div>`;
+  document.body.appendChild(el);
+  const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 180); };
+  el.onclick = e => { if (e.target === el || e.target.id === "bClose") close(); };
+  el.querySelector("#bClose").focus({ preventScroll: true });
 }
 function growth() {
-  const g = +S.set.goal || 60, t = todayXP(), np = LES.filter(passed).length, lvn = level(), nl = lvn ? lettersUpTo(lvn).length : 0;
+  const np = LES.filter(passed).length, lvn = level(), nl = lvn ? lettersUpTo(lvn).length : 0, earned = badgeCount();
   const hard = Object.entries(S.err).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const nb = Object.keys(S.bd).length;
+  const nxT = THEMES.find(x => x[2] > earned), acc = S.set.acc || "firuze";
   app.innerHTML = `<h2>Terakkî${hdr}</h2>
-    <div class="stats"><div class="stat"><b>${fmt(S.xp || 0)}</b><span>toplam XP</span></div><div class="stat"><b>${streakNow()}</b><span>gün seri</span></div><div class="stat"><b>${np}/${LES.length}</b><span>ders bitti</span></div></div>
-    <div class="statsbox"><div class="sh"><b>Bugün</b><span>${fmt(t)}/${fmt(g)} XP</span></div><div class="meter"><i style="width:${Math.min(100, 100 * t / g)}%"></i></div>${chart30()}<div class="sf"><span>Son 30 gün</span><span>${studyDays()} çalışma günü</span></div></div>
+    <div class="stats"><div class="stat"><b>${streakNow()}</b><span>gün seri</span></div><div class="stat"><b>${np}/${LES.length}</b><span>ders bitti</span></div><div class="stat"><b>${earned}/${BADGES.length}</b><span>rozet</span></div></div>
+    <div class="statsbox"><div class="sh"><b>Bugün</b><span>${fmt(todayC())} doğru cevap</span></div>${chart30()}<div class="sf"><span>Son 30 günün doğru cevapları</span><span>${studyDays()} çalışma günü</span></div></div>
     <div class="statsbox"><div class="sh"><b>Bildiğin harfler</b><span>${nl}/${LET.length}</span></div><div class="meter"><i style="width:${100 * nl / LET.length}%"></i></div>
       <div class="sh"><b>Okuyabildiğin</b><span>${lvn ? wordsUpTo(lvn).length : 0} kelime · ${lvn ? sentsUpTo(lvn).length : 0} cümle</span></div>
-      <div class="sh"><b>Talim</b><span>${corrects()} doğru · ${Object.keys(S.tx).length}/${TX.length} metin okundu</span></div></div>
-    <div class="statsbox"><div class="sh"><b>Rozetler</b><span>${nb}/${BADGES.length}</span></div><div class="badges">${BADGES.map(b => `<div class="bdg${S.bd[b.id] ? " on" : ""}"><span>${S.bd[b.id] ? b.i : "🔒"}</span><b>${esc(b.t)}</b><small>${esc(b.d)}</small></div>`).join("")}</div></div>
+      <div class="sh"><b>Talim</b><span>${fmt(corrects())} doğru · ${Object.keys(S.tx).length}/${TX.length} metin okundu</span></div></div>
+    <div class="statsbox rewards"><div class="sh"><b>Rozetler</b><span>${earned}/${BADGES.length}</span></div>${mosaic()}
+      <p class="note mut">Her rozet mozaiğe bir karo ekler.${nxT ? ` ${nxT[2] - earned} rozet daha kazanınca “${nxT[1]}” teması açılır.` : " Bütün temalar açık."} Bir rozete dokunursan ayrıntısını görürsün.</p>
+      <div class="sh"><b>Tema</b></div>
+      <div class="themes">${THEMES.map(([id, t, need]) => { const open = earned >= need; return `<button data-acc="${id}" class="th th-${id}" aria-pressed="${acc === id}" ${open ? "" : "disabled"}><i></i>${t}${open ? "" : `<small>🔒 ${need}</small>`}</button>`; }).join("")}</div>
+      ${BADGE_CATS.map(([c, t]) => { const list = BADGES.filter(b => b.cat === c); return `<div class="sh bcat"><b>${t}</b><span>${list.filter(b => S.bd[b.id]).length}/${list.length}</span></div><div class="badges">${list.map(b => `<button class="bdg${S.bd[b.id] ? " on" : ""}" data-bd="${b.id}"><span>${S.bd[b.id] ? esc(b.i) : "🔒"}</span><b>${esc(b.t)}</b></button>`).join("")}</div>`; }).join("")}</div>
     <div class="statsbox"><div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Karışık talim bu harfleri daha sık sorar.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok.</p>`}</div>`;
+  app.querySelectorAll("[data-bd]").forEach(b => b.onclick = () => badgeOpen(b.dataset.bd));
+  app.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => { S.set.acc = b.dataset.acc; save(); applyTheme(); growth(); });
 }
 
 // Sözlük: sözlük dosyası + kelime havuzu + ders örnekleri; Osmanlıca yazıda, okunuşta ya da anlamda arar
@@ -520,6 +564,7 @@ function dictFind(q) {
 }
 let dq = "";
 function dictView() {
+  S.dn = (S.dn || 0) + 1; save(); checkBadges();
   app.innerHTML = `<div class="top"><button class="linkbtn" id="dBack">← Geri</button></div><h2>Sözlük <span class="ar" lang="ota">لغت</span></h2>
     <p class="sub">Osmanlıca yazıyla, okunuşla ya da bugünkü anlamla ara.</p>
     <input id="dq" class="dq" type="search" placeholder="ör. kitâb, كتاب, okul" value="${esc(dq)}" autocomplete="off" spellcheck="false">
@@ -541,7 +586,7 @@ function importText(t) {
 function settings() {
   app.innerHTML = `<div class="top"><button class="linkbtn" id="setBack">← Geri</button></div><h2>Ayarlar</h2>
   <div class="set"><h3>Ders kilidi</h3><p>Açıkken dersler sırayla açılır. Kapatırsan bütün dersler ve antrenmanlarda bütün harfler açık olur.</p>${pills("seq", [[true, "Sırayla aç"], [false, "Kilidi kapat"]])}</div>
-  <div class="set"><h3>Günlük XP hedefi</h3>${pills("goal", [[30, "30"], [60, "60"], [100, "100"], [150, "150"]])}</div>
+  ${secDone("harf") ? "" : `<div class="set"><h3>Harfleri biliyorum</h3><p>Harf derslerini bitmiş sayar; Okuma bölümü ve bütün harflerle talim açılır.</p><button class="btn" id="setKnow">Harf derslerini atla</button></div>`}
   <div class="set"><h3>Doğru okunuşu dinletme</h3><p>Cihazın Türkçe sesiyle okunur.${window.speechSynthesis && !trVoice ? " Bu cihazda Türkçe ses bulunamadı." : ""}</p>${pills("tts", [[true, "Açık"], [false, "Kapalı"]])}</div>
   <div class="set"><h3>Ses efektleri ve titreşim</h3>${pills("fx", [[true, "Ses efektleri açık"], [false, "Kapalı"]])}<div style="height:8px"></div>${pills("hap", [[true, "Titreşim açık"], [false, "Kapalı"]])}</div>
   <div class="set"><h3>Görünüm</h3>${pills("theme", [["auto", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]])}</div>
@@ -554,6 +599,7 @@ function settings() {
     <p>Dersler, kelimeler, sözlük, cümleler ve okuma metinleri bu uygulama için yazıldı. Yazılışlar 19. yüzyıl sonu ve 20. yüzyıl başı basılı metinlerin imlâsını izler; aynı kelimenin farklı yazılışları da görülebilir.</p>
     <p>Yazı tipleri: Amiri, Rubik, Aref Ruqaa, Reem Kufi ve Noto Nastaliq Urdu (her birinin proje yazarları); hepsi SIL Open Font License 1.1.</p>
     <p><a href="privacy.html">Gizlilik politikası</a> · <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p></details>`;
+  const sk = $("#setKnow"); if (sk) sk.onclick = () => { if (!confirm("Bütün harf dersleri bitmiş sayılsın mı?")) return; knowLetters(); checkBadges(); toast("Harf dersleri tamam sayıldı."); settings(); };
   $("#setBack").onclick = () => { if (history.length > 1) history.back(); else nav("dersler"); };
   app.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const raw = b.dataset.v, v = raw === "true" ? true : raw === "false" ? false : isNaN(+raw) ? raw : +raw; S.set[b.dataset.set] = v; save(); applyTheme(); settings(); });
   $("#bkSave").onclick = () => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], { type: "application/json" })); a.download = "tilmiz-osmanlica-yedek-" + dayStr() + ".json"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Yedek dosyası indirildi."); } catch (e) { toast("Dosya kaydedilemedi; metin olarak kopyalayabilirsin."); } };
@@ -562,7 +608,10 @@ function settings() {
   $("#bkPaste").onclick = () => { const err = importText($("#bkTxt").value.trim()); toast(err || "Yedek geri yüklendi."); if (!err) settings(); };
   $("#reset").onclick = () => { if (!confirm("Bütün ilerlemen silinsin mi? Bu işlem geri alınamaz.")) return; S = DEF(); save(); applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); };
 }
-function applyTheme() { const t = S.set.theme; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+function applyTheme() {
+  const t = S.set.theme, de = document.documentElement; if (t === "light" || t === "dark") de.dataset.theme = t; else delete de.dataset.theme;
+  const a = THEMES.find(x => x[0] === S.set.acc); de.dataset.acc = a && badgeCount() >= a[2] ? a[0] : "firuze";
+}
 
 // ---------- yönlendirici ----------
 const VIEWS = { dersler: lessonsView, antrenman: trainView, gelisim: growth, ayarlar: settings, sozluk: dictView };
@@ -586,7 +635,7 @@ app.addEventListener("click", e => {
   const h = e.target.closest("[data-hd]"); if (h) { nav(h.dataset.hd); return; }
   const s = e.target.closest("[data-say]"); if (s) say(s.dataset.say);
 });
+checkBadges();
 applyTheme();
 route();
-checkBadges();
 try { performance.mark("tilmiz-ready"); } catch (e) {}

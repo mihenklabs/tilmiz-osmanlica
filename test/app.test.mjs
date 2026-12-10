@@ -24,11 +24,14 @@ test("ilk açılış: Dersler, hoş geldin, üç sekme, bölümler hatasız", ()
   const tabs = a.$$("nav.tabs a").map(x => x.textContent);
   assert.deepEqual(tabs, ["درسلرDersler", "تعليمTalim", "ترقىTerakkî"]);
   assert.match(a.text(), /Hoş geldin/);
-  assert.match(a.$(".nextc").textContent, /Harfler 1/);
+  assert.match(a.$(".welcome").textContent, /harfleri biliyor musun/);
+  assert.equal(a.$(".nextc"), null, "ilk açılışta önce soru");
   assert.deepEqual(a.$$("h3.sec").map(h => h.firstChild.textContent.trim()), ["Harfler", "Okuma", "Yazım kuralları", "Yazı türleri"]);
-  assert.ok(a.$("#knowL"));
+  assert.equal(a.$("#knowL"), null);
   for (const t of ["antrenman", "gelisim", "ayarlar", "sozluk", "dersler"]) { a.go(t); assert.ok(a.text().length > 40, t); }
-  assert.doesNotMatch(a.document.body.innerHTML, /Sesli okuma|toVoice/);
+  assert.doesNotMatch(a.$("#app").innerHTML, /Sesli okuma|toVoice|XP/);
+  a.click("#wStart"); assert.match(a.$("h2").textContent, /Harfler 1/);
+  assert.equal(a.state().welcomed, 1);
   assert.deepEqual(a.errors, []);
 });
 
@@ -54,7 +57,9 @@ test("ders: anlatım, harf tablosu; her birim art arda 2 doğruyla biter", () =>
   assert.ok(n >= units * 2, `en az ${units * 2} doğru gerekir, ${n} soru`);
   assert.match(a.text(), /Dersi bitirdin/);
   const s = a.state();
-  assert.equal(s.les.h1.ok, 1); assert.ok(s.xp >= 20);
+  assert.equal(s.les.h1.ok, 1); assert.equal(s.xp, undefined, "XP yok");
+  assert.ok(Object.values(s.log)[0].c > 0 && Object.values(s.log)[0].L === 1, "günlük kayıt");
+  assert.equal(s.pf.h1, undefined, "yanlış yapılan ders kusursuz sayılmaz");
   a.click("#rBack");
   assert.ok(!a.$$(".hub[data-les]")[1].classList.contains("locked"));
   // yarıda bırakılan ders bitmiş sayılmaz
@@ -111,15 +116,16 @@ test("ders kilidi: kilitli ders sorulup açılır; Ayarlar’dan kapatılır", (
   assert.equal(b.ev("level()"), ALF.length);
 });
 
-test("harfleri biliyorum: harf dersleri biter, okuma açılır, rozet", () => {
-  const a = openApp({ state: base() });
-  a.click("#knowL");
+test("harfleri biliyorum: açılışta sorulur; harf dersleri biter, okuma açılır, rozet", () => {
+  const a = openApp();
+  a.click("#wKnow");
   const s = a.state();
   for (const L of ALF) assert.equal(s.les[L.id].ok, 1);
   assert.equal(a.ev("level()"), ALF.length);
   assert.match(a.$(".nextc").textContent, /Okuma/);
-  assert.equal(a.$("#knowL"), null);
+  assert.equal(a.$(".welcome"), null);
   assert.ok(s.bd.harf && s.bd.ilk);
+  const b = openApp({ state: base() }); b.go("ayarlar"); b.click("#setKnow"); assert.equal(b.ev("level()"), ALF.length, "Ayarlar'dan da atlanır");
   a.go("antrenman"); assert.equal(a.$$("[data-tx]:not(:disabled)").length, readData("texts").length, "bütün metinler açık");
   assert.ok(a.$('[data-tm="5"]').disabled, "yazım talimi okuma bitmeden kapalı");
 });
@@ -233,21 +239,35 @@ test("sözlük: yazıyla, okunuşla ve anlamla arar", () => {
   assert.deepEqual(a.errors, []);
 });
 
-test("seri, XP ve rozetler", () => {
+test("seri, rozetler, temalar ve rozet penceresi", () => {
   const y = new Date(); y.setDate(y.getDate() - 1);
   const ys = y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
   const a = openApp({ state: Object.assign(passedUpTo(2), { streak: { last: ys, c: 2 } }) });
   a.go("antrenman"); a.click('[data-tm="1"]'); answer(a);
-  const s = a.state(); assert.equal(s.streak.c, 3); assert.ok(s.xp > 0);
+  const s = a.state(); assert.equal(s.streak.c, 3);
   assert.ok(s.bd.s3 && s.bd.ilk, "seri ve ilk ders rozeti");
   a.go("gelisim"); assert.match(a.text(), /Rozetler/); assert.ok(a.$$(".bdg.on").length >= 2);
+  assert.ok(a.ev("BADGES.length") >= 45, "rozet sayısı");
+  assert.ok(a.$(".mosaic"));
+  a.click('[data-bd="s3"]'); assert.match(a.$(".bmodal").textContent, /kazandın/);
+  a.click("#bClose");
+  a.click('[data-bd="d1000"]'); assert.match(a.$$(".bmodal").pop().textContent, /\/ 1\.000/, "kazanılmamış rozette ilerleme");
+  // temalar rozetle açılır
+  assert.ok(a.$('[data-acc="altin"]').disabled);
+  a.click('[data-acc="firuze"]'); assert.equal(a.document.documentElement.dataset.acc, "firuze");
+  const many = Object.fromEntries(a.ev("BADGES.map(b => b.id)").slice(0, 12).map(id => [id, "2026-12-01"]));
+  const b = openApp({ state: Object.assign(passedUpTo(2), { bd: many, set: { acc: "lacivert" } }) });
+  assert.equal(b.document.documentElement.dataset.acc, "lacivert");
+  const c = openApp({ state: Object.assign(passedUpTo(2), { set: { acc: "altin" } }) });
+  assert.equal(c.document.documentElement.dataset.acc, "firuze", "kilitli tema uygulanmaz");
+  assert.deepEqual(a.errors.concat(b.errors, c.errors), []);
 });
 
 test("eski kayıtlar yeni düzene taşınır", () => {
   const a = openApp({ state: { v: 1, p: { 0: [3, 0, 1, 0] }, bd: { ilk: "x" }, les: { h1: { b: 8, x: 1, due: 0, n: 1 }, turkce: { b: 8 } }, xp: 50 } });
   const s = a.ev("S");
   assert.equal(s.v, 3); assert.equal(s.p, undefined);
-  assert.equal(s.xp, 50); assert.equal(s.les.h1.ok, 1); assert.equal(s.les.turkce, undefined);
+  assert.equal(s.xp, undefined); assert.equal(s.les.h1.ok, 1); assert.equal(s.les.turkce, undefined);
   const b = openApp({ state: { v: 2, les: { h1: { b: 8, n: 2 }, h2: { b: 3, n: 1 }, ek1: { b: 7, n: 1 }, cogul1: { b: 8 } }, pr: { ses: { r: 3 }, harf: { r: 2, w: 0 } } } });
   const t = b.ev("S");
   assert.equal(t.les.h1.ok, 1); assert.ok(t.les.h2 && !t.les.h2.ok, "başlanmış ama geçilmemiş");
@@ -256,13 +276,13 @@ test("eski kayıtlar yeni düzene taşınır", () => {
 });
 
 test("yedekle / geri yükle ve Ayarlar", () => {
-  const a = openApp({ state: Object.assign(passedUpTo(3), { xp: 123 }) });
+  const a = openApp({ state: Object.assign(passedUpTo(3), { tx: { 0: "2026-12-01" } }) });
   const t = a.ev("exportText()");
   const b = openApp();
   assert.match(b.ev(`importText(${JSON.stringify("{bozuk")})`), /okunamadı/);
   assert.match(b.ev(`importText(${JSON.stringify(JSON.stringify({ app: "baska", S: {} }))})`), /yedeği değil/);
   assert.equal(b.ev(`importText(${JSON.stringify(t)})`), null);
-  assert.equal(b.state().xp, 123);
+  assert.equal(b.state().tx[0], "2026-12-01"); assert.equal(b.state().les.h3.ok, 1);
   b.go("ayarlar");
   b.click('[data-set="theme"][data-v="dark"]'); b.click('[data-set="seq"][data-v="false"]'); b.click('[data-set="tts"][data-v="false"]');
   const s = b.state().set; assert.equal(s.theme, "dark"); assert.equal(s.seq, false); assert.equal(s.tts, false);
