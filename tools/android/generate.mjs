@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TwaGenerator, TwaManifest, ConsoleLog } from "@bubblewrap/core";
+import { integrate } from "./integrate.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -41,4 +42,5 @@ if (!gradle.includes("TILMIZ_KEYSTORE")) gradle = gradle.replace("    buildTypes
 if (!gradle.includes("TILMIZ_KEYSTORE")) throw new Error("imza ayarı eklenemedi: build.gradle biçimi değişmiş");
 fs.writeFileSync(g, gradle);
 fs.writeFileSync(path.join(outDir, "local.properties"), "sdk.dir=D:/Tilmiz/Android/sdk\n");
+integrate(outDir); // hatırlatmalar (AlarmManager) ve Play uygulama içi değerlendirme (Tilmiz'den uyarlandı)
 console.log("Proje hazır:", outDir);
