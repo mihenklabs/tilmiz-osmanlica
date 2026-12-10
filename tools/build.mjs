@@ -36,7 +36,7 @@ const safe = s => s.replace(/<\/(script)/gi, "<\\/$1");
 // Amiri'nin yalnızca Arapça harf alt kümesi gerekir; Latin metin Rubik ile yazılır.
 function embeddedFonts() {
   const css = read("src/fonts/fonts.css");
-  return css.split("@font-face").filter(b => /amiri-arabic|rubik-latin/.test(b)).map(b => "@font-face" + b.replace(/url\(fonts\/([^)]+)\)/, (m, f) => `url(data:font/woff2;base64,${fs.readFileSync(r("src/fonts/" + f)).toString("base64")})`)).join("");
+  return css.split("@font-face").filter(b => /amiri-arabic|rubik-latin|aref-ruqaa|reem-kufi|noto-nastaliq/.test(b)).map(b => "@font-face" + b.replace(/url\(fonts\/([^)]+)\)/, (m, f) => `url(data:font/woff2;base64,${fs.readFileSync(r("src/fonts/" + f)).toString("base64")})`)).join("");
 }
 
 export function buildStandalone(p = loadParts(), fonts = true) {

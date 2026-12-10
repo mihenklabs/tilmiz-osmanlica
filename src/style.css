@@ -216,3 +216,8 @@ h3.sec small{color:var(--muted);font-weight:400;font-size:.85rem;margin-left:6px
 .ib .ar{font-size:1.05rem;line-height:1}
 .dq{width:100%;font:inherit;font-size:1rem;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);margin-bottom:8px}
 .dlist{display:grid;gap:6px}
+/* Yazı türleri: rika, talik (nestalik), kûfî; yoksa Amiri */
+.ar.f-rika{font-family:"Aref Ruqaa","Amiri",serif}
+.ar.f-talik{font-family:"Noto Nastaliq Urdu","Amiri",serif;line-height:2.3}
+.ar.f-kufi{font-family:"Reem Kufi","Amiri",serif}
+.card .f-talik{font-size:.82em}

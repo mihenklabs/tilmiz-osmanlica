@@ -98,7 +98,11 @@ const SECS = [
   { id: "harf", t: "Harfler", d: "Harfler, okumayı en çabuk açan sırayla" },
   { id: "okuma", t: "Okuma", d: "Ünlüler, bitişik yazım, ekler, Arapça ve Farsça kelimeler" },
   { id: "yazim", t: "Yazım kuralları", d: "İleri seviye: hangi ses hangi harfle yazılır. Okuma bitince açılır." },
+  { id: "yazi", t: "Yazı türleri", d: "Matbu nesihten sonra rika, talik ve kûfî yazıyla okumak" },
 ];
+// Yazı türleri: yazı tipi ve adı. ڭ bu yazı tiplerinde yok; o harfi içeren kelimeler bu bölümde sorulmaz.
+const FONTS = { rika: "rika", talik: "talik", kufi: "kûfî" };
+const fcls = f => f ? "f-" + f : "";
 const NEED = 2;
 const lesOf = L => S.les[L.id] || null;
 const passed = L => !!(lesOf(L) || {}).ok;
@@ -210,8 +214,16 @@ function lessonUnits(L) {
     if (g >= 2 && ss.length >= 2) units.push({ key: "cumle", label: "cümle", gen: () => sentQ(pick1(ss)) });
     return units;
   }
+  if (L.k === "yazi") {
+    const ws = W.map((w, i) => i).filter(i => !W[i][0].includes("ڭ") && charsOf(W[i][0]).length >= (L.font === "kufi" ? 2 : 3)), ss = POOL_S.filter(x => !x.s[0].includes("ڭ") && x.s[0].split(" ").length <= 4);
+    const units = Array.from({ length: 6 }, (_, k) => ({ key: "k" + k, gen: () => fontQ(wordQ(wordPick(ws, ALF.length)), L.font) }));
+    if (L.font === "rika") units.push({ key: "c0", gen: () => fontQ(sentQ(pick1(ss)), L.font) }, { key: "c1", gen: () => fontQ(sentQ(pick1(ss)), L.font) });
+    return units;
+  }
   return L.q.map((x, k) => ({ key: k, gen: () => Object.assign(splitQ(x.q), { opts: opts4(x.c[0], shuffle(x.c.slice(1))) }) }));
 }
+const fontQ = (q, f) => Object.assign(q, { font: f, q: q.long ? `Bu ${FONTS[f]} cümle nasıl okunur?` : `Bu ${FONTS[f]} yazı nasıl okunur?` });
+const yaziPool = W.map((w, i) => i).filter(i => !W[i][0].includes("ڭ") && charsOf(W[i][0]).length >= 3);
 // Sorudaki tırnaklı ifade kartta büyük gösterilir: “مدرسه” nasıl okunur? → [مدرسه] Nasıl okunur?  “kız” nasıl yazılır? → [kız] Nasıl yazılır?
 function splitQ(q) {
   const m = q.match(/^“([^”]+)”\s*(kelimesinde|kelimesinin|kelimesi)?\s*(.*)$/);
@@ -236,7 +248,7 @@ function noteResult(q, ok) {
 let gq = null;
 const AUTO_MS = 900;
 function startQuiz(o) {
-  gq = Object.assign({ hist: [], peek: null, right: 0, wrong: 0, cur: null }, o);
+  gq = Object.assign({ hist: [], peek: null, right: 0, wrong: 0, cur: null, v: view }, o);
   if (gq.units) gq.units.forEach(u => Object.assign(u, { st: 0, wait: 0, done: false, miss: 0 }));
   quizNext();
 }
@@ -255,7 +267,7 @@ function quizNext() {
 }
 const unitsDone = () => gq.units.filter(u => u.done).length;
 function qCard(q) {
-  const big = q.lat ? `<div class="latbig">${esc(q.lat)}</div>` : q.show ? `<div class="${q.long ? "mid" : "big"}">${osm(q.show)}</div>` : `<div class="trbig">${esc(q.q)}</div>`;
+  const big = q.lat ? `<div class="latbig">${esc(q.lat)}</div>` : q.show ? `<div class="${q.long ? "mid" : "big"}">${osm(q.show, fcls(q.font))}</div>` : `<div class="trbig">${esc(q.q)}</div>`;
   return `<section class="tile card qcard"><span class="badge">${q.show || q.lat ? esc(q.q) : "Soru"}</span>${big}</section>`;
 }
 function qOpts(q, a) {
@@ -354,9 +366,9 @@ function lesRow(L, k) {
   const s = lesOf(L), open = lesUnlocked(k), ok = passed(L);
   const sub = !open ? "🔒 Önceki dersi bitir" : ok ? "Tamamlandı" : s ? "Başlandı" : "Başlanmadı";
   const icon = L.k === "alf" ? L.L.join(" ") : (L.steps.find(x => x.ex && x.ex.length) || { ex: [[""]] }).ex[0][0];
-  return `<button class="hub${open ? "" : " locked"}${ok ? " passed" : ""}" data-les="${k}"><span class="ar" lang="ota">${esc(icon)}</span><span><strong>${ok ? "✓ " : ""}${esc(L.t)}</strong><span>${esc(sub)}</span></span></button>`;
+  return `<button class="hub${open ? "" : " locked"}${ok ? " passed" : ""}" data-les="${k}"><span class="ar ${fcls(L.font)}" lang="ota">${esc(icon)}</span><span><strong>${ok ? "✓ " : ""}${esc(L.t)}</strong><span>${esc(sub)}</span></span></button>`;
 }
-function exRows(ex) { return ex && ex.length ? `<div class="exlist">${ex.map(e => `<div class="exr">${osm(e[0])}<span><b>${esc(e[1])}</b>${e[2] && e[2] !== e[1] ? `<small>${esc(e[2])}</small>` : ""}</span>${sayBtn(e[1])}</div>`).join("")}</div>` : ""; }
+function exRows(ex, font) { return ex && ex.length ? `<div class="exlist">${ex.map(e => `<div class="exr">${osm(e[0], fcls(font))}<span><b>${esc(e[1])}</b>${e[2] && e[2] !== e[1] ? `<small>${esc(e[2])}</small>` : ""}</span>${sayBtn(e[1])}</div>`).join("")}</div>` : ""; }
 // Harf örnekleri: o derse kadar öğrenilen harflerle okunabilen kelimelerden; yoksa harf verisindeki örnekler
 function examplesFor(c, g) {
   const ws = W.filter((w, i) => LEVEL_W[i] <= g && charsOf(w[0]).includes(NORM[c] || c)).slice(0, 3).map(w => [w[0], w[1], w[2]]);
@@ -372,7 +384,7 @@ function lessonPage(k) {
   const L = LES[k], alf = L.k === "alf", steps = L.steps.length + (alf ? 1 : 0), i = Math.min(lv.step, steps - 1);
   let body;
   if (alf && i === steps - 1) body = `<h3>Harfler, sesleri ve biçimleri</h3><p>Her harfin tek başına, başta, ortada ve sondaki biçimi; altında yalnızca bildiğin harflerle yazılmış örnekler:</p>${letterTable(L)}`;
-  else { const s = L.steps[i]; body = `<h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>${exRows(s.ex)}`; }
+  else { const s = L.steps[i]; body = `<h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>${exRows(s.ex, s.font)}`; }
   app.innerHTML = `<div class="top"><button class="linkbtn" id="lBack">← Dersler</button><span class="streak">${i + 1}/${steps}</span></div>
     <h2>${esc(L.t)}</h2><div class="stepbar">${Array.from({ length: steps }, (_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>
     <section class="lesson step">${body}</section>
@@ -397,6 +409,7 @@ const TR_MODES = [
   { id: "harf", t: "Harfler ve biçimleri", d: "Harfin sesi, başta, ortada ve sondaki biçimi", g: "ـبـ", ok: g => g >= 1, gen: g => letterQ(lettersUpTo(g), lettersUpTo(g)) },
   { id: "kelime", t: "Kelime oku", d: "Kelimenin doğru okunuşunu seç", g: "بابا", ok: g => wordsUpTo(g).length >= 4, gen: g => wordQ(wordPick(wordsUpTo(g), g)) },
   { id: "cumle", t: "Cümle oku", d: "Cümlenin doğru okunuşunu seç", g: "بو نه؟", ok: g => sentsUpTo(g).length >= 3, gen: g => sentQ(pick1(sentsUpTo(g))) },
+  { id: "yazi", t: "Yazı türleri", d: "Rika, talik ve kûfî yazıyla kelime ve cümle oku", g: "رقعه", ok: () => secOpen("yazi") && level() >= ALF.length, lock: "Yazı türleri bölümü açılınca", gen: () => { const f = pick1(Object.keys(FONTS)); return Math.random() < 0.25 && f === "rika" ? fontQ(sentQ(pick1(POOL_S.filter(x => !x.s[0].includes("ڭ") && x.s[0].split(" ").length <= 4))), f) : fontQ(wordQ(wordPick(yaziPool, ALF.length)), f); } },
   { id: "yazim", t: "Yazım", d: "İleri: Arapça ve Farsça kelimelerin doğru yazılışını seç", g: "ص س ث", ok: () => secOpen("yazim") && level() >= ALF.length, lock: "Yazım kuralları bölümü açılınca", gen: () => spellQ(pickW(SPELLABLE, i => 1 + (S.werr[i] || 0))) },
 ];
 function mixedQ(g) {
@@ -460,6 +473,7 @@ const BADGES = [
   { id: "harf", i: "ا", t: "Elifbâ", d: "Bütün harfleri öğren", ok: () => secDone("harf") },
   { id: "okuma", i: "📖", t: "Okur", d: "Okuma bölümünü bitir", ok: () => secDone("okuma") },
   { id: "yazim", i: "✒️", t: "Kâtip", d: "Yazım kurallarını bitir", ok: () => secDone("yazim") },
+  { id: "yazi", i: "🖋️", t: "Hattat", d: "Yazı türlerini bitir", ok: () => secDone("yazi") },
   { id: "metin1", i: "📜", t: "İlk metin", d: "Bir okuma metni oku", ok: () => Object.keys(S.tx).length >= 1 },
   { id: "metinler", i: "📚", t: "Kitap kurdu", d: "Bütün okuma metinlerini oku", ok: () => Object.keys(S.tx).length >= TX.length },
   { id: "d100", i: "🎯", t: "Yüz doğru", d: "Talimde 100 doğru", ok: () => corrects() >= 100 },
@@ -538,7 +552,7 @@ function settings() {
   <details class="set about"><summary><b>Hakkında ve lisanslar</b></summary>
     <p>{{APP_NAME}} {{VERSION}} · {{DEV_NAME}}. Ücretsiz, reklamsız; kişisel veri toplamaz. Kaynak kodu GNU GPL 3.0 ya da sonraki sürümleriyle lisanslıdır.</p>
     <p>Dersler, kelimeler, sözlük, cümleler ve okuma metinleri bu uygulama için yazıldı. Yazılışlar 19. yüzyıl sonu ve 20. yüzyıl başı basılı metinlerin imlâsını izler; aynı kelimenin farklı yazılışları da görülebilir.</p>
-    <p>Yazı tipleri: Amiri (Khaled Hosny) ve Rubik, SIL Open Font License 1.1.</p>
+    <p>Yazı tipleri: Amiri, Rubik, Aref Ruqaa, Reem Kufi ve Noto Nastaliq Urdu (her birinin proje yazarları); hepsi SIL Open Font License 1.1.</p>
     <p><a href="privacy.html">Gizlilik politikası</a> · <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p></details>`;
   $("#setBack").onclick = () => { if (history.length > 1) history.back(); else nav("dersler"); };
   app.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const raw = b.dataset.v, v = raw === "true" ? true : raw === "false" ? false : isNaN(+raw) ? raw : +raw; S.set[b.dataset.set] = v; save(); applyTheme(); settings(); });
@@ -557,6 +571,7 @@ function render() { VIEWS[view](); }
 function nav(t) { if (location.hash !== "#" + t) location.hash = "#" + t; route(); }
 function route() {
   const h = location.hash.slice(1), prev = view; view = VIEWS[h] ? h : "dersler";
+  if (gq && gq.v !== view && ["dersler", "antrenman", "gelisim"].includes(view)) gq = null; // yarım soru başka sekmede görünmesin
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.v === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   render(); window.scrollTo(0, 0);
 }

@@ -48,9 +48,9 @@ test("dersler: her harf bir harf dersinde; sorular geçerli", () => {
   for (const L of LES) {
     assert.ok(L.id && !ids.has(L.id), "ders kimliği tekil"); ids.add(L.id);
     assert.ok(L.t && L.steps.length >= 1);
-    assert.ok(["harf", "okuma", "yazim"].includes(L.s), `${L.id}: bölüm`);
+    assert.ok(["harf", "okuma", "yazim", "yazi"].includes(L.s), `${L.id}: bölüm`);
     for (const s of L.steps) { assert.ok(s.h && s.p); for (const e of s.ex || []) { assert.equal(e.length, 3); assert.match(e[0], AR); imla(e[0], L.id); } }
-    if (L.k === "alf") continue;
+    if (L.k === "alf" || L.k === "yazi") continue;
     assert.ok(L.q.length >= 8, `${L.id}: en az 8 soru`);
     for (const q of L.q) {
       assert.ok(q.q && q.c.length === 4, `${L.id}: 4 seçenek`);
@@ -90,6 +90,6 @@ test("sözlük: biçim, tekillik, imlâ", () => {
 });
 
 test("ders sırası: harfler, okuma, yazım", () => {
-  const order = LES.map(L => L.s);
-  assert.deepEqual(order.slice().sort((a, b) => ["harf", "okuma", "yazim"].indexOf(a) - ["harf", "okuma", "yazim"].indexOf(b)), order);
+  const S = ["harf", "okuma", "yazim", "yazi"], order = LES.map(L => L.s);
+  assert.deepEqual(order.slice().sort((a, b) => S.indexOf(a) - S.indexOf(b)), order);
 });
