@@ -3,11 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM, VirtualConsole } from "jsdom";
+import { after } from "node:test";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const cfg = JSON.parse(fs.readFileSync(path.join(root, "app.config.json"), "utf8"));
 const standalonePath = path.join(root, "dist", cfg.repo + ".html");
 let cachedHtml = null;
+// Açılan pencereler dosyanın testleri bitince kapatılır (uygulamadaki zamanlayıcılar süreci açık tutmasın)
+const wins = [];
+after(() => { for (const w of wins) try { w.close(); } catch (e) {} });
 export const standaloneHtml = () => (cachedHtml ??= fs.readFileSync(standalonePath, "utf8"));
 export const KEY = "tilmiz-osmanlica-v1";
 
@@ -35,6 +39,7 @@ export function openApp({ state, hash = "", confirmAnswer = true, beforeParse } 
     },
   });
   const { window } = dom;
+  wins.push(window);
   const document = window.document;
   return {
     window, document, errors,

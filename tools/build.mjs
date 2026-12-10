@@ -16,7 +16,8 @@ const pkgVersion = JSON.parse(read("package.json")).version;
 export function loadParts() {
   const tpl = read("src/index.html");
   const css = read("src/style.css");
-  const js = read("src/app.js");
+  // Hatırlatmalar (notify.js) ve değerlendirme/bildirim kartları (nudge.js) yönlendiriciden önce eklenir (Tilmiz'den uyarlandı)
+  const js = read("src/app.js").replace("// ---------- yönlendirici ----------", read("src/notify.js") + "\n" + read("src/nudge.js") + "\n// ---------- yönlendirici ----------");
   const order = JSON.parse(read("data/_order.json"));
   const data = {};
   for (const k of order) data[k] = JSON.stringify(JSON.parse(read("data/" + k + ".json")));
@@ -94,7 +95,7 @@ if ("serviceWorker" in navigator) {
 `;
   const preload = Object.values(dataUrls).map(u => `<link rel="preload" href="${u}" as="fetch" crossorigin="anonymous">\n`).join("") + `<link rel="preload" href="${jsName}" as="script">\n`;
   const siteUrl = `https://${cfg.githubUser}.github.io/${cfg.repo}/`;
-  const seoDesc = "Türkçe konuşanlar için ücretsiz, reklamsız Osmanlı Türkçesi: Osmanlı alfabesi, okuma ve yazım kuralları, aralıklı tekrarla kelimeler ve kısa okuma metinleri.";
+  const seoDesc = "Türkçe konuşanlar için ücretsiz, reklamsız Osmanlı Türkçesi: Osmanlı alfabesi, okuma, yazım kuralları, rika ve diğer yazı türleri, sözlük ve kısa okuma metinleri.";
   const ld = { "@context": "https://schema.org", "@type": "WebApplication", name: cfg.name, url: siteUrl, applicationCategory: "EducationalApplication", operatingSystem: "Android, Web", inLanguage: "tr", description: seoDesc, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" }, author: { "@type": "Organization", name: cfg.developer } };
   const pwaHead = `<meta name="theme-color" content="${cfg.themeColor}">
 <meta name="description" content="${seoDesc}">
@@ -126,7 +127,7 @@ export function buildTwa(out = r("dist/twa/twa-manifest.json")) {
     packageId: cfg.packageId, host, name: cfg.name, launcherName: cfg.shortName,
     display: "standalone", orientation: "portrait", themeColor: cfg.themeColor, themeColorDark: dark,
     navigationColor: cfg.themeColor, navigationColorDark: dark, navigationDividerColor: cfg.themeColor, navigationDividerColorDark: dark,
-    backgroundColor: bg, enableNotifications: false, splashScreenFadeOutDuration: 300, startUrl: `/${cfg.repo}/`,
+    backgroundColor: bg, enableNotifications: true, splashScreenFadeOutDuration: 300, startUrl: `/${cfg.repo}/`,
     iconUrl: base + "icons/icon-512.png", maskableIconUrl: base + "icons/maskable-512.png", monochromeIconUrl: base + "icons/monochrome-192.png",
     webManifestUrl: base + "manifest.webmanifest", fallbackType: "customtabs",
     appVersion: pkgVersion, appVersionCode: maj * 10000 + min * 100 + pat,

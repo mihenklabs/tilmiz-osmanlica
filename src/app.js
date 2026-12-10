@@ -87,7 +87,7 @@ const sayBtn = t => canSpeak() ? `<button class="listen" data-say="${esc(t)}" ar
 
 // ---------- günlük kayıt ve seri ----------
 
-function logDay(f, n) { const e = S.log[dayStr()] = S.log[dayStr()] || {}; e[f] = (e[f] || 0) + n; }
+function logDay(f, n) { const e = S.log[dayStr()] = S.log[dayStr()] || {}; e[f] = (e[f] || 0) + n; try { habitPing(); } catch (x) {} }
 function markStudy() { const t = dayStr(); if (S.streak.last === t) return; const y = new Date(); y.setDate(y.getDate() - 1); S.streak.c = S.streak.last === dayStr(y) ? S.streak.c + 1 : 1; S.streak.last = t; }
 function streakNow() { const y = new Date(); y.setDate(y.getDate() - 1); return (S.streak.last === dayStr() || S.streak.last === dayStr(y)) ? S.streak.c : 0; }
 function tick(ok) { logDay("a", 1); if (ok) logDay("c", 1); markStudy(); }
@@ -319,7 +319,9 @@ function quizEnd() {
   const good = total && g.right >= total * 0.75;
   app.innerHTML = `<section class="tile done"><div class="ar" lang="ota">${full && (g.units || good) ? "آفرين" : "غيرت"}</div>
     <p><b>${g.right}/${total} doğru.</b></p><p>${esc(res || (good ? "Aferin!" : total ? "Biraz daha talimle olacak." : "Hiç soru cevaplamadın."))}</p></section>
-    <div class="row"><button class="btn" id="rBack">${esc(g.backLabel || "Geri")}</button><button class="btn primary" id="rAgain">${g.units ? "Yeniden çalış" : "Devam et"}</button></div>`;
+    <div class="row"><button class="btn" id="rBack">${esc(g.backLabel || "Geri")}</button><button class="btn primary" id="rAgain">${g.units ? "Yeniden çalış" : "Devam et"}</button></div>
+    ${reviewNative() ? "" : nudgeCard()}`;
+  bindNudge(() => { const c = document.querySelector(".nudge"); if (c) c.remove(); });
   $("#rBack").onclick = () => { g.back ? g.back() : render(); };
   $("#rAgain").onclick = () => startQuiz(Object.assign({}, g, { units: g.again ? g.again() : g.units, hist: [], cur: null, right: 0, wrong: 0, lastU: null }));
 }
@@ -343,6 +345,7 @@ function lessonsView() {
     <div class="askb"><button class="btn primary" id="wStart"><b>Hayır</b><small>Harflerden başlayayım</small></button><button class="btn" id="wKnow"><b>Evet</b><small>Doğrudan okumaya geçeyim</small></button></div></section>`;
   else if (nk >= 0) h += `<div class="nextc"><span>${fresh ? "İlk ders" : "Kaldığın yerden devam"} · ${esc(SECS.find(s => s.id === LES[nk].s).t)}</span><b>${esc(LES[nk].t)}</b><p>${esc(lesDesc(LES[nk]))}</p><button class="btn" data-les="${nk}">${lesOf(LES[nk]) ? "Devam et" : "Başla"}</button></div>`;
   else h += `<div class="nextc"><span>Bütün dersler bitti</span><b>Aferin!</b><p>Artık talimlerle okumanı hızlandırabilirsin.</p><button class="btn" id="goTrain">Talime git</button></div>`;
+  if (!fresh) h += nudgeCard();
   h += `<div class="sh2"><b>Ders yolu</b><span>${np}/${LES.length}</span></div><div class="meter"><i style="width:${100 * np / LES.length}%"></i></div>`;
   for (const sec of SECS) {
     const ls = LES.map((L, k) => [L, k]).filter(([L]) => L.s === sec.id), done = ls.filter(([L]) => passed(L)).length;
@@ -352,6 +355,7 @@ function lessonsView() {
   h += `<p class="note mut">${S.set.seq === false ? "Ders kilidi kapalı: bütün dersler açık. Ayarlar’dan yeniden açabilirsin." : "Dersler sırayla açılır. Bir dersi bitirmek için her soruyu art arda iki kez doğru cevapla; yanlış yaptığın soru biraz sonra yeniden gelir. Konuyu zaten biliyorsan kilitli derse dokunup açabilirsin."}</p>`;
   app.innerHTML = h;
   const gt = $("#goTrain"); if (gt) gt.onclick = () => nav("antrenman");
+  bindNudge(render);
   const ws = $("#wStart"); if (ws) ws.onclick = () => { S.welcomed = 1; save(); goLesson(0); };
   const wk = $("#wKnow"); if (wk) wk.onclick = () => { knowLetters(); checkBadges(); toast("Harf dersleri tamam sayıldı. Okuma bölümü açıldı."); render(); };
   app.querySelectorAll("[data-les]").forEach(b => b.onclick = () => {
@@ -527,6 +531,7 @@ function badgeOpen(id) {
   el.onclick = e => { if (e.target === el || e.target.id === "bClose") close(); };
   el.querySelector("#bClose").focus({ preventScroll: true });
 }
+let rwOpen = false; // rozet bölümü açık mı (oturum boyunca hatırlanır)
 function growth() {
   const np = LES.filter(passed).length, lvn = level(), nl = lvn ? lettersUpTo(lvn).length : 0, earned = badgeCount();
   const hard = Object.entries(S.err).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -537,13 +542,14 @@ function growth() {
     <div class="statsbox"><div class="sh"><b>Bildiğin harfler</b><span>${nl}/${LET.length}</span></div><div class="meter"><i style="width:${100 * nl / LET.length}%"></i></div>
       <div class="sh"><b>Okuyabildiğin</b><span>${lvn ? wordsUpTo(lvn).length : 0} kelime · ${lvn ? sentsUpTo(lvn).length : 0} cümle</span></div>
       <div class="sh"><b>Talim</b><span>${fmt(corrects())} doğru · ${Object.keys(S.tx).length}/${TX.length} metin okundu</span></div></div>
-    <div class="statsbox rewards"><div class="sh"><b>Rozetler</b><span>${earned}/${BADGES.length}</span></div>${mosaic()}
+    <details class="statsbox rewards"${rwOpen ? " open" : ""}><summary><span class="rwmini">${mosaic()}</span><span class="rwt"><b>Rozetler ${earned}/${BADGES.length}</b><small>${nxT ? `${nxT[2] - earned} rozet sonra “${nxT[1]}” teması` : "Bütün temalar açık"} · ayrıntı için dokun</small></span></summary><div class="rwbody">
       <p class="note mut">Her rozet mozaiğe bir karo ekler.${nxT ? ` ${nxT[2] - earned} rozet daha kazanınca “${nxT[1]}” teması açılır.` : " Bütün temalar açık."} Bir rozete dokunursan ayrıntısını görürsün.</p>
       <div class="sh"><b>Tema</b></div>
       <div class="themes">${THEMES.map(([id, t, need]) => { const open = earned >= need; return `<button data-acc="${id}" class="th th-${id}" aria-pressed="${acc === id}" ${open ? "" : "disabled"}><i></i>${t}${open ? "" : `<small>🔒 ${need}</small>`}</button>`; }).join("")}</div>
-      ${BADGE_CATS.map(([c, t]) => { const list = BADGES.filter(b => b.cat === c); return `<div class="sh bcat"><b>${t}</b><span>${list.filter(b => S.bd[b.id]).length}/${list.length}</span></div><div class="badges">${list.map(b => `<button class="bdg${S.bd[b.id] ? " on" : ""}" data-bd="${b.id}"><span>${S.bd[b.id] ? esc(b.i) : "🔒"}</span><b>${esc(b.t)}</b></button>`).join("")}</div>`; }).join("")}</div>
+      ${BADGE_CATS.map(([c, t]) => { const list = BADGES.filter(b => b.cat === c); return `<div class="sh bcat"><b>${t}</b><span>${list.filter(b => S.bd[b.id]).length}/${list.length}</span></div><div class="badges">${list.map(b => `<button class="bdg${S.bd[b.id] ? " on" : ""}" data-bd="${b.id}"><span>${S.bd[b.id] ? esc(b.i) : "🔒"}</span><b>${esc(b.t)}</b></button>`).join("")}</div>`; }).join("")}</div></details>
     <div class="statsbox"><div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Karışık talim bu harfleri daha sık sorar.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok.</p>`}</div>`;
   app.querySelectorAll("[data-bd]").forEach(b => b.onclick = () => badgeOpen(b.dataset.bd));
+  const rw = app.querySelector("details.rewards"); rw.addEventListener("toggle", () => { rwOpen = rw.open; });
   app.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => { S.set.acc = b.dataset.acc; save(); applyTheme(); growth(); });
 }
 
@@ -588,6 +594,7 @@ function settings() {
   <div class="set"><h3>Ders kilidi</h3><p>Açıkken dersler sırayla açılır. Kapatırsan bütün dersler ve antrenmanlarda bütün harfler açık olur.</p>${pills("seq", [[true, "Sırayla aç"], [false, "Kilidi kapat"]])}</div>
   ${secDone("harf") ? "" : `<div class="set"><h3>Harfleri biliyorum</h3><p>Harf derslerini bitmiş sayar; Okuma bölümü ve bütün harflerle talim açılır.</p><button class="btn" id="setKnow">Harf derslerini atla</button></div>`}
   <div class="set"><h3>Doğru okunuşu dinletme</h3><p>Cihazın Türkçe sesiyle okunur.${window.speechSynthesis && !trVoice ? " Bu cihazda Türkçe ses bulunamadı." : ""}</p>${pills("tts", [[true, "Açık"], [false, "Kapalı"]])}</div>
+  ${remCard()}
   <div class="set"><h3>Ses efektleri ve titreşim</h3>${pills("fx", [[true, "Ses efektleri açık"], [false, "Kapalı"]])}<div style="height:8px"></div>${pills("hap", [[true, "Titreşim açık"], [false, "Kapalı"]])}</div>
   <div class="set"><h3>Görünüm</h3>${pills("theme", [["auto", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]])}</div>
   <div class="set"><h3>Yedekle ve geri yükle</h3><p>İlerlemen yalnızca bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.</p>
@@ -598,10 +605,13 @@ function settings() {
     <p>{{APP_NAME}} {{VERSION}} · {{DEV_NAME}}. Ücretsiz, reklamsız; kişisel veri toplamaz. Kaynak kodu GNU GPL 3.0 ya da sonraki sürümleriyle lisanslıdır.</p>
     <p>Dersler, kelimeler, sözlük, cümleler ve okuma metinleri bu uygulama için yazıldı. Yazılışlar 19. yüzyıl sonu ve 20. yüzyıl başı basılı metinlerin imlâsını izler; aynı kelimenin farklı yazılışları da görülebilir.</p>
     <p>Yazı tipleri: Amiri, Rubik, Aref Ruqaa, Reem Kufi ve Noto Nastaliq Urdu (her birinin proje yazarları); hepsi SIL Open Font License 1.1.</p>
+    <p><button class="linkbtn" id="tourAgain">Tanıtımı yeniden göster</button></p>
     <p><a href="privacy.html">Gizlilik politikası</a> · <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p></details>`;
   const sk = $("#setKnow"); if (sk) sk.onclick = () => { if (!confirm("Bütün harf dersleri bitmiş sayılsın mı?")) return; knowLetters(); checkBadges(); toast("Harf dersleri tamam sayıldı."); settings(); };
   $("#setBack").onclick = () => { if (history.length > 1) history.back(); else nav("dersler"); };
-  app.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const raw = b.dataset.v, v = raw === "true" ? true : raw === "false" ? false : isNaN(+raw) ? raw : +raw; S.set[b.dataset.set] = v; save(); applyTheme(); settings(); });
+  app.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const raw = b.dataset.v, v = raw === "true" ? true : raw === "false" ? false : isNaN(+raw) ? raw : +raw; S.set[b.dataset.set] = v; save(); applyTheme(); if (/^rem/.test(b.dataset.set)) schedulePlan(); settings(); });
+  bindRemCard();
+  const tr = $("#tourAgain"); if (tr) tr.onclick = () => { nav("dersler"); setTimeout(() => startTour(0), 200); };
   $("#bkSave").onclick = () => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], { type: "application/json" })); a.download = "tilmiz-osmanlica-yedek-" + dayStr() + ".json"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Yedek dosyası indirildi."); } catch (e) { toast("Dosya kaydedilemedi; metin olarak kopyalayabilirsin."); } };
   $("#bkFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const err = importText(String(r.result)); toast(err || "Yedek geri yüklendi."); if (!err) settings(); }; r.readAsText(f); };
   $("#bkCopy").onclick = () => { $("#bkTxt").value = exportText(); $("#bkTxt").select(); };
@@ -611,6 +621,36 @@ function settings() {
 function applyTheme() {
   const t = S.set.theme, de = document.documentElement; if (t === "light" || t === "dark") de.dataset.theme = t; else delete de.dataset.theme;
   const a = THEMES.find(x => x[0] === S.set.acc); de.dataset.acc = a && badgeCount() >= a[2] ? a[0] : "firuze";
+}
+
+// ---------- Tanıtım turu (ilk açılışta bir kez; Ayarlar → Hakkında'dan yeniden) ----------
+const TOUR = [
+  [null, "{{APP_NAME}}’ya hoş geldin", "Türkçenin Arap harfleriyle yazılan eski hâlini, Osmanlı Türkçesini okumayı öğreneceksin. Ücretsiz ve reklamsız; ilerlemen yalnızca bu cihazda kalır."],
+  ['nav a[data-v="dersler"]', "Dersler", "Harflerden başlayıp okuma, yazım kuralları ve rika gibi yazı türlerine adım adım ilerlersin. Her soruyu art arda iki kez doğru bilince ders biter."],
+  ['nav a[data-v="antrenman"]', "Talim", "Yalnızca öğrendiğin harflerle kelime ve cümle okursun; zorlandıkların daha sık gelir. Okuma metinleri de burada."],
+  ['nav a[data-v="gelisim"]', "Terakkî", "Serin, son 30 günün ve rozetlerin. Rozet topladıkça yeni renk temaları açılır."],
+  ['[data-hd="sozluk"]', "Sözlük", "Yaklaşık iki bin eski kelime: Osmanlıca yazıyla, okunuşla ya da anlamla ara."],
+  ['[data-hd="ayarlar"]', "Ayarlar", "Hatırlatmalar, ses, görünüm, ders kilidi ve yedekleme."]];
+function startTour(k = 0) {
+  document.querySelectorAll(".tour").forEach(x => x.remove());
+  const end = () => { document.querySelectorAll(".tour").forEach(x => x.remove()); S.tour = 1; save(); };
+  while (k < TOUR.length && TOUR[k][0] && !document.querySelector(TOUR[k][0])) k++;
+  if (k >= TOUR.length) return end();
+  const sel = TOUR[k][0], el = sel && document.querySelector(sel);
+  const box = document.createElement("div"); box.className = "tour"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Tanıtım");
+  let ring = "", pos = "top:50%;transform:translateY(-50%)";
+  if (el) {
+    const r = el.getBoundingClientRect(), pad = 6, below = r.top + r.height / 2 < innerHeight / 2;
+    ring = `<div class="tring" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + 2 * pad}px;height:${r.height + 2 * pad}px"></div>`;
+    pos = below ? `top:${Math.min(innerHeight - 200, r.bottom + 14)}px` : `bottom:${Math.min(innerHeight - 200, innerHeight - r.top + 14)}px`;
+  } else ring = `<div class="tdim"></div>`;
+  box.innerHTML = `${ring}<div class="tcard" style="${pos}">${el ? "" : `<div class="tlogo ar" lang="ota">تلميذ</div>`}
+    <small>${k + 1}/${TOUR.length}</small><b>${esc(TOUR[k][1])}</b><p>${esc(TOUR[k][2])}</p>
+    <div class="row"><button class="btn sm" data-tour="skip">Geç</button><button class="btn primary sm" data-tour="next">${k === TOUR.length - 1 ? "Başla" : "İleri"}</button></div></div>`;
+  document.body.appendChild(box);
+  box.querySelector('[data-tour="skip"]').onclick = end;
+  box.querySelector('[data-tour="next"]').onclick = () => startTour(k + 1);
+  box.querySelector('[data-tour="next"]').focus({ preventScroll: true });
 }
 
 // ---------- yönlendirici ----------
@@ -638,4 +678,5 @@ app.addEventListener("click", e => {
 checkBadges();
 applyTheme();
 route();
+if (!S.tour && view === "dersler") setTimeout(() => { if (!S.tour && view === "dersler" && !document.querySelector(".tour")) startTour(0); }, 350);
 try { performance.mark("tilmiz-ready"); } catch (e) {}

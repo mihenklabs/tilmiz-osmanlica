@@ -304,3 +304,38 @@ test("yazı türleri: rika, talik, kûfî yazıyla okuma; yazı tipi yerelde", (
   a.go("antrenman"); assert.ok(!a.$('[data-tm="4"]').disabled);
   assert.deepEqual(a.errors, []);
 });
+
+test("tanıtım turu: ilk açılışta bir kez, geçilince kaydedilir", async () => {
+  const a = openApp();
+  await wait(500);
+  assert.ok(a.$(".tour"), "tur açıldı");
+  assert.match(a.$(".tcard").textContent, /hoş geldin/);
+  a.click('[data-tour="next"]'); assert.match(a.$(".tcard").textContent, /Dersler/);
+  a.click('[data-tour="skip"]'); assert.equal(a.$(".tour"), null); assert.equal(a.state().tour, 1);
+  const b = openApp({ state: base({ tour: 1 }) }); await wait(500); assert.equal(b.$(".tour"), null, "ikinci açılışta yok");
+  b.go("ayarlar"); b.click("#tourAgain"); await wait(400); assert.ok(b.$(".tour"), "Ayarlar'dan yeniden");
+  assert.deepEqual(a.errors.concat(b.errors), []);
+});
+
+test("rozetler başta küçük özet, dokununca açılır", () => {
+  const a = openApp({ state: passedUpTo(2) });
+  a.go("gelisim");
+  const d = a.$("details.rewards");
+  assert.ok(d && !d.open, "kapalı başlar");
+  assert.match(d.querySelector("summary").textContent, /Rozetler \d+\/\d+/);
+  d.open = true; d.dispatchEvent(new a.window.Event("toggle"));
+  a.go("dersler"); a.go("gelisim"); assert.ok(a.$("details.rewards").open, "oturumda açık kalır");
+});
+
+test("puan verme kartı yalnızca Play sürümünde ve yeterli kullanımdan sonra; hatırlatma ayarları", () => {
+  const a = openApp({ state: Object.assign(passedUpTo(2), { twa: 1, use: 60 }) });
+  assert.ok(a.$("#rvCard"), "kart çıktı");
+  assert.match(a.$("#rvGo").getAttribute("href"), /io\.github\.mihenklabs\.tilmiz\.osmanlica/);
+  a.click("#rvNo"); assert.equal(a.$("#rvCard"), null); assert.equal(a.state().rv.done, 1);
+  const b = openApp({ state: Object.assign(passedUpTo(2), { use: 60 }) }); assert.equal(b.$("#rvCard"), null, "web sürümünde yok");
+  const c = openApp({ state: passedUpTo(2) }); c.go("ayarlar");
+  assert.ok(c.$("#remSet")); c.click('[data-set="rem"][data-v="fixed"]'); assert.equal(c.state().set.rem, "fixed"); assert.ok(c.$("#remT"));
+  assert.ok(c.ev("buildPlan().length") > 0, "hatırlatma planı");
+  assert.ok(c.ev("buildPlan()[0].title"), "bildirim başlığı");
+  assert.deepEqual(a.errors.concat(b.errors, c.errors), []);
+});
