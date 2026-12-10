@@ -5,47 +5,96 @@ import { openApp, readData } from "./helpers.mjs";
 
 const LES = readData("lessons"), W = readData("words");
 const ALF = LES.filter(L => L.k === "alf");
-const base = (o = {}) => Object.assign({ v: 2, welcomed: 1, les: {}, set: {} }, o);
-// İlk n harf dersi geçilmiş
-const passedUpTo = n => base({ les: Object.fromEntries(LES.slice(0, n).map(L => [L.id, { b: 8, n: 1 }])) });
+const base = (o = {}) => Object.assign({ v: 3, welcomed: 1, les: {}, set: {} }, o);
+// İlk n ders bitmiş
+const passedUpTo = n => base({ les: Object.fromEntries(LES.slice(0, n).map(L => [L.id, { ok: 1, n: 1 }])) });
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
-function answerAll(a, n, wrong = 0) {
-  for (let i = 0; i < n; i++) {
-    const ok = a.ev("gq.qs[gq.i].opts.map(o => o.ok)");
-    a.click(`[data-qo="${i < wrong ? ok.indexOf(false) : ok.indexOf(true)}"]`); a.click("#qNext");
-  }
+// Şimdiki soruyu cevaplar: doğru (ok = true) ya da yanlış; sonra hemen sıradakine geçer
+function answer(a, ok = true) {
+  const opts = a.ev("gq.cur.q.opts.map(o => o.ok)");
+  a.click(`[data-qo="${ok ? opts.indexOf(true) : opts.indexOf(false)}"]`);
+  a.ev("quizNext()");
 }
+// Ders bitene kadar doğru cevaplar; cevap sayısını döner
+function finish(a) { let n = 0; while (a.ev("!!gq") && n < 400) { answer(a); n++; } return n; }
 
-test("ilk açılış: Dersler, hoş geldin, üç sekme hatasız", () => {
+test("ilk açılış: Dersler, hoş geldin, üç sekme, bölümler hatasız", () => {
   const a = openApp();
-  assert.equal(a.$$("nav.tabs a").length, 3);
+  const tabs = a.$$("nav.tabs a").map(x => x.textContent);
+  assert.deepEqual(tabs, ["درسلرDersler", "تعليمTalim", "ترقىTerakkî"]);
   assert.match(a.text(), /Hoş geldin/);
   assert.match(a.$(".nextc").textContent, /Harfler 1/);
-  for (const t of ["antrenman", "gelisim", "ayarlar", "dersler"]) { a.go(t); assert.ok(a.text().length > 40, t); }
+  assert.deepEqual(a.$$("h3.sec").map(h => h.firstChild.textContent.trim()), ["Harfler", "Okuma", "Yazım kuralları"]);
+  assert.ok(a.$("#knowL"));
+  for (const t of ["antrenman", "gelisim", "ayarlar", "sozluk", "dersler"]) { a.go(t); assert.ok(a.text().length > 40, t); }
+  assert.doesNotMatch(a.document.body.innerHTML, /Sesli okuma|toVoice/);
   assert.deepEqual(a.errors, []);
 });
 
-test("antrenman ilk dersten önce kapalı", () => {
+test("talim ilk dersten önce kapalı", () => {
   const a = openApp(); a.go("antrenman");
   assert.match(a.text(), /Önce Dersler’deki ilk dersi bitir/);
   a.click("#toLes"); assert.match(a.$("h2").textContent, /Harfler 1/);
 });
 
-test("ders: anlatım, harf tablosu, alıştırma; geçince sıradaki açılır", () => {
+test("ders: anlatım, harf tablosu; her birim art arda 2 doğruyla biter", () => {
   const a = openApp({ state: base() });
   a.ev("goLesson(0)");
   assert.match(a.text(), /Sağdan sola/);
   a.click("#lNext"); a.click("#lNext"); a.click("#lNext");
   assert.equal(a.$$(".lcard").length, 5);
-  a.click("#lQuiz"); answerAll(a, 8);
-  assert.match(a.text(), /8\/8 doğru/);
+  a.click("#lQuiz");
+  const units = a.ev("gq.units.length");
+  assert.ok(units >= 5, "her harf bir birim");
+  // bir yanlış: o birimin serisi sıfırlanır, ders uzar
+  answer(a, false);
+  assert.equal(a.ev("gq.units.filter(u => u.miss).length"), 1);
+  const n = finish(a);
+  assert.ok(n >= units * 2, `en az ${units * 2} doğru gerekir, ${n} soru`);
+  assert.match(a.text(), /Dersi bitirdin/);
   const s = a.state();
-  assert.equal(s.les.h1.b, 8); assert.ok(s.xp >= 20 + 8 * 3);
+  assert.equal(s.les.h1.ok, 1); assert.ok(s.xp >= 20);
   a.click("#rBack");
   assert.ok(!a.$$(".hub[data-les]")[1].classList.contains("locked"));
-  a.ev("goLesson(1)"); a.click("#lSkip"); answerAll(a, 8, 3);
-  assert.equal(a.state().les.h2.b, 5, "5/8 geçmez");
+  // yarıda bırakılan ders bitmiş sayılmaz
+  a.ev("goLesson(1)"); a.click("#lSkip"); answer(a); a.click("#qBack");
   assert.equal(a.ev("passed(LES[1])"), false);
+  assert.deepEqual(a.errors, []);
+});
+
+test("doğru cevapta kendiliğinden geçer, yanlışta Devam bekler", async () => {
+  const a = openApp({ state: passedUpTo(2) });
+  a.go("antrenman"); a.click('[data-tm="2"]');
+  const ok = a.ev("gq.cur.q.opts.map(o => o.ok)");
+  a.click(`[data-qo="${ok.indexOf(true)}"]`);
+  assert.match(a.$(".fb").textContent, /Doğru/);
+  await wait(1100);
+  assert.equal(a.ev("gq.hist.length"), 1, "sıradaki soruya geçti");
+  assert.equal(a.$(".fb"), null);
+  const ok2 = a.ev("gq.cur.q.opts.map(o => o.ok)");
+  a.click(`[data-qo="${ok2.indexOf(false)}"]`);
+  await wait(1100);
+  assert.equal(a.ev("gq.hist.length"), 1, "yanlışta beklenir");
+  assert.match(a.$(".fb").textContent, /Doğrusu/);
+  a.click("#qNext"); assert.equal(a.ev("gq.hist.length"), 2);
+  assert.deepEqual(a.errors, []);
+});
+
+test("önceki kartlara dönülür, salt okunur gösterilir", () => {
+  const a = openApp({ state: passedUpTo(3) });
+  a.go("antrenman"); a.click('[data-tm="0"]');
+  assert.equal(a.$("#qPrev"), null, "ilk soruda önceki yok");
+  answer(a); answer(a, false);
+  const first = a.ev("gq.hist[0].q.opts.map(o => o.h).join('|')");
+  a.click("#qPrev"); a.click("#qPrev");
+  assert.equal(a.$$("[data-qo]").map(b => b.textContent).join("|").length > 0, true);
+  assert.ok(a.$$("[data-qo]").every(b => b.disabled), "salt okunur");
+  assert.equal(a.ev("gq.hist[gq.peek].q.opts.map(o => o.h).join('|')"), first);
+  assert.match(a.text(), /Önceki soru/);
+  a.click("#qFwd"); a.click("#qFwd");
+  assert.equal(a.ev("gq.peek"), null);
+  assert.ok(a.$$("[data-qo]").some(b => !b.disabled), "şimdiki soruya dönüldü");
   assert.deepEqual(a.errors, []);
 });
 
@@ -62,16 +111,27 @@ test("ders kilidi: kilitli ders sorulup açılır; Ayarlar’dan kapatılır", (
   assert.equal(b.ev("level()"), ALF.length);
 });
 
-test("antrenmanda yalnızca öğrenilen harfler görünür", () => {
+test("harfleri biliyorum: harf dersleri biter, okuma açılır, rozet", () => {
+  const a = openApp({ state: base() });
+  a.click("#knowL");
+  const s = a.state();
+  for (const L of ALF) assert.equal(s.les[L.id].ok, 1);
+  assert.equal(a.ev("level()"), ALF.length);
+  assert.match(a.$(".nextc").textContent, /Okuma/);
+  assert.equal(a.$("#knowL"), null);
+  assert.ok(s.bd.harf && s.bd.ilk);
+  a.go("antrenman"); assert.equal(a.$$("[data-tx]:not(:disabled)").length, readData("texts").length, "bütün metinler açık");
+  assert.ok(a.$('[data-tm="4"]').disabled, "yazım talimi okuma bitmeden kapalı");
+});
+
+test("talimde ve harf derslerinde yalnızca öğrenilen harfler görünür", () => {
   for (let g = 1; g <= ALF.length; g++) {
     const a = openApp({ state: passedUpTo(g) });
     const known = new Set(a.ev(`lettersUpTo(${g}).map(l => l[0])`));
-    const allowed = new Set([...known].flatMap(c => [...c]).concat(["آ", "ي", "‍"]));
-    for (let n = 0; n < 40; n++) {
-      const q = a.ev(`mixedQ(${g})`);
-      const shown = [q.show || "", ...q.opts.map(o => o.h)].join("");
-      for (const ch of shown) if (/[؀-ۿ]/.test(ch) && !/[،؟.]/.test(ch)) assert.ok(allowed.has(ch), `düzey ${g}: öğrenilmemiş harf ${ch} (${q.show})`);
-    }
+    const allowed = new Set([...known].flatMap(c => [...c]).concat(["آ", "ي", "ـ"]));
+    const check = q => { const shown = [q.show || "", ...q.opts.map(o => o.h)].join(""); for (const ch of shown) if (/[؀-ۿ]/.test(ch) && !/[،؟.]/.test(ch)) assert.ok(allowed.has(ch), `düzey ${g}: öğrenilmemiş harf ${ch} (${q.show})`); };
+    for (let n = 0; n < 40; n++) check(a.ev(`mixedQ(${g})`));
+    for (let n = 0; n < 15; n++) for (const q of a.ev(`lessonUnits(ALF[${g - 1}]).map(u => u.gen())`)) check(q);
   }
 });
 
@@ -92,22 +152,54 @@ test("okunuş seçenekleri: 4 farklı, tek doğru, doğruya yakın", () => {
   }
 });
 
-test("bütün derslerin soruları: 8 soru, 4 farklı seçenek, tek doğru", () => {
-  const a = openApp({ state: base() });
-  for (let k = 0; k < LES.length; k++) for (let n = 0; n < 10; n++) {
-    const qs = a.ev(`lessonQs(LES[${k}])`);
-    assert.equal(qs.length, 8, LES[k].id);
-    for (const q of qs) { assert.equal(new Set(q.opts.map(o => o.h)).size, 4, `${LES[k].id}: ${q.q}`); assert.equal(q.opts.filter(o => o.ok).length, 1); }
+test("harf biçimi soruları: başta/ortada/sonda biçimler", () => {
+  const a = openApp({ state: passedUpTo(8) });
+  let yer = 0, bicim = 0;
+  for (let n = 0; n < 200; n++) {
+    const q = a.ev("letterQ(lettersUpTo(8), lettersUpTo(8))");
+    assert.equal(new Set(q.opts.map(o => o.h)).size, 4, q.q);
+    assert.equal(q.opts.filter(o => o.ok).length, 1);
+    if (/nasıl yazılır/.test(q.q)) { yer++; assert.ok(q.opts.every(o => o.h.includes("ـ")), "seçenekler biçim"); }
+    if (/böyle yazılan/.test(q.q)) bicim++;
+    assert.doesNotMatch(q.q, /adı ne/);
   }
+  assert.ok(yer > 20 && bicim > 20, `yer ${yer}, biçim ${bicim}`);
 });
 
-test("antrenman: karışık 10 soru, sonuç kaydı, zorlanılan harf daha sık", () => {
+test("bütün derslerin birimleri: 4 farklı seçenek, tek doğru; okumada anlam ve yazım sorusu yok", () => {
+  const a = openApp({ state: base() });
+  for (let k = 0; k < LES.length; k++) for (let n = 0; n < 6; n++) {
+    const qs = a.ev(`lessonUnits(LES[${k}]).map(u => u.gen())`);
+    assert.ok(qs.length >= 5, LES[k].id);
+    for (const q of qs) {
+      assert.equal(new Set(q.opts.map(o => o.h)).size, 4, `${LES[k].id}: ${q.q}`); assert.equal(q.opts.filter(o => o.ok).length, 1);
+      assert.doesNotMatch(q.q, /ne demek|çevrilir/, `${LES[k].id}: anlam sorusu`);
+      if (LES[k].s === "okuma") assert.doesNotMatch(q.q, /yazılır\?$/, `${LES[k].id}: okuma dersinde yazım sorusu: ${q.q}`);
+    }
+  }
+  const y = a.ev(`lessonUnits(LES.find(L => L.id === "y_unsuz")).map(u => u.gen())`);
+  assert.ok(y.some(q => q.lat === "kız" && /Nasıl yazılır/.test(q.q)), "yazım sorusunda okunuş büyük gösterilir");
+});
+
+test("yazım talimi: Arapça/Farsça kelimeler, başka kelime seçenek olmaz", () => {
+  const a = openApp({ state: passedUpTo(LES.length) });
+  const n = a.ev("SPELLABLE.length"); assert.ok(n >= 12, "yazım havuzu " + n);
+  for (const i of a.ev("SPELLABLE")) {
+    const q = a.ev(`spellQ(${i})`);
+    assert.equal(new Set(q.opts.map(o => o.h)).size, 4); assert.equal(q.opts.filter(o => o.ok).length, 1);
+    for (const o of q.opts) if (!o.ok) assert.equal(a.ev(`KNOWN_SP.has(${JSON.stringify(o.h)})`), false, o.h);
+  }
+  a.go("antrenman"); assert.ok(!a.$('[data-tm="4"]').disabled);
+});
+
+test("talim: serbest kip, Bitir ile sonuç; zorlanılan harf daha sık", () => {
   const a = openApp({ state: passedUpTo(4) });
   a.go("antrenman");
-  assert.equal(a.$$("[data-tm]:disabled").length, 0);
-  a.click('[data-tm="0"]'); answerAll(a, 10, 10);
-  assert.match(a.text(), /0\/10 doğru/);
-  const s = a.state(); assert.equal(s.pr.karisik.w, 10);
+  assert.equal(a.$$("[data-tm]:disabled").length, 1, "yalnızca yazım kapalı");
+  a.click('[data-tm="0"]'); for (let i = 0; i < 12; i++) answer(a, false);
+  a.click("#qEnd");
+  assert.match(a.text(), /0\/12 doğru/);
+  const s = a.state(); assert.equal(s.pr.karisik.w, 12);
   assert.ok(Object.keys(s.err).length + Object.keys(s.werr).length > 0, "zorlanılanlar kaydedildi");
   a.go("gelisim"); assert.match(a.text(), /Zorlandığın harfler/);
   const b = openApp({ state: Object.assign(passedUpTo(8), { err: { "ث": 200 } }) });
@@ -124,35 +216,43 @@ test("okuma metinleri harfleri öğrenilince açılır; kelimeye dokununca okunu
   b.go("antrenman"); b.click('[data-tx="0"]');
   assert.ok(b.$$(".wchip.hid").length > 5);
   b.click(".wchip"); assert.ok(!b.$(".wchip").classList.contains("hid"));
-  b.click("#tDone"); assert.ok(b.state().tx[0]);
+  b.click("#tDone"); assert.ok(b.state().tx[0]); assert.ok(b.state().bd.metin1);
 });
 
-test("sesli okuma ekranı: kayıt yoksa uyarı, varsa değerlendirme", () => {
-  const a = openApp({ state: passedUpTo(4), beforeParse(w) { w.navigator.mediaDevices = { getUserMedia: async () => ({ getTracks: () => [] }) }; w.MediaRecorder = function () {}; } });
-  a.go("antrenman");
-  a.click("#toVoice");
-  assert.match(a.$("h2").textContent, /Sesli okuma/);
-  a.click("#vShow"); a.click("#vGood");
-  assert.equal(a.state().pr.ses.r, 1);
+test("sözlük: yazıyla, okunuşla ve anlamla arar", () => {
+  const a = openApp({ state: base() });
+  assert.ok(a.ev("DICT_ALL.length") > 300);
+  a.click('[data-hd="sozluk"]');
+  assert.match(a.$("h2").textContent, /Sözlük/);
+  const search = v => { const i = a.$("#dq"); i.value = v; i.dispatchEvent(new a.window.Event("input")); return a.$("#dres").textContent; };
+  assert.match(search("kitâb"), /kitâb/);
+  assert.match(search("kitab"), /kitâb/, "şapkasız da bulur");
+  assert.match(search("كتاب"), /kitâb/);
+  assert.match(search("üniversite"), /Dârülfünûn/);
+  assert.match(search("qqqq"), /^0 kelime/);
   assert.deepEqual(a.errors, []);
-  const b = openApp({ state: passedUpTo(4) });
-  b.go("antrenman"); assert.ok(b.$("#toVoice").disabled, "kayıt desteklenmiyorsa kapalı");
 });
 
-test("seri ve XP", () => {
+test("seri, XP ve rozetler", () => {
   const y = new Date(); y.setDate(y.getDate() - 1);
   const ys = y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
-  const a = openApp({ state: Object.assign(passedUpTo(2), { streak: { last: ys, c: 3 } }) });
-  a.go("antrenman"); a.click('[data-tm="1"]'); answerAll(a, 1);
-  assert.equal(a.state().streak.c, 4); assert.ok(a.state().xp > 0);
+  const a = openApp({ state: Object.assign(passedUpTo(2), { streak: { last: ys, c: 2 } }) });
+  a.go("antrenman"); a.click('[data-tm="1"]'); answer(a);
+  const s = a.state(); assert.equal(s.streak.c, 3); assert.ok(s.xp > 0);
+  assert.ok(s.bd.s3 && s.bd.ilk, "seri ve ilk ders rozeti");
+  a.go("gelisim"); assert.match(a.text(), /Rozetler/); assert.ok(a.$$(".bdg.on").length >= 2);
 });
 
-test("1. sürüm kaydı yeni düzene taşınır", () => {
+test("eski kayıtlar yeni düzene taşınır", () => {
   const a = openApp({ state: { v: 1, p: { 0: [3, 0, 1, 0] }, bd: { ilk: "x" }, les: { h1: { b: 8, x: 1, due: 0, n: 1 }, turkce: { b: 8 } }, xp: 50 } });
   const s = a.ev("S");
-  assert.equal(s.v, 2); assert.equal(s.p, undefined); assert.equal(s.bd, undefined);
-  assert.equal(s.xp, 50); assert.ok(s.les.h1); assert.equal(s.les.turkce, undefined);
-  assert.deepEqual(a.errors, []);
+  assert.equal(s.v, 3); assert.equal(s.p, undefined);
+  assert.equal(s.xp, 50); assert.equal(s.les.h1.ok, 1); assert.equal(s.les.turkce, undefined);
+  const b = openApp({ state: { v: 2, les: { h1: { b: 8, n: 2 }, h2: { b: 3, n: 1 }, ek1: { b: 7, n: 1 }, cogul1: { b: 8 } }, pr: { ses: { r: 3 }, harf: { r: 2, w: 0 } } } });
+  const t = b.ev("S");
+  assert.equal(t.les.h1.ok, 1); assert.ok(t.les.h2 && !t.les.h2.ok, "başlanmış ama geçilmemiş");
+  assert.equal(t.les.ekler.ok, 1); assert.equal(t.les.cogul1, undefined); assert.equal(t.pr.ses, undefined);
+  assert.deepEqual(a.errors.concat(b.errors), []);
 });
 
 test("yedekle / geri yükle ve Ayarlar", () => {

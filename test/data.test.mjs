@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readData } from "./helpers.mjs";
 
-const SEN = readData("sentences"), W = readData("words"), LET = readData("letters"), LES = readData("lessons"), TX = readData("texts");
+const DICT = readData("dict"), SEN = readData("sentences"), W = readData("words"), LET = readData("letters"), LES = readData("lessons"), TX = readData("texts");
 const AR = /^[؀-ۿ‍\s،.؟!:]+$/;
 const LAT = /[؀-ۿ]/;
 // Osmanlıca imlâ kuralları: Arapça kef (ك, U+0643) ve ye (ي/ى); Farsça ک ve ی kullanılmaz.
@@ -48,6 +48,7 @@ test("dersler: her harf bir harf dersinde; sorular geçerli", () => {
   for (const L of LES) {
     assert.ok(L.id && !ids.has(L.id), "ders kimliği tekil"); ids.add(L.id);
     assert.ok(L.t && L.steps.length >= 1);
+    assert.ok(["harf", "okuma", "yazim"].includes(L.s), `${L.id}: bölüm`);
     for (const s of L.steps) { assert.ok(s.h && s.p); for (const e of s.ex || []) { assert.equal(e.length, 3); assert.match(e[0], AR); imla(e[0], L.id); } }
     if (L.k === "alf") continue;
     assert.ok(L.q.length >= 8, `${L.id}: en az 8 soru`);
@@ -76,4 +77,19 @@ test("metinler: okunuş kelime kelime eşleşir", () => {
       assert.equal(o.split(" ").length, r.split(" ").length, `${t.t} #${i}: kelime sayıları eşit olmalı`);
     });
   }
+});
+
+test("sözlük: biçim, tekillik, imlâ", () => {
+  assert.ok(DICT.length >= 100);
+  const seen = new Set();
+  DICT.forEach(([o, r, m], i) => {
+    assert.match(o, AR, `sözlük #${i}`); assert.ok(r && m && !LAT.test(r) && !LAT.test(m), `sözlük #${i}`);
+    assert.ok(!seen.has(o + r), `sözlük #${i} yinelenen ${o}`); seen.add(o + r);
+    imla(o, "sözlük #" + i);
+  });
+});
+
+test("ders sırası: harfler, okuma, yazım", () => {
+  const order = LES.map(L => L.s);
+  assert.deepEqual(order.slice().sort((a, b) => ["harf", "okuma", "yazim"].indexOf(a) - ["harf", "okuma", "yazim"].indexOf(b)), order);
 });

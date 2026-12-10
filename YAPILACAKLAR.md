@@ -1,5 +1,7 @@
 # Yapılacaklar: 2. büyük düzenleme
 
+**Durum (10 Aralık 2026):** A, B, C, D, E bölümleri yapıldı (sürüm 0.2.0, testler 28/28). Kalan: **F (yazı türleri: rika vb.)**: OFL yazı tiplerini indirmek için kullanıcı onayı bekleniyor; G'deki gönderme (main'e push) kullanıcı onayıyla.
+
 Kullanıcının telefonda denedikten sonraki geri bildirimi (9 Aralık 2026). **Kullanıcı “başla” demeden yapılmaz.** Sıra, sonraki adımların öncekilere dayanmasına göre konuldu. Her adım bitince test, derleme ve commit yapılır.
 
 ## Ana ilke (değişti)
