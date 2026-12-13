@@ -296,3 +296,14 @@ details.rewards[open] .rwmini{width:100%;max-width:300px;margin:0 auto}
 details.rewards[open] .rwbody{animation:rwgrow .3s ease-out;transform-origin:top center}
 @keyframes rwgrow{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.rwmini{transition:none}details.rewards[open] .rwbody{animation:none}}
+/* Büyük yazı boyutu (Android %200) ve dar ekran: taşma ve dokunma alanı düzeltmeleri (test/ui/ekran.mjs, Tilmiz'deki gibi) */
+.top{flex-wrap:wrap;gap:4px 8px}
+.top .streak{min-width:0;overflow-wrap:anywhere}
+.brand{white-space:normal;min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+.hub>.ar{min-width:56px;max-width:40%;flex:0 1 auto;overflow-wrap:anywhere}
+.hub>span:last-child{min-width:0;flex:1 1 0;overflow-wrap:anywhere}
+.exr{flex-wrap:wrap}.exr>span{min-width:0;flex:1 1 6rem;overflow-wrap:anywhere}.exr .ar{min-width:0;max-width:100%}
+.exr .listen{margin-left:auto}
+.btn.sm{min-height:44px;max-width:100%}
+.bkp summary{min-height:44px;display:flex;align-items:center}
+h2,h3,p,b,strong,small{overflow-wrap:anywhere}
