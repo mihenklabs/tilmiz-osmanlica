@@ -83,7 +83,7 @@ h3.sec{font-size:1rem;margin:18px 2px 8px}
 .sub .known{font-size:1.3rem;line-height:1.8}
 .hardl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:2px 12px;font-size:.88rem}.chip .ar{font-size:1.3rem}
 .empty .row{justify-content:center}.empty .btn{flex:none}
-h2 .hdi{float:right;margin-top:-6px}
+h2:has(.hdi){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h2 .hdi{margin:-6px 0}
 .fb{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
 .fb .verdict{grid-column:1/-1;font-weight:700;margin-bottom:4px}
 .fb .verdict.good{color:var(--tile)} .fb .verdict.bad{color:var(--wrong)}
@@ -297,13 +297,13 @@ details.rewards[open] .rwbody{animation:rwgrow .3s ease-out;transform-origin:top
 @keyframes rwgrow{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.rwmini{transition:none}details.rewards[open] .rwbody{animation:none}}
 /* Büyük yazı boyutu (Android %200) ve dar ekran: taşma ve dokunma alanı düzeltmeleri (test/ui/ekran.mjs, Tilmiz'deki gibi) */
-.top{flex-wrap:wrap;gap:4px 8px}
+.top{gap:4px 8px}.top>.streak{flex:0 1 auto}.brand~.streak{white-space:nowrap}
 .top .streak{min-width:0;overflow-wrap:anywhere}
-.brand{white-space:normal;min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
-.hub>.ar{min-width:56px;max-width:40%;flex:0 1 auto;overflow-wrap:anywhere}
+.brand{white-space:normal;min-width:0;flex:0 1 auto;overflow-wrap:anywhere}
+.hub>.ar{min-width:56px;max-width:48%;flex:0 1 auto;overflow-wrap:anywhere}
 .hub>span:last-child{min-width:0;flex:1 1 0;overflow-wrap:anywhere}
 .exr{flex-wrap:wrap}.exr>span{min-width:0;flex:1 1 6rem;overflow-wrap:anywhere}.exr .ar{min-width:0;max-width:100%}
 .exr .listen{margin-left:auto}
 .btn.sm{min-height:44px;max-width:100%}
 .bkp summary{min-height:44px;display:flex;align-items:center}
-h2,h3,p,b,strong,small{overflow-wrap:anywhere}
+h2,h3,p,small{overflow-wrap:break-word}.hub strong,.exr b{overflow-wrap:break-word}

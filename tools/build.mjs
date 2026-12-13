@@ -101,7 +101,7 @@ if ("serviceWorker" in navigator) {
 <meta name="description" content="${seoDesc}">
 <link rel="canonical" href="${siteUrl}">
 <meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:site_name" content="${cfg.name}">
-<meta property="og:title" content="${cfg.name} – ücretsiz Osmanlıca öğren"><meta property="og:description" content="${seoDesc}"><meta property="og:url" content="${siteUrl}">
+<meta property="og:title" content="${cfg.name} – ücretsiz Osmanlıca öğren"><meta property="og:description" content="${seoDesc}"><meta property="og:url" content="${siteUrl}"><meta property="og:image" content="${siteUrl}og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">

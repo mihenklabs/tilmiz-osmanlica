@@ -1,0 +1,49 @@
+# Play Console beyanları – cevap TASLAĞI
+
+Durum: taslak. Console'u kullanıcı doldurur; aşağıdakiler 0.3.0 (sürüm kodu 300) koduna göre hazırlanmış önerilerdir. Kod değişirse (yeni izin, yeni ağ isteği, yeni SDK) yeniden gözden geçirilmeli.
+
+## Uygulamanın gerçekte yaptıkları (cevapların dayanağı)
+- Uygulama bir TWA: `https://mihenklabs.github.io/tilmiz-osmanlica/` sitesini açar. Site ve veriler GitHub Pages'ten gelir; başka sunucuya istek yok (site testi denetler: `test/site.test.mjs`).
+- İlerleme, ayarlar, rozetler yalnızca cihazdaki tarayıcı depolamasında (localStorage, IndexedDB `tilmiz-osmanlica`). Yedek dosyası yalnızca kullanıcı isterse cihaza indirilir.
+- Hesap, giriş, reklam, analiz, çökme raporu, üçüncü taraf SDK yok. Uygulama içi satın alma yok.
+- Android izinleri: `POST_NOTIFICATIONS` (hatırlatmalar, kullanıcı izin verirse), `RECEIVE_BOOT_COMPLETED` (telefon yeniden açılınca hatırlatma alarmlarını yeniden kurmak). Mikrofon, konum, kişiler, kamera yok.
+- Hatırlatma planı cihazda hesaplanır, cihazda kalır (Android AlarmManager).
+- Sesli okuma cihazın kendi metin okuma motoruyla (TTS) yapılır.
+- Google Play uygulama içi değerlendirme kitaplığı (`com.google.android.play:review`) var: yalnızca Play'in değerlendirme penceresini açar, uygulama veri göndermez.
+
+## Veri güvenliği formu
+| Soru | Önerilen cevap |
+|---|---|
+| Uygulamanız gerekli kullanıcı verisi türlerinden herhangi birini topluyor ya da paylaşıyor mu? | **Hayır** |
+| (Hayır dendiği için) aktarım şifrelemesi / silme isteği soruları | Sorulmaz |
+| Hesap oluşturma | Uygulamada hesap yok |
+| Bağımsız güvenlik incelemesi | Hayır |
+
+Not: Play'in tanımına göre yalnızca cihazda kalan ve geliştiriciye gitmeyen veriler "toplanan veri" sayılmaz.
+
+## İçerik derecelendirmesi (IARC anketi)
+- Kategori: **Referans, haber veya eğitim**.
+- Şiddet, cinsellik, küfür, uyuşturucu, kumar: **yok**.
+- Kullanıcılar arası iletişim / içerik paylaşımı: **yok**.
+- Konum paylaşımı: **yok**. Dijital satın alma: **yok**.
+- Not: içerikte dinî terimler geçen kelimeler ve örnekler var (namaz, mescid, kûfî yazı örneği "Allah" gibi); bunlar dil öğretimi bağlamında, tarafsız. Ankette ayrıca sorulmuyor.
+- Beklenen sonuç: herkes için uygun (PEGI 3 / IARC 3+ benzeri).
+
+## Hedef kitle ve içerik
+- Hedef yaş grupları: kullanıcı kararı "7+". 13 yaş altı seçilirse **Aileler politikası** geçerli olur:
+  - Reklam yok, veri toplama yok, üçüncü taraf SDK yok: politikaya uygun.
+  - Gizlilik politikası çocuklar bölümünü içeriyor (`src/pwa/privacy.html`).
+  - "Öğretmen Onaylı" programı isteğe bağlı; başvurulmadı.
+- Uygulama çocukları istemeden çekebilir mi: Evet (eğitim içeriği).
+
+## Diğer beyanlar
+- Reklam içeriyor mu: **Hayır**.
+- Uygulama erişimi: kısıtlama yok, giriş gerekmez.
+- Haber uygulaması: Hayır. Sağlık: Hayır. Finans: Hayır. Devlet: Hayır.
+- COVID-19 izleme: Hayır.
+- Veri silme: hesap yok; kullanıcı Ayarlar → Sıfırla ile ya da uygulamayı silerek bütün verisini siler.
+
+## Yayın öncesi kalan işler (kullanıcı kararı)
+1. Hoca kontrolü (`docs/hoca-kontrol/`).
+2. Mağaza girişinin doldurulması, ekran görüntülerinin yüklenmesi.
+3. Kişisel geliştirici hesabı kuralı: üretimden önce kapalı test, en az 12 testçi × 14 gün.
