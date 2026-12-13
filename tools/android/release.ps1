@@ -32,4 +32,7 @@ $out = Join-Path $repo "dist\twa"
 New-Item -ItemType Directory -Force $out | Out-Null
 Copy-Item "$Project\app\build\outputs\bundle\release\app-release.aab" "$out\tilmiz-osmanlica.aab" -Force
 Copy-Item "$Project\app\build\outputs\apk\release\app-release.apk" "$out\tilmiz-osmanlica.apk" -Force
+# İmza doğrulaması: imzasız ya da yanlış anahtarla imzalı paket Play'e yüklenmesin
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "verify-aab.ps1") -Aab "$out\tilmiz-osmanlica.aab"
+if ($LASTEXITCODE -ne 0) { throw "AAB imza doğrulaması başarısız; Play'e yükleme." }
 Write-Host "`nHazır: $out\tilmiz-osmanlica.aab (Play'e yüklenecek)" -ForegroundColor Green
