@@ -2,6 +2,12 @@
 
 Kullanıcıyla Türkçe konuş. Bu, Mihenk Labs'ın Arapça öğreten **Tilmiz** uygulamasının (`D:\ElifBe`, yayında mihenklabs.github.io/tilmiz) kardeşi: Türkçe konuşanlara **Osmanlı Türkçesi** (Arap harfli eski Türkçe yazı) öğreten ücretsiz, reklamsız bir PWA. Mantık ve kod yapısı Tilmiz'den uyarlandı; ama kod çok daha küçük ve bağımsız (Tilmiz'in 257 KB'lık app.js'i kopyalanmadı, aynı kurallarla yeniden yazıldı). `D:\ElifBe` içinde hiçbir dosya değiştirilmez.
 
+## Mihenk Labs ortak kuralları (14 Aralık 2026, kullanıcı onayıyla; Proje Yöneticisi oturumundan)
+1. Yayın: Tilmiz (Arapça) dışındaki hiçbir uygulama kullanıcı incelemeden yayınlanmaz. Play'e yükleme yok; GitHub Pages'i (dolayısıyla TWA uygulamasını) güncelleyen `main` gönderimi yok. Ayrı dalda çalış, yerel commit serbest; “incelemeye hazır” deyip dur.
+2. Klasörler `D:\Claude\` altında toplanıyor; eski `D:\` yolları gizli bağlantı (junction) ile çalışmaya devam ediyor. `D:\` köküne yeni klasör/dosya açma; geçici işler `D:\Claude\tmp`.
+3. Şifre/anahtar hiçbir dosyaya yazılmaz; imza şifresini kullanıcı girer.
+4. Bildirimler: günde en fazla 1–2, 21:00–08:00 arası sessiz.
+
 ## Kesinleşmiş ilkeler (Tilmiz'le aynı)
 - Ücretsiz, reklamsız, abonelik yok. Veri toplanmaz, üçüncü taraf SDK yok, açılışta dış sunucuya istek yok (yazı tipleri yerelde; site testi bunu denetler).
 - Hedef kitle 7+. Lisans GPL-3.0-or-later. Şifre ve anahtarlar asla dosyalara yazılmaz.
