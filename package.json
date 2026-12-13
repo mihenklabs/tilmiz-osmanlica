@@ -9,6 +9,8 @@
     "build": "node tools/build.mjs",
     "test": "node tools/build.mjs && node --test \"test/*.test.mjs\"",
     "test:ui": "node tools/build.mjs && node test/ui/ekran.mjs",
+    "hoca": "node tools/hoca-kontrol.mjs",
+    "shots": "node tools/build.mjs && node tools/assets/shots.mjs",
     "serve": "node tools/serve.mjs",
     "icons": "node tools/icons.mjs"
   },
