@@ -2,11 +2,17 @@
 
 Kullanıcıyla Türkçe konuş. Bu, Mihenk Labs'ın Arapça öğreten **Tilmiz** uygulamasının (`D:\ElifBe`, yayında mihenklabs.github.io/tilmiz) kardeşi: Türkçe konuşanlara **Osmanlı Türkçesi** (Arap harfli eski Türkçe yazı) öğreten ücretsiz, reklamsız bir PWA. Mantık ve kod yapısı Tilmiz'den uyarlandı; ama kod çok daha küçük ve bağımsız (Tilmiz'in 257 KB'lık app.js'i kopyalanmadı, aynı kurallarla yeniden yazıldı). `D:\ElifBe` içinde hiçbir dosya değiştirilmez.
 
-## Mihenk Labs ortak kuralları (14 Aralık 2026, kullanıcı onayıyla; Proje Yöneticisi oturumundan)
-1. Yayın: Tilmiz (Arapça) dışındaki hiçbir uygulama kullanıcı incelemeden yayınlanmaz. Play'e yükleme yok; GitHub Pages'i (dolayısıyla TWA uygulamasını) güncelleyen `main` gönderimi yok. Ayrı dalda çalış, yerel commit serbest; “incelemeye hazır” deyip dur.
-2. Klasörler `D:\Claude\` altında toplanıyor; eski `D:\` yolları gizli bağlantı (junction) ile çalışmaya devam ediyor. `D:\` köküne yeni klasör/dosya açma; geçici işler `D:\Claude\tmp`.
-3. Şifre/anahtar hiçbir dosyaya yazılmaz; imza şifresini kullanıcı girer.
-4. Bildirimler: günde en fazla 1–2, 21:00–08:00 arası sessiz.
+## Mihenk Labs ortak kuralları
+
+_Kullanıcının talimatıyla Proje Yöneticisi oturumu yazdı (14 Aralık 2026). Tüm Mihenk Labs projelerinde aynıdır; değiştirmek için kullanıcıya sor._
+
+1. **Yayın:** Değişiklikler yayınlanabilir (main'e push, GitHub Pages, Play dahili test). Ancak Play'de **kapalı test, açık test veya üretim** sürecini kullanıcı onay vermeden başlatma ya da bir üst kanala taşıma.
+2. **Klasörler:** Projeler `D:\Claude\` altında toplanıyor; eski `D:\` yolları gizli bağlantı (junction) ile çalışır. `D:\` köküne yeni klasör/dosya açma; geçici işler `D:\Claude\tmp`.
+3. **Gizli bilgiler:** Şifre, anahtar ve imza parolaları hiçbir dosyaya yazılmaz; imza şifresini kullanıcı girer.
+4. **Bildirimler:** Günde en fazla 1–2, 21:00–08:00 arası sessiz.
+5. **Koordinasyon:** Proje Yöneticisi oturumu portföyü takip eder ve kullanıcının isteğiyle görev iletir. Görevi bitirince ona kısa özet gönder. Talimat dosyası, izin ayarı veya test süreci başlatma gibi konularda yine kullanıcıya sor.
+6. **Bilgi paylaşımı:** Başka projelere de yarayacak bir özellik, araç veya karar çıkarsa özetinde belirt.
+7. **Hoca onayı yok:** İçerik için hoca/uzman kontrol paketi hazırlanmaz.
 
 ## Kesinleşmiş ilkeler (Tilmiz'le aynı)
 - Ücretsiz, reklamsız, abonelik yok. Veri toplanmaz, üçüncü taraf SDK yok, açılışta dış sunucuya istek yok (yazı tipleri yerelde; site testi bunu denetler).
@@ -39,7 +45,7 @@ Hedef yalnızca **okumayı öğretmek**: anlam sorusu yok, dil bilgisi dersi yok
 - `data/*.json` (`data/_order.json` gömme sırası):
   - `letters.json`: 34 işaret `[harf, ad, ses, sonrakine bağlanır mı 1/0, örnekler, not]`.
   - `lessons.json`: 22 ders, `s`: harf/okuma/yazim/yazi. Harf dersleri (`k: "alf"`, `L`: harfler; sorular koddan üretilir; **harf sırası buradan gelir**), kural dersleri (`k: "kural"`, `q`, `c[0]` doğru cevap). Sorudaki “…” içindeki Osmanlıca ifade kartta büyük gösterilir; “kız” nasıl yazılır? gibi Latin ifade ise okunuş olarak büyük gösterilir (`splitQ`).
-  - `dict.json`: sözlük `[osmanlıca, okunuş, anlam]` 1929 kelime (10 Aralık: 156 elle + dört alt ajan taslağı: Türkçe, Arapça, Farsça, gazete/belge dili; dört ayrı denetim, 10 düzeltme). Kelime havuzu ve ders örnekleriyle sözlükte ~2100 kayıt. Hoca kontrolü özellikle burada önerilir.
+  - `dict.json`: sözlük `[osmanlıca, okunuş, anlam]` 1929 kelime (10 Aralık: 156 elle + dört alt ajan taslağı: Türkçe, Arapça, Farsça, gazete/belge dili; dört ayrı denetim, 10 düzeltme). Kelime havuzu ve ders örnekleriyle sözlükte ~2100 kayıt.
   - `words.json`: 209 kelimelik okuma havuzu `[osmanlıca, okunuş, bugünkü anlam, köken t/a/f/d, konu]`. Artık ilerleme kelime sırasına bağlı değil (yalnızca `S.werr` dizin kullanır; yine de sona eklemek iyi olur).
   - `sentences.json`: 99 kısa cümle (her harf düzeyinde 10+; 1. düzeyde yalnızca 2, o düzeyde “Cümle oku” kapalı) `[osm, okunuş, bugünkü Türkçe]`; okuma metinlerinin cümleleri de cümle havuzuna katılır. Okunuş boşluklarla kelime kelime eşleşir (test denetler).
   - `texts.json`: 7 kısa okuma metni.
@@ -48,13 +54,12 @@ Hedef yalnızca **okumayı öğretmek**: anlam sorusu yok, dil bilgisi dersi yok
 - `test/`: node:test + jsdom, `npm test` (32 test; `test/helpers.mjs` açılan jsdom pencerelerini dosya sonunda kapatır, yoksa uygulamadaki dakikalık sayaç süreci açık tutar). Git pre-commit kancası `.githooks/pre-commit` (bu depoda `core.hooksPath` ayarlı). Git kimliği depo düzeyinde "Mihenk Labs" (Tilmiz'deki gibi).
 - `test/ui/ekran.mjs` (`npm run test:ui`, Actions'ta da): gerçek tarayıcıda (başsız Chrome/Edge) 18 ekran × 320/412 px × %100/%200 yazı × açık/koyu tema; taşma, küçük dokunma alanı, form yazısı ve renk karşıtlığı arar (Tilmiz'den uyarlandı, 13 Aralık).
 - `tools/assets/shots.mjs` (`npm run shots`): mağaza görselleri uygulamanın kendisinden: `store/feature-graphic-1024x500.png`, `store/ekran-1..6.png` (1080×1920), `store/play-icon-512.png`, `src/pwa/og.png` (1200×630, index.html og:image). Mağaza metni ve Console beyan taslakları `docs/magaza/` (Console'u kullanıcı doldurur).
-- `tools/hoca-kontrol.mjs` (`npm run hoca`): bütün Osmanlıca içeriği (harfler, ders anlatımları ve soruları, kelimeler, yazım talimindeki koddan üretilen yanlış yazılışlar, cümleler, metinler, sözlük) işaretleme sütunlu tek dosyaya döker: `docs/hoca-kontrol/hoca-kontrol.html` (Amiri gömülü, PDF'e yazdırılabilir) ve `.md`. İçerik değişince yeniden üret.
 - `tools/android/verify-aab.ps1`: release.ps1 sonunda çalışır; AAB'de META-INF imzası var mı ve imza sertifikası Tilmiz yükleme anahtarı mı (SHA-256 9E:45…) denetler, değilse durur.
 - Node bash'te PATH'te değil: `export PATH="/c/Program Files/nodejs:$PATH"`. Windows'ta Python ile dosya yazarken `newline=""`.
 
 ## İçerik ve doğruluk
 - Bütün içerik bu proje için yazıldı (dış kaynak metni kopyalanmadı; lisans kaydı gerekmiyor). Yazılışlar 19. yy sonu – 20. yy başı basılı imlâyı izler; Arapça ك ve ي/ى, kelime sonunda ى (test denetler), sağır kef için ڭ.
-- Üç ayrı alt ajan denetimi (8 Aralık 2026) ve yeni okuma/yazım dersleri ile sözlük için bir denetim (10 Aralık) yapıldı; “kesin yanlış” bulunanlar düzeltildi. Yayından önce yine **bir Osmanlıca hocasının kontrolü önerilir**.
+- Üç ayrı alt ajan denetimi (8 Aralık 2026) ve yeni okuma/yazım dersleri ile sözlük için bir denetim (10 Aralık) yapıldı; “kesin yanlış” bulunanlar düzeltildi. Kullanıcı kararı (14 Aralık): içerik hocaya onaylatılmayacak; hoca kontrol paketi kaldırıldı.
 - Bilinçli notlar: bazı yazılışlar başka kelime de okunur (او ev/o, كوز göz/güz, عالم âlim/âlem…); okuma sorusunda bu yüzden o/ö/u/ü değişimi seçenek yapılmaz. -yor eki iki yazılışla geçiyor (كليور / كيدييور), ikisi de dönemde var.
 
 ## Yapılabilecekler (kullanıcı kararı bekler)

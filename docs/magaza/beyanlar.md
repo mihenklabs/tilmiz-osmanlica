@@ -44,6 +44,5 @@ Not: Play'in tanımına göre yalnızca cihazda kalan ve geliştiriciye gitmeyen
 - Veri silme: hesap yok; kullanıcı Ayarlar → Sıfırla ile ya da uygulamayı silerek bütün verisini siler.
 
 ## Yayın öncesi kalan işler (kullanıcı kararı)
-1. Hoca kontrolü (`docs/hoca-kontrol/`).
-2. Mağaza girişinin doldurulması, ekran görüntülerinin yüklenmesi.
-3. Kişisel geliştirici hesabı kuralı: üretimden önce kapalı test, en az 12 testçi × 14 gün.
+1. Mağaza girişinin doldurulması, ekran görüntülerinin yüklenmesi.
+2. Kişisel geliştirici hesabı kuralı: üretimden önce kapalı test, en az 12 testçi × 14 gün.
