@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilmiz Osmanlıca – seslendirme kaydı</title>
+<style>
+@font-face{font-family:Amiri;src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFC}
+body{font-family:system-ui,"Segoe UI",sans-serif;background:#F3EEE8;color:#1E1A17;margin:0;padding:16px;display:flex;justify-content:center}
+main{max-width:640px;width:100%}
+h1{font-size:1.1rem;margin:0 0 8px}.mut{color:#6b625a;font-size:.9rem}
+.card{background:#5A2A27;color:#FBF6EF;border-radius:20px;padding:22px 18px;text-align:center;margin:12px 0;position:relative}
+.card .g{position:absolute;top:10px;left:14px;font-size:.78rem;opacity:.8}
+.card .osm{font-family:Amiri,serif;font-size:3rem;line-height:1.6;direction:rtl}
+.card .r{font-size:2.2rem;font-weight:700;margin-top:4px}
+.card.rec{box-shadow:0 0 0 5px #E2766B}.card.speak{box-shadow:0 0 0 5px #4CC27A}
+.meter{height:10px;background:#e6ded5;border-radius:6px;overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;width:0;background:#1D6F82;transition:width .05s}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;font-size:1rem;padding:12px 16px;border-radius:14px;border:1px solid #d8cfc5;background:#fff;cursor:pointer;min-height:48px;flex:1}
+button.main{background:#1D6F82;color:#fff;border-color:#1D6F82;font-weight:700}button.stop{background:#B23A31;border-color:#B23A31}
+button:disabled{opacity:.45;cursor:default}
+#st{min-height:1.4em;font-weight:500}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.85rem}.prog div{background:#fff;border-radius:10px;padding:6px 8px}
+.keys{font-size:.82rem;color:#6b625a}kbd{background:#fff;border:1px solid #d8cfc5;border-radius:5px;padding:0 5px}
+label{font-size:.9rem}
+</style></head>
+<body><main>
+<h1>Seslendirme kaydı <span class="mut">· kayıtlar yalnızca bu bilgisayarda</span></h1>
+<div class="prog" id="prog"></div>
+<div class="card" id="card"><span class="g" id="g"></span><div class="osm" id="osm" lang="ota"></div><div class="r" id="r"></div></div>
+<div class="meter"><i id="lvl"></i></div>
+<div id="st" class="mut">“Başla”ya bas, mikrofona izin ver. Ekrandaki okunuşu oku; susunca kayıt kesilir ve sıradakine geçer.</div>
+<div class="row"><button class="main" id="go">● Başla</button><button id="play" disabled>▶ Son kaydı dinle</button></div>
+<div class="row"><button id="redo" disabled>↺ Sonuncuyu sil, tekrar oku</button></div>
+<div class="row"><button id="prev">‹ Geri</button><button id="skip">Atla ›</button></div>
+<p class="keys"><kbd>Boşluk</kbd> başla/durdur · <kbd>Enter</kbd> son kaydı dinle · <kbd>⌫</kbd> sonuncuyu sil ve tekrar oku · <kbd>←</kbd>/<kbd>→</kbd> geri/atla</p>
+<label><input type="checkbox" id="redone"> Kaydedilmiş olanları da göster (yeniden okumak için)</label>
+<p class="mut" id="lastinfo"></p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const G = { 1: "Derslerde geçen kelimeler", 2: "Cümleler ve metinler", 3: "Sözlük" };
+let L = [], i = 0, running = false, stream = null, ac = null, an = null, buf = null, floor = 0.01, rec = null, lastH = null, busy = false, player = null;
+
+async function load() {
+  L = await (await fetch("liste")).json();
+  i = L.findIndex(x => !x.ok); if (i < 0) i = 0;
+  draw();
+}
+function prog() {
+  $("#prog").innerHTML = [1, 2, 3].map(g => { const a = L.filter(x => x.g === g); return `<div><b>${G[g]}</b><br>${a.filter(x => x.ok).length}/${a.length}</div>`; }).join("");
+}
+function draw() {
+  const x = L[i]; prog();
+  if (!x) { $("#osm").textContent = ""; $("#r").textContent = "Hepsi bitti 🎉"; return; }
+  $("#g").textContent = `${G[x.g]} · ${i + 1}/${L.length}${x.ok ? " · kayıtlı" : ""}`;
+  $("#osm").textContent = x.osm; $("#r").textContent = x.r;
+  $("#play").disabled = !lastH; $("#redo").disabled = !lastH;
+}
+function nextIndex(from) { const all = $("#redone").checked; for (let k = from; k < L.length; k++) if (all || !L[k].ok) return k; return L.length; }
+const rms = () => { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; return Math.sqrt(s / buf.length); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function start() {
+  if (!stream) {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1 } });
+    ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 2048; buf = new Float32Array(an.fftSize); ac.createMediaStreamSource(stream).connect(an);
+    $("#st").textContent = "Ortam sesi ölçülüyor, bir an sessiz kal…";
+    const v = []; for (let k = 0; k < 20; k++) { v.push(rms()); await sleep(30); }
+    v.sort((a, b) => a - b); floor = v[Math.floor(v.length / 2)];
+  }
+  running = true; $("#go").textContent = "■ Durdur"; $("#go").classList.add("stop");
+  loop();
+}
+function stop(msg) {
+  running = false; $("#go").textContent = "● Başla"; $("#go").classList.remove("stop");
+  $("#card").classList.remove("rec", "speak");
+  if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); } rec = null;
+  $("#st").textContent = msg || "Durduruldu. Devam etmek için Başla’ya bas.";
+}
+// Bir kelime: kayda başla, konuşmayı bekle, konuşma bitip sessizlik gelince kes, kaydet, sıradakine geç
+async function loop() {
+  while (running && i < L.length) {
+    const x = L[i], sent = x.g === 2, thr = Math.max(floor * 3.5, 0.012), SIL = sent ? 900 : 600, MAX = sent ? 20000 : 8000;
+    draw(); $("#card").classList.add("rec"); $("#st").textContent = "Dinliyorum: oku…";
+    const chunks = []; rec = new MediaRecorder(stream, { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 128000 });
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const stopped = new Promise(r => rec.onstop = r); rec.start(100);
+    let spoke = 0, quiet = 0, t0 = Date.now(), cancelled = false;
+    while (true) {
+      await sleep(30);
+      if (!running) { cancelled = true; break; }
+      const v = rms(); $("#lvl").style.width = Math.min(100, v * 400) + "%";
+      if (v > thr) { spoke += 30; quiet = 0; if (spoke > 90) $("#card").classList.add("speak"); }
+      else if (spoke > 90) quiet += 30;
+      if ((spoke > 90 && quiet >= SIL) || Date.now() - t0 > MAX) break;
+    }
+    if (cancelled) return;
+    rec.stop(); await stopped; rec = null;
+    $("#card").classList.remove("rec", "speak");
+    if (spoke <= 90) { $("#st").textContent = "Ses duyulmadı, tekrar oku."; continue; }
+    busy = true; $("#st").textContent = "Kaydediliyor…";
+    const r = await fetch("kaydet?h=" + x.h, { method: "POST", body: new Blob(chunks, { type: "audio/webm" }) });
+    busy = false;
+    if (!r.ok) { stop("Kaydedilemedi: " + (await r.text())); return; }
+    x.ok = true; lastH = x.h; $("#lastinfo").textContent = `Son kayıt: ${x.r}`;
+    i = nextIndex(i + 1); await sleep(200);
+  }
+  if (i >= L.length) { stop("Bu liste bitti. Teşekkürler!"); draw(); }
+}
+async function playLast() {
+  if (!lastH) return; if (running) stop("Durduruldu: son kayıt çalıyor. Devam için Başla.");
+  if (player) player.pause(); player = new Audio("ses?h=" + lastH + "&t=" + Date.now()); player.play();
+}
+async function redo() {
+  if (!lastH || busy) return; if (running) stop("");
+  await fetch("sil?h=" + lastH, { method: "POST" });
+  const k = L.findIndex(x => x.h === lastH); L[k].ok = false; i = k; lastH = null; $("#lastinfo").textContent = "";
+  draw(); $("#st").textContent = "Silindi. Başla’ya basıp tekrar oku.";
+}
+$("#go").onclick = () => running ? stop() : start().catch(e => $("#st").textContent = "Mikrofon açılamadı: " + e.message);
+$("#play").onclick = playLast; $("#redo").onclick = redo;
+$("#prev").onclick = () => { if (running) stop(""); i = Math.max(0, i - 1); draw(); };
+$("#skip").onclick = () => { if (running) stop(""); i = Math.min(L.length - 1, i + 1); draw(); };
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space") { e.preventDefault(); $("#go").click(); }
+  else if (e.key === "Enter") { e.preventDefault(); playLast(); }
+  else if (e.key === "Backspace") { e.preventDefault(); redo(); }
+  else if (e.key === "ArrowLeft") $("#prev").click(); else if (e.key === "ArrowRight") $("#skip").click();
+});
+load();
+</script>
+</body></html>
