@@ -76,14 +76,17 @@ function fx(ok) {
   } catch (e) {}
 }
 function buzz(ok) { try { if (S.set.hap && navigator.vibrate) navigator.vibrate(ok ? 15 : [35, 50, 35]); } catch (e) {} }
-// Doğru okunuş cihazın Türkçe sesiyle okunur (okunuş Latin harfli olduğu için ses dosyası gerekmez)
-let trVoice = null;
-function loadVoices() { try { const vs = speechSynthesis.getVoices(); trVoice = vs.find(v => /^tr/i.test(v.lang)) || null; } catch (e) {} }
-try { loadVoices(); speechSynthesis.addEventListener("voiceschanged", loadVoices); } catch (e) {}
-const canSpeak = () => !!(S.set.tts && window.speechSynthesis && trVoice);
-const forTTS = s => s.replace(/[âÂ]/g, "a").replace(/[îÎ]/g, "i").replace(/[ûÛ]/g, "u").replace(/ñ/g, "n").replace(/['ʿ’]/g, "").replace(/-/g, " ");
-function say(t) { if (!canSpeak()) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(forTTS(t)); u.lang = "tr-TR"; u.voice = trVoice; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) {} }
-const sayBtn = t => canSpeak() ? `<button class="listen" data-say="${esc(t)}" aria-label="Doğru okunuşu dinle">🔊 Dinle</button>` : "";
+// Doğru okunuş: kayıtlı erkek sesi (Piper tr_TR-dfki-medium, CC BY-NC-SA 4.0), telefonun kendi sesi kullanılmaz.
+// Her okunuş düzleştirilip (sesKey) FNV-1a özetiyle (sesHash) adlandırılır: ses/<özet>.mp3 (tools/ses/liste.mjs ile aynı kural).
+// DATA("ses"): sitede bulunan ses dosyalarının özetleri; tek dosya sürümünde boştur (dosyalar yanında yok).
+const sesKey = s => String(s).normalize("NFC").toLocaleLowerCase("tr").replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u").replace(/ñ/g, "n").replace(/['ʿ’‘]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim();
+function sesHash(s) { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); }
+const SES = new Set((() => { try { return DATA("ses") || []; } catch (e) { return []; } })());
+const sesOf = t => { const h = sesHash(sesKey(t)); return SES.has(h) ? "ses/" + h + ".mp3" : null; };
+const canSpeak = t => !!(S.set.tts && sesOf(t));
+let player = null;
+function say(t) { const u = S.set.tts && sesOf(t); if (!u) return; try { if (player) player.pause(); player = new Audio(u); player.play().catch(() => {}); } catch (e) {} }
+const sayBtn = t => canSpeak(t) ? `<button class="listen" data-say="${esc(t)}" aria-label="Doğru okunuşu dinle">🔊 Dinle</button>` : "";
 
 // ---------- günlük kayıt ve seri ----------
 
@@ -648,7 +651,7 @@ function settings() {
   app.innerHTML = `<div class="top"><button class="linkbtn" id="setBack">← Geri</button></div><h2>Ayarlar</h2>
   <div class="set"><h3>Ders kilidi</h3><p>Açıkken dersler sırayla açılır. Kapatırsan bütün dersler ve antrenmanlarda bütün harfler açık olur.</p>${pills("seq", [[true, "Sırayla aç"], [false, "Kilidi kapat"]])}</div>
   ${secDone("harf") ? "" : `<div class="set"><h3>Harfleri biliyorum</h3><p>Harf derslerini bitmiş sayar; Okuma bölümü ve bütün harflerle talim açılır.</p><button class="btn" id="setKnow">Harf derslerini atla</button></div>`}
-  <div class="set"><h3>Doğru okunuşu dinletme</h3><p>Cihazın Türkçe sesiyle okunur.${window.speechSynthesis && !trVoice ? " Bu cihazda Türkçe ses bulunamadı." : ""}</p>${pills("tts", [[true, "Açık"], [false, "Kapalı"]])}</div>
+  <div class="set"><h3>Doğru okunuşu dinletme</h3><p>Kelimeler ve cümleler kayıtlı bir erkek sesiyle okunur; sesler dinledikçe indirilir, sonra internetsiz de çalar.${SES.size ? "" : " Bu sürümde ses dosyaları yok."}</p>${pills("tts", [[true, "Açık"], [false, "Kapalı"]])}</div>
   ${remCard()}
   <div class="set"><h3>Ses efektleri ve titreşim</h3>${pills("fx", [[true, "Ses efektleri açık"], [false, "Kapalı"]])}<div style="height:8px"></div>${pills("hap", [[true, "Titreşim açık"], [false, "Kapalı"]])}</div>
   <div class="set"><h3>Görünüm</h3>${pills("theme", [["auto", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]])}</div>
@@ -660,6 +663,7 @@ function settings() {
     <p>{{APP_NAME}} {{VERSION}} · {{DEV_NAME}}. Ücretsiz, reklamsız; kişisel veri toplamaz. Kaynak kodu GNU GPL 3.0 ya da sonraki sürümleriyle lisanslıdır.</p>
     <p>Dersler, kelimeler, sözlük, cümleler ve okuma metinleri bu uygulama için yazıldı. Yazılışlar 19. yüzyıl sonu ve 20. yüzyıl başı basılı metinlerin imlâsını izler; aynı kelimenin farklı yazılışları da görülebilir.</p>
     <p>Yazı tipleri: Amiri, Rubik, Aref Ruqaa, Reem Kufi ve Noto Nastaliq Urdu (her birinin proje yazarları); hepsi SIL Open Font License 1.1.</p>
+    <p>Seslendirme: Piper (Open Home Foundation, GPL-3.0) ve tr_TR-dfki-medium sesi; ses verisi DFKI (github.com/marytts/dfki-ot-data), CC BY-NC-SA 4.0. Üretilen ses dosyaları da CC BY-NC-SA 4.0 lisanslıdır.</p>
     <p><button class="linkbtn" id="tourAgain">Tanıtımı yeniden göster</button></p>
     <p><a href="privacy.html">Gizlilik politikası</a> · <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p></details>`;
   const sk = $("#setKnow"); if (sk) sk.onclick = () => { if (!confirm("Bütün harf dersleri bitmiş sayılsın mı?")) return; knowLetters(); checkBadges(); toast("Harf dersleri tamam sayıldı."); settings(); };

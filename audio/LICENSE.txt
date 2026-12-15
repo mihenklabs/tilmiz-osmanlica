@@ -1,0 +1,13 @@
+Tilmiz Osmanlıca – ses dosyaları (audio/*.mp3, sitede ses/*.mp3)
+
+Bu klasördeki ses dosyaları Piper metin okuma motoruyla (Open Home Foundation, piper-tts 1.9.1, GPL-3.0-or-later)
+ve "tr_TR-dfki-medium" sesiyle üretilmiştir (https://huggingface.co/rhasspy/piper-voices, tr/tr_TR/dfki/medium).
+
+Sesin eğitildiği veri: DFKI Türkçe ses verisi, https://github.com/marytts/dfki-ot-data/
+Lisans: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Bu ses dosyaları da aynı lisansla (CC BY-NC-SA 4.0) paylaşılır: kaynak gösterilerek, ticari olmayan amaçla
+ve aynı lisansla kullanılabilir. Uygulamanın kaynak kodu ayrıca GPL-3.0-or-later lisanslıdır.
+
+Üretim: tools/ses/liste.mjs (metin listesi) ve tools/ses/uret.py (seslendirme, ffmpeg ile mono MP3).

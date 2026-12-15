@@ -21,7 +21,7 @@ test("service worker: sürümlü önbellek, bütün çekirdek dosyalar listede",
   const core = JSON.parse(sw.match(/const CORE = (\[.*\]);/)[1]);
   for (const f of core) if (f !== "./") assert.ok(fs.existsSync(path.join(site, f)), f);
   assert.ok(core.some(f => /^app\.[0-9a-f]+\.js$/.test(f)));
-  assert.ok(core.filter(f => f.startsWith("data/")).length === 6);
+  assert.ok(core.filter(f => f.startsWith("data/")).length === 7);
 });
 
 test("üçüncü taraf isteği yok: index.html ve uygulama kodu dış kaynak yüklemez", () => {
@@ -29,4 +29,13 @@ test("üçüncü taraf isteği yok: index.html ve uygulama kodu dış kaynak yü
   const ext = [...(idx + js).matchAll(/(?:src|href)=["'](https?:)?\/\/[^"']+/g)].map(m => m[0]).filter(u => !u.includes(`${cfg.githubUser}.github.io/${cfg.repo}/`));
   assert.deepEqual(ext.filter(u => !/mailto:/.test(u)), []);
   assert.ok(!/fonts\.googleapis|gstatic|google-analytics|googletagmanager/.test(idx + js));
+});
+
+test("ses dosyaları: sitede ses/, önbellek listesinde yok; özetler listeyle eşleşir", () => {
+  const sw = read("sw.js"), core = JSON.parse(sw.match(/const CORE = (\[.*\]);/)[1]);
+  assert.ok(!core.some(f => f.startsWith("ses/")), "sesler baştan indirilmez");
+  const audio = fs.readdirSync(path.join(root, "audio")).filter(f => f.endsWith(".mp3"));
+  assert.ok(audio.length > 0);
+  for (const f of audio.slice(0, 50)) assert.ok(fs.existsSync(path.join(site, "ses", f)), f);
+  assert.ok(fs.existsSync(path.join(site, "ses", "LICENSE.txt")));
 });

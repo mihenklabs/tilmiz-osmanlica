@@ -368,3 +368,16 @@ test("sözlük: derslerde okunan kelimeler en üstte", () => {
   const b = openApp(); b.go("sozluk"); assert.equal(b.$(".dsec"), null, "hiç ders yoksa bölüm başlığı yok");
   assert.deepEqual(a.errors.concat(b.errors), []);
 });
+
+test("seslendirme: uygulama ile üretim betiği aynı özeti hesaplar; tek dosya sürümünde Dinle düğmesi yok", async () => {
+  const { sesKey, sesHash } = await import("../tools/ses/liste.mjs");
+  const a = openApp({ state: passedUpTo(8) });
+  for (const t of ["kitâb", "âb-ı hayât", "Bu ne?", "deñiz", "İstanbul", "mes'ele"]) {
+    assert.equal(a.ev(`sesKey(${JSON.stringify(t)})`), sesKey(t), t);
+    assert.equal(a.ev(`sesHash(sesKey(${JSON.stringify(t)}))`), sesHash(sesKey(t)), t);
+  }
+  assert.equal(a.ev("SES.size"), 0);
+  a.go("sozluk"); assert.equal(a.$(".listen"), null, "ses dosyası yoksa düğme yok");
+  assert.doesNotMatch(a.ev("String(say)"), /speechSynthesis/, "telefonun sesi kullanılmaz");
+  assert.deepEqual(a.errors, []);
+});

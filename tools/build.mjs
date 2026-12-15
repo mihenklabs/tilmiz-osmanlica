@@ -21,7 +21,9 @@ export function loadParts() {
   const order = JSON.parse(read("data/_order.json"));
   const data = {};
   for (const k of order) data[k] = JSON.stringify(JSON.parse(read("data/" + k + ".json")));
-  return { tpl, css, js, order, data };
+  // Ses dosyaları (audio/<özet>.mp3, tools/ses/uret.py üretir): yalnızca sitede; listesi "ses" verisi olarak gömülür
+  const audio = fs.existsSync(r("audio")) ? fs.readdirSync(r("audio")).filter(f => /^[0-9a-f]{8}\.mp3$/.test(f)).map(f => f.slice(0, 8)).sort() : [];
+  return { tpl, css, js, order: order.concat("ses"), data: Object.assign(data, { ses: JSON.stringify(audio) }), audio };
 }
 
 const fill = (tpl, head, scripts) => tpl.replace("<!-- @head -->\n", head).replace("<!-- @scripts -->\n", scripts);
@@ -42,7 +44,7 @@ function embeddedFonts() {
 
 export function buildStandalone(p = loadParts(), fonts = true) {
   const head = `<style>\n${fonts ? embeddedFonts() : ""}${p.css}</style>\n`;
-  const dataTags = p.order.map(k => `<script type="application/json" id="${k}">${safe(p.data[k])}</script>\n`).join("");
+  const dataTags = p.order.map(k => `<script type="application/json" id="${k}">${safe(k === "ses" ? "[]" : p.data[k])}</script>\n`).join("");
   return names(fill(p.tpl, head, dataTags + `<script>\n${p.js}</script>\n`));
 }
 
@@ -71,6 +73,9 @@ export function buildSite(out = r("dist/site"), p = loadParts()) {
     emit(rel, /\.(html|webmanifest|md|json)$/.test(rel) ? names(buf.toString("utf8")) : buf);
   }
   emit("LICENSE", fs.readFileSync(r("LICENSE")));
+  // Ses dosyaları önbellek listesine (CORE) girmez; dinlendikçe service worker önbelleğe alır
+  for (const h of p.audio) emit("ses/" + h + ".mp3", fs.readFileSync(r("audio/" + h + ".mp3")));
+  if (p.audio.length) emit("ses/LICENSE.txt", fs.readFileSync(r("audio/LICENSE.txt")));
   emit(".nojekyll", "");
 
   const boot = `<script>
@@ -111,7 +116,7 @@ ${preload}`;
   emit("index.html", names(fill(p.tpl, head, boot)));
 
   const version = hash(files.slice().sort().map(f => f + ":" + hash(fs.readFileSync(path.join(out, f)))).join("|"));
-  const core = ["./", ...files.filter(f => !/\.(md|txt)$/.test(f) && f !== "LICENSE" && f !== ".nojekyll")];
+  const core = ["./", ...files.filter(f => !/\.(md|txt)$/.test(f) && f !== "LICENSE" && f !== ".nojekyll" && !f.startsWith("ses/"))];
   emit("sw.js", names(read("src/pwa/sw.js")).replace("__VERSION__", version).replace("__CORE__", JSON.stringify(core)));
   return { out, files, version };
 }
