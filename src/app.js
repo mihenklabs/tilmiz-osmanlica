@@ -443,7 +443,11 @@ function trainView() {
   const known = lettersUpTo(g).map(l => l[0]);
   h += `<p class="sub">Bildiğin harfler (${known.length}/${LET.length}): ${osm(known.join(" "), "known")}</p>`;
   h += TR_MODES.map((m, k) => { const ok = m.ok(g), o = S.pr[m.id]; return `<button class="hub" data-tm="${k}" ${ok ? "" : "disabled"}><span class="ar" lang="ota">${esc(m.g)}</span><span><strong>${esc(m.t)}</strong><span>${esc(ok ? m.d : (m.lock || "Biraz daha harf öğrenince") + " açılır")}${o ? ` · ${o.r} doğru` : ""}</span></span></button>`; }).join("");
-  h += `<h3 class="sec">Okuma metinleri</h3>` + TX.map((t, k) => { const open = TX_LV[k] <= g; return `<button class="hub" data-tx="${k}" ${open ? "" : "disabled"}><span class="ar" lang="ota">${esc(t.s[0][0].split(" ").slice(0, 2).join(" "))}</span><span><strong>${esc(t.t)}${S.tx[k] ? ' <span class="pill ok">okundu</span>' : ""}</strong><span>${open ? `${t.s.length} cümle` : "🔒 Gereken harfleri öğrenince açılır"}</span></span></button>`; }).join("");
+  // Okuma metinleri: bu uygulama için yazılanlar; ardından aslı Osmanlıca yazılmış meşhur metinler (src alanı olanlar)
+  const txRow = k => { const t = TX[k], open = TX_LV[k] <= g; return `<button class="hub" data-tx="${k}" ${open ? "" : "disabled"}><span class="ar" lang="ota">${esc(t.s[0][0].split(" ").slice(0, 2).join(" "))}</span><span><strong>${esc(t.t)}${S.tx[k] ? ' <span class="pill ok">okundu</span>' : ""}</strong><span>${open ? (t.src ? esc(t.src.split(",")[0]) + " · " : "") + `${t.s.length} satır` : "🔒 Gereken harfleri öğrenince açılır"}</span></span></button>`; };
+  const own = TX.map((t, k) => k).filter(k => !TX[k].src), famous = TX.map((t, k) => k).filter(k => TX[k].src);
+  h += `<h3 class="sec">Okuma metinleri</h3>` + own.map(txRow).join("");
+  if (famous.length) h += `<h3 class="sec">Meşhur metinler</h3><p class="secd">Aslı Osmanlıca yazılmış, telif süresi dolmuş meşhur metinlerden parçalar.</p>` + famous.map(txRow).join("");
   app.innerHTML = h;
   app.querySelectorAll("[data-tm]").forEach(b => b.onclick = () => trainQuiz(TR_MODES[+b.dataset.tm]));
   app.querySelectorAll("[data-tx]").forEach(b => b.onclick = () => goTrain({ mode: "text", k: +b.dataset.tx }));
@@ -453,13 +457,13 @@ function trainView() {
 function textPage(k) {
   const t = TX[k], open = av.open || (av.open = {});
   app.innerHTML = `<div class="top"><button class="linkbtn" id="tBack">← Talim</button></div>
-    <h2>${esc(t.t)}</h2><p class="sub">Önce kendin okumayı dene. Bir kelimeye dokununca okunuşu görünür.</p>
+    <h2>${esc(t.t)}</h2>${t.src ? `<p class="txsrc">${esc(t.src)}</p>` : ""}<p class="sub">Önce kendin okumayı dene. Bir kelimeye dokununca okunuşu görünür.</p>
     ${t.s.map(([o, r, tr], i) => { const os = o.split(" "), rs = r.split(" "); return `<section class="sent">
       <div class="interlin">${os.map((x, j) => `<button class="wchip${(open[i + ":" + j] || open[i]) ? "" : " hid"}" data-w="${i}:${j}">${osm(x)}<small>${esc(rs[j] || "")}</small></button>`).join("")}</div>
       <div class="srow">${open[i] ? sayBtn(r) : ""}<button class="linkbtn" data-sr="${i}">${open[i] ? "Okunuşu gizle" : "Okunuşu göster"}</button><button class="linkbtn" data-st="${i}">${open["t" + i] ? "Anlamı gizle" : "Anlamı göster"}</button></div>
       ${open["t" + i] ? `<p class="trline">${esc(tr)}</p>` : ""}</section>`; }).join("")}
     <div class="row"><button class="btn primary" id="tDone">${S.tx[k] ? "Yeniden okudum" : "Okudum"}</button></div>
-    <p class="note mut">Metinler bu uygulama için yazıldı; yazılışlar 19. yüzyıl sonu ve 20. yüzyıl başı basılı metinlerin imlâsını izler.</p>`;
+    <p class="note mut">${t.src ? "Metnin aslı Osmanlıca yazılmıştır; okunuş ve bugünkü Türkçesi bu uygulama için hazırlandı." : "Metinler bu uygulama için yazıldı; yazılışlar 19. yüzyıl sonu ve 20. yüzyıl başı basılı metinlerin imlâsını izler."}</p>`;
   $("#tBack").onclick = () => { av = { mode: "hub" }; render(); };
   app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { open[b.dataset.w] = !open[b.dataset.w]; textPage(k); });
   app.querySelectorAll("[data-sr]").forEach(b => b.onclick = () => { open[b.dataset.sr] = !open[b.dataset.sr]; textPage(k); });
