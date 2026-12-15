@@ -1,7 +1,7 @@
 # Yapılacaklar: 2. büyük düzenleme
 
 ## Bekleyen küçük işler (bir sonraki değişiklikle birlikte yapılacak; kullanıcı isteği)
-- Ayarlar'dan “Doğru okunuşu dinletme” bölümü kaldırılacak (Dinle'ye basınca zaten çalıyor). `S.set.tts` hep açık sayılsın, ilgili test güncellensin. (15 Aralık 2026)
+- Ayarlar'dan yalnızca “Doğru okunuşu dinletme” bölümü kaldırılacak. Sesin davranışı aynen kalır: Dinle düğmesi ve yanlış cevapta kendiliğinden çalma sürer; `S.set.tts` hep açık sayılır, ilgili test güncellenir. (15 Aralık 2026)
 
 **Durum (10 Aralık 2026):** A, B, C, D, E bölümleri yapıldı (sürüm 0.2.0, testler 28/28). F de yapıldı (10 Aralık, kullanıcı onayıyla indirildi): rika (Aref Ruqaa), talik (Noto Nastaliq Urdu), kûfî (Reem Kufi); Fontsource Arapça alt kümeleri, OFL; ڭ bu yazı tiplerinde yok, o harfli kelimeler bu bölümde sorulmaz. Sülüs ve divanî için açık lisanslı yazı tipi yok, yalnızca anlatımda geçiyor. Kalan: main'e gönderme (kullanıcı onayıyla).
 
