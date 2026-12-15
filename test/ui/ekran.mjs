@@ -67,8 +67,6 @@ const SCREENS = [
   ["Sözlük", go("sozluk", `const i = document.querySelector("#dq"); i.value = "kitâb"; i.dispatchEvent(new Event("input"));`)],
   ["Ayarlar", go("ayarlar")],
   ["Tanıtım", go("dersler", `startTour(1);`)],
-  ["Tanıtım sayfası", go("dersler", `startIntro(1);`)],
-  ["Tanıtım sayfası", go("dersler", `startIntro(1);`)],
 ];
 
 // Sayfada çalışan denetim: sorunları [tür, açıklama] olarak döndürür

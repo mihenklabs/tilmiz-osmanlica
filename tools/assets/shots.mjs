@@ -57,7 +57,6 @@ const SHOTS = [
   ["store/ekran-3.png", go("dersler", `goLesson(LES.findIndex(L => L.id === "kalin")); document.querySelector("#lSkip").click()`)],
   ["store/ekran-4.png", go("antrenman", `trainQuiz(TR_MODES.find(m => m.id === "cumle"))`)],
   ["store/ekran-5.png", go("sozluk", `const i = document.querySelector("#dq"); i.value = "mekteb"; i.dispatchEvent(new Event("input"))`)],
-  ["store/ekran-7.png", go("dersler", `startIntro(1)`)],
   ["store/ekran-6.png", go("gelisim", `document.querySelector("details.fold[data-f='rw']").open = true; await new Promise(r => setTimeout(r, 400))`)],
 ];
 

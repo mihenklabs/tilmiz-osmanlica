@@ -8,7 +8,7 @@ Durum: taslak. Console'u kullanıcı doldurur; aşağıdakiler 0.3.0 (sürüm ko
 - Hesap, giriş, reklam, analiz, çökme raporu, üçüncü taraf SDK yok. Uygulama içi satın alma yok.
 - Android izinleri: `POST_NOTIFICATIONS` (hatırlatmalar, kullanıcı izin verirse), `RECEIVE_BOOT_COMPLETED` (telefon yeniden açılınca hatırlatma alarmlarını yeniden kurmak). Mikrofon, konum, kişiler, kamera yok.
 - Hatırlatma planı cihazda hesaplanır, cihazda kalır (Android AlarmManager).
-- Sesli okunuşlar uygulamanın kendi sitesindeki kayıtlı ses dosyalarıdır (Piper, CC BY-NC-SA 4.0); dinlenince indirilir, kişisel veri gönderilmez.
+- Sesli okunuşlar uygulamanın kendi sitesindeki, insan sesiyle kaydedilmiş ses dosyalarıdır; dinlenince indirilir, kişisel veri gönderilmez.
 - Google Play uygulama içi değerlendirme kitaplığı (`com.google.android.play:review`) var: yalnızca Play'in değerlendirme penceresini açar, uygulama veri göndermez.
 
 ## Veri güvenliği formu
