@@ -42,7 +42,7 @@ const SKIP = /[ٔ‌‍ـ\s،.؟!:؛]/;
 const charsOf = s => [...s].filter(c => !SKIP.test(c)).map(c => NORM[c] || c);
 const levelOf = s => charsOf(s).reduce((m, c) => Math.max(m, GRP[c] || ALF.length), 0);
 const LEVEL_W = W.map(w => levelOf(w[0]));
-// Müntehabât satırları (şiir, eski dil) cümle talimine katılmaz
+// Seçme Metinler satırları (şiir, eski dil) cümle talimine katılmaz
 const POOL_S = SEN.concat(TX.filter(t => !t.src).flatMap(t => t.s)).map(s => ({ s, lv: levelOf(s[0]) }));
 const TX_LV = TX.map(t => Math.max(...t.s.map(s => levelOf(s[0]))));
 
@@ -444,11 +444,11 @@ function trainView() {
   const known = lettersUpTo(g).map(l => l[0]);
   h += `<p class="sub">Bildiğin harfler (${known.length}/${LET.length}): ${osm(known.join(" "), "known")}</p>`;
   h += TR_MODES.map((m, k) => { const ok = m.ok(g), o = S.pr[m.id]; return `<button class="hub" data-tm="${k}" ${ok ? "" : "disabled"}><span class="ar" lang="ota">${esc(m.g)}</span><span><strong>${esc(m.t)}</strong><span>${esc(ok ? m.d : (m.lock || "Biraz daha harf öğrenince") + " açılır")}${o ? ` · ${o.r} doğru` : ""}</span></span></button>`; }).join("");
-  // Okuma metinleri: bu uygulama için yazılanlar; ardından Müntehabât: aslı Osmanlıca yazılmış seçme metinler (src alanı olanlar)
+  // Okuma metinleri: bu uygulama için yazılanlar; ardından Seçme Metinler: aslı Osmanlıca yazılmış metinlerden parçalar (src alanı olanlar)
   const txRow = k => { const t = TX[k], open = TX_LV[k] <= g; return `<button class="hub" data-tx="${k}" ${open ? "" : "disabled"}><span class="ar" lang="ota">${esc(t.s[0][0].split(" ").slice(0, 2).join(" "))}</span><span><strong>${esc(t.t)}${S.tx[k] ? ' <span class="pill ok">okundu</span>' : ""}</strong><span>${open ? (t.src ? esc(t.src.split(",")[0]) + " · " : "") + `${t.s.length} satır` : "🔒 Gereken harfleri öğrenince açılır"}</span></span></button>`; };
   const own = TX.map((t, k) => k).filter(k => !TX[k].src), famous = TX.map((t, k) => k).filter(k => TX[k].src);
   h += `<h3 class="sec">Okuma metinleri</h3>` + own.map(txRow).join("");
-  if (famous.length) h += `<h3 class="sec">Müntehabât <span class="ar" lang="ota">منتخبات</span></h3><p class="secd">Seçme metinler: aslı Osmanlıca yazılmış ibretlik metinlerden parçalar.</p>` + famous.map(txRow).join("");
+  if (famous.length) h += `<h3 class="sec">Seçme Metinler</h3><p class="secd">Aslı Osmanlıca yazılmış ibretlik metinlerden kısa parçalar.</p>` + famous.map(txRow).join("");
   app.innerHTML = h;
   app.querySelectorAll("[data-tm]").forEach(b => b.onclick = () => trainQuiz(TR_MODES[+b.dataset.tm]));
   app.querySelectorAll("[data-tx]").forEach(b => b.onclick = () => goTrain({ mode: "text", k: +b.dataset.tx }));
@@ -628,7 +628,7 @@ function dictView() {
     <p class="sub">Osmanlıca yazıyla, okunuşla ya da bugünkü anlamla ara. Derslerde okuduğun kelimeler en üstte.</p>
     <input id="dq" class="dq" type="search" placeholder="ör. kitâb, كتاب, okul" value="${esc(dq)}" autocomplete="off" spellcheck="false">
     <div id="dres"></div>`;
-  const row = d => `<div class="exr">${osm(d[0])}<span><b>${esc(d[1])}</b><small>${esc(d[2])}</small></span>${sayBtn(d[1])}</div>`;
+  const row = d => `<div class="exr">${osm(d[0])}<span><b>${esc(d[1])}</b><small>${esc(d[2])}</small></span></div>`; // sözlükte ses yok (kullanıcı kararı)
   const draw = () => {
     const r = dictFind(dq), L = learnedKeys(), mine = r.filter(d => L.has(dkey(d))), rest = r.filter(d => !L.has(dkey(d))), max = 100;
     const shownMine = mine.slice(0, max), shownRest = rest.slice(0, Math.max(0, max - shownMine.length));

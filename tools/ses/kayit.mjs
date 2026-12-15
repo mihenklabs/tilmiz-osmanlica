@@ -1,5 +1,5 @@
 // Kendi sesinle seslendirme: yerel kayıt sunucusu + sayfa (tools/ses/kayit.html).
-// Sırayla: 1) derslerde ve talimde geçen kelimeler, 2) cümleler ve okuma metinleri, 3) sözlüğün geri kalanı.
+// Sırayla: 1) derslerde ve talimde geçen kelimeler, 2) cümleler ve okuma metinleri (sözlük seslendirilmez).
 // Kayıtlar yalnızca bu bilgisayarda: ham kayıt D:/Claude/tmp/osm-kayit/ham/<özet>.webm, işlenmiş ses .../mp3/<özet>.mp3
 // (ffmpeg: baştaki/sondaki sessizlik kırpılır, ses seviyesi eşitlenir, mono MP3). Uygulamaya koymak: tools/ses/kayit-al.mjs.
 // Kullanım: node tools/ses/kayit.mjs  → http://localhost:8095/ (mikrofon izni ister; yalnızca localhost'ta çalışır)
@@ -25,7 +25,6 @@ function liste() {
   LET.forEach(l => l[4].forEach(e => add(1, e[0], e[1])));
   read("data/sentences.json").forEach(s => add(2, s[0], s[1]));
   read("data/texts.json").forEach(t => t.s.forEach(s => add(2, s[0], s[1])));
-  read("data/dict.json").forEach(d => add(3, d[0], d[1]));
   return out;
 }
 const L = liste();

@@ -60,7 +60,7 @@ const SCREENS = [
   ["Cümle oku", q("cumle")],
   ["Yazı türleri talimi", q("yazi")],
   ["Okuma metni", go("antrenman", `goTrain({ mode: "text", k: 0 })`)],
-  ["Müntehabât metni", go("antrenman", `goTrain({ mode: "text", k: TX.findIndex(t => t.src) }); document.querySelectorAll("[data-sr]").forEach(b => b.click());`)],
+  ["Seçme metin", go("antrenman", `goTrain({ mode: "text", k: TX.findIndex(t => t.src) }); document.querySelectorAll("[data-sr]").forEach(b => b.click());`)],
   ["Terakkî", go("gelisim")],
   ["Terakkî bölümler açık", go("gelisim", `document.querySelectorAll("details.fold").forEach(d => d.open = true);`)],
   ["Terakkî rozetler açık", go("gelisim", `document.querySelector("details.fold[data-f='rw']").open = true;`)],

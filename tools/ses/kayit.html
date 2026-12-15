@@ -17,7 +17,7 @@ button{font:inherit;font-size:1rem;padding:12px 16px;border-radius:14px;border:1
 button.main{background:#1D6F82;color:#fff;border-color:#1D6F82;font-weight:700}button.stop{background:#B23A31;border-color:#B23A31}
 button:disabled{opacity:.45;cursor:default}
 #st{min-height:1.4em;font-weight:500}
-.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.85rem}.prog div{background:#fff;border-radius:10px;padding:6px 8px}
+.prog{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:.85rem}.prog div{background:#fff;border-radius:10px;padding:6px 8px}
 .keys{font-size:.82rem;color:#6b625a}kbd{background:#fff;border:1px solid #d8cfc5;border-radius:5px;padding:0 5px}
 label{font-size:.9rem}
 #rev{margin-top:14px;background:#fff;border-radius:14px;padding:10px 12px}#rev summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}
@@ -42,7 +42,7 @@ label{font-size:.9rem}
 </main>
 <script>
 const $ = s => document.querySelector(s);
-const G = { 1: "Derslerde geçen kelimeler", 2: "Cümleler ve metinler", 3: "Sözlük" };
+const G = { 1: "Derslerde geçen kelimeler", 2: "Cümleler ve metinler" };
 let L = [], i = 0, running = false, stream = null, ac = null, an = null, buf = null, floor = 0.01, rec = null, lastH = null, busy = false, player = null;
 
 async function load() {
@@ -51,7 +51,7 @@ async function load() {
   draw();
 }
 function prog() {
-  $("#prog").innerHTML = [1, 2, 3].map(g => { const a = L.filter(x => x.g === g); return `<div><b>${G[g]}</b><br>${a.filter(x => x.ok).length}/${a.length}</div>`; }).join("");
+  $("#prog").innerHTML = [1, 2].map(g => { const a = L.filter(x => x.g === g); return `<div><b>${G[g]}</b><br>${a.filter(x => x.ok).length}/${a.length}</div>`; }).join("");
 }
 function draw() {
   const x = L[i]; prog();

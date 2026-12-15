@@ -1,4 +1,4 @@
-// Seslendirilecek bütün okunuşları toplar: kelime havuzu, sözlük, ders örnekleri, harf örnekleri, cümleler, okuma metinleri.
+// Seslendirilecek bütün okunuşları toplar: kelime havuzu, ders örnekleri, harf örnekleri, cümleler, okuma metinleri (sözlük seslendirilmez, kullanıcı kararı 15 Aralık).
 // Her metin ortak kuralla düzleştirilir (sesKey: küçük harf, â/î/û → a/i/u, ñ → n, kesme işaretleri silinir, tire → boşluk)
 // ve FNV-1a 32 bit özetiyle adlandırılır: audio/<özet>.mp3. Uygulama (src/app.js sesKey/sesHash) aynı kuralı kullanır.
 // Kullanım: node tools/ses/liste.mjs → D:/Claude/tmp/osm-ses/liste.json  (tools/ses/uret.py bunu okur)
@@ -15,7 +15,6 @@ export function collect() {
   const texts = new Set();
   const add = r => { if (r && /[a-zçğıöşü]/i.test(r)) texts.add(sesKey(r)); };
   read("data/words.json").forEach(w => add(w[1]));
-  read("data/dict.json").forEach(d => add(d[1]));
   read("data/letters.json").forEach(l => l[4].forEach(e => add(e[1])));
   read("data/lessons.json").forEach(L => L.steps.forEach(s => (s.ex || []).forEach(e => add(e[1]))));
   read("data/sentences.json").forEach(s => add(s[1]));
