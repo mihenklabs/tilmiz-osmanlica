@@ -350,7 +350,7 @@ test("Terakkî: takvim ve bütün bölümler açılır özetlerle tek sayfada", 
   const d = new Date(), ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const a = openApp({ state: Object.assign(passedUpTo(10), { log: { [ds]: { a: 60, c: 55, L: 1 } }, pr: { kelime: { r: 30, w: 10 } } }) });
   a.go("gelisim");
-  assert.deepEqual(a.$$("details.fold").map(x => x.dataset.f), ["cal", "ders", "oku", "talim", "rw"]);
+  assert.deepEqual(a.$$("details.fold").map(x => x.dataset.f), ["cal", "ders", "talim", "rw"]);
   assert.ok(a.$$("details.fold").every(x => !x.open), "hepsi kapalı başlar");
   assert.equal(a.$("svg rect.bar"), null, "bar grafiği yok");
   assert.match(a.$('details.fold[data-f="ders"] summary').textContent, /Harfler 8\/8 · Okuma 2\/7/);
