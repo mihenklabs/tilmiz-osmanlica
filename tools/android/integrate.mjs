@@ -76,6 +76,11 @@ export function integrate(proj) {
 ` + a],
   ]);
 
+  // 2b) Kısayol menüsünde İngilizce "Site Settings" (tarayıcı izi) çıkmasın (Tilmiz'deki gibi; kullanıcı isteği 15 Aralık)
+  patch(path.join(proj, "app/build.gradle"), [
+    ["enableSiteSettingsShortcut: 'false'", "enableSiteSettingsShortcut: 'true',", () => "enableSiteSettingsShortcut: 'false',"],
+  ]);
+
   // 3) Google Play uygulama içi değerlendirme kitaplığı (PlanBridge.review)
   patch(path.join(proj, "app/build.gradle"), [
     ["com.google.android.play:review", "dependencies {\n",
