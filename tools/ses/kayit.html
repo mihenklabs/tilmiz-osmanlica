@@ -99,7 +99,7 @@ async function loop() {
     busy = true; $("#st").textContent = "Kaydediliyor…";
     const r = await fetch("kaydet?h=" + x.h, { method: "POST", body: new Blob(chunks, { type: "audio/webm" }) });
     busy = false;
-    if (!r.ok) { stop("Kaydedilemedi: " + (await r.text())); return; }
+    if (!r.ok) { stop(`Kaydedilemedi (${r.status} ${r.url}): ` + (await r.text())); return; }
     x.ok = true; lastH = x.h; $("#lastinfo").textContent = `Son kayıt: ${x.r}`;
     i = nextIndex(i + 1); await sleep(200);
   }

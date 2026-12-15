@@ -36,9 +36,9 @@ function ffmpeg(args) { return new Promise((ok, no) => { const p = spawn("ffmpeg
 const FILTER = "highpass=f=70,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,loudnorm=I=-18:TP=-2:LRA=11,apad=pad_dur=0.1";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".json": "application/json" };
-http.createServer(async (req, res) => {
+const handler = async (req, res) => {
   const u = new URL(req.url, "http://x"), h = u.searchParams.get("h");
-  const send = (code, body, type = "application/json") => { res.writeHead(code, { "Content-Type": type, "Cache-Control": "no-store" }); res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
+  const send = (code, body, type = "application/json") => { if (code >= 400) console.log(`${req.method} ${u.pathname}${u.search} → ${code}`); res.writeHead(code, { "Content-Type": type, "Cache-Control": "no-store" }); res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
   try {
     if (u.pathname === "/") return send(200, fs.readFileSync(path.join(here, "kayit.html")), TYPES[".html"]);
     if (u.pathname.startsWith("/fonts/")) { const f = path.join(root, "src", u.pathname); if (fs.existsSync(f)) return send(200, fs.readFileSync(f), TYPES[".woff2"]); }
@@ -54,4 +54,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === "/sil" && req.method === "POST" && valid) { for (const f of [path.join(MP3, h + ".mp3"), path.join(HAM, h + ".webm")]) if (fs.existsSync(f)) fs.unlinkSync(f); return send(200, { ok: 1 }); }
     send(404, "{}");
   } catch (e) { console.error(e.message); send(500, { err: e.message }); }
-}).listen(8095, "127.0.0.1", () => console.log(`Kayıt sayfası: http://localhost:8095/  (${L.length} okunuş, ${done().size} kayıtlı; kayıtlar ${DIR})`));
+};
+// Yalnızca bu bilgisayardan erişilir; tarayıcı "localhost"u IPv6 (::1) ya da IPv4 (127.0.0.1) olarak açabilir, ikisi de dinlenir
+http.createServer(handler).listen(8095, "127.0.0.1", () => console.log(`Kayıt sayfası: http://localhost:8095/  (${L.length} okunuş, ${done().size} kayıtlı; kayıtlar ${DIR})`));
+http.createServer(handler).listen(8095, "::1").on("error", () => {});
