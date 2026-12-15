@@ -1,4 +1,4 @@
-// Uygulama simgeleri: bordo zemin üzerinde altın renkli sekiz köşeli yıldız (iki kare) ve ortasında daire.
+// ESKİ simge üreticisi (0.3.0 öncesi yıldız simgesi). Yeni simge: tools/assets/generator.html (Tilmiz gibi ت, bordo zemin).
 // Bağımlılıksız: düz Node + zlib ile PNG yazılır, 4×4 örnekleme ile kenarlar yumuşatılır.
 // Kullanım: node tools/icons.mjs  → src/pwa/icons/*.png
 import fs from "node:fs";
