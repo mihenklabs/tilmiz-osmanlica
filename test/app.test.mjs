@@ -320,11 +320,11 @@ test("tanıtım turu: ilk açılışta bir kez, geçilince kaydedilir", async ()
 test("rozetler başta küçük özet, dokununca açılır", () => {
   const a = openApp({ state: passedUpTo(2) });
   a.go("gelisim");
-  const d = a.$("details.rewards");
+  const d = a.$("details.fold[data-f='rw']");
   assert.ok(d && !d.open, "kapalı başlar");
   assert.match(d.querySelector("summary").textContent, /Rozetler \d+\/\d+/);
   d.open = true; d.dispatchEvent(new a.window.Event("toggle"));
-  a.go("dersler"); a.go("gelisim"); assert.ok(a.$("details.rewards").open, "oturumda açık kalır");
+  a.go("dersler"); a.go("gelisim"); assert.ok(a.$("details.fold[data-f='rw']").open, "oturumda açık kalır");
 });
 
 test("puan verme kartı yalnızca Play sürümünde ve yeterli kullanımdan sonra; hatırlatma ayarları", () => {
@@ -338,4 +338,27 @@ test("puan verme kartı yalnızca Play sürümünde ve yeterli kullanımdan sonr
   assert.ok(c.ev("buildPlan().length") > 0, "hatırlatma planı");
   assert.ok(c.ev("buildPlan()[0].title"), "bildirim başlığı");
   assert.deepEqual(a.errors.concat(b.errors, c.errors), []);
+});
+
+test("Terakkî: takvim ve bütün bölümler açılır özetlerle tek sayfada", () => {
+  const d = new Date(), ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const a = openApp({ state: Object.assign(passedUpTo(10), { log: { [ds]: { a: 60, c: 55, L: 1 } }, pr: { kelime: { r: 30, w: 10 } } }) });
+  a.go("gelisim");
+  assert.deepEqual(a.$$("details.fold").map(x => x.dataset.f), ["cal", "ders", "oku", "talim", "rw"]);
+  assert.ok(a.$$("details.fold").every(x => !x.open), "hepsi kapalı başlar");
+  assert.equal(a.$("svg rect.bar"), null, "bar grafiği yok");
+  assert.match(a.$('details.fold[data-f="ders"] summary').textContent, /Harfler 8\/8 · Okuma 2\/7/);
+  assert.match(a.$('details.fold[data-f="talim"] summary').textContent, /30 doğru · 10 yanlış · başarı %75/);
+  assert.ok(a.$(".calgrid .cd.today.l3"), "bugün 50+ doğru");
+  assert.deepEqual(a.errors, []);
+});
+
+test("sözlük: derslerde okunan kelimeler en üstte", () => {
+  const a = openApp({ state: passedUpTo(2) });
+  a.go("sozluk");
+  assert.match(a.$(".dsec").textContent, /Derslerde okuduğun kelimeler/);
+  const first = a.$(".dlist .exr b").textContent;
+  assert.ok(a.ev(`wordsUpTo(level()).some(i => W[i][1] === ${JSON.stringify(first)}) || LES.slice(0, 2).some(L => L.steps.some(s => (s.ex || []).some(e => e[1] === ${JSON.stringify(first)})))`), "ilk kelime öğrenilenlerden: " + first);
+  const b = openApp(); b.go("sozluk"); assert.equal(b.$(".dsec"), null, "hiç ders yoksa bölüm başlığı yok");
+  assert.deepEqual(a.errors.concat(b.errors), []);
 });

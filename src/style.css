@@ -287,15 +287,9 @@ button.bdg{font:inherit;color:var(--ink);cursor:pointer}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.tcard{animation:none}.tring{transition:none}}
 /* Rozetler: başta küçük özet, dokununca büyür */
-details.rewards>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}
-details.rewards>summary::-webkit-details-marker{display:none}
-.rwmini{flex:none;width:64px;transition:width .3s ease}.rwmini .mosaic{margin:0;max-width:none}
 .rwt{display:flex;flex-direction:column;min-width:0}.rwt small{color:var(--muted);font-size:.82rem;line-height:1.3}
-details.rewards[open]>summary{flex-direction:column;align-items:stretch;text-align:center}
-details.rewards[open] .rwmini{width:100%;max-width:300px;margin:0 auto}
-details.rewards[open] .rwbody{animation:rwgrow .3s ease-out;transform-origin:top center}
 @keyframes rwgrow{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.rwmini{transition:none}details.rewards[open] .rwbody{animation:none}}
+@media (prefers-reduced-motion: reduce){details.fold[open]>*:not(summary){animation:none}}
 /* Büyük yazı boyutu (Android %200) ve dar ekran: taşma ve dokunma alanı düzeltmeleri (test/ui/ekran.mjs, Tilmiz'deki gibi) */
 .top{gap:4px 8px}.top>.streak{flex:0 1 auto}.brand~.streak{white-space:nowrap}
 .top .streak{min-width:0;overflow-wrap:anywhere}
@@ -307,3 +301,38 @@ details.rewards[open] .rwbody{animation:rwgrow .3s ease-out;transform-origin:top
 .btn.sm{min-height:44px;max-width:100%}
 .bkp summary{min-height:44px;display:flex;align-items:center}
 h2,h3,p,small{overflow-wrap:break-word}.hub strong,.exr b{overflow-wrap:break-word}
+
+/* Terakkî: açılır bölümler ve aylık takvim (Tilmiz'deki gibi) */
+details.fold{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:8px}
+details.fold>summary{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;min-height:44px}
+details.fold>summary::-webkit-details-marker{display:none}
+.fsum{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.fsum b{font-size:.95rem}.fsum small{color:var(--muted);font-size:.84rem}.fsum .hl{color:var(--tile);font-weight:700}.fsum .ar{font-size:1.2rem}
+details.fold>summary::after{content:"›";color:var(--muted);font-size:1.3rem;line-height:1;transition:transform .15s;flex:none}
+details.fold[open]>summary::after{transform:rotate(90deg)}
+details.fold[open]>summary{margin-bottom:8px}
+details.fold[open]>*:not(summary){animation:rwgrow .25s ease-out;transform-origin:top center}
+details.fold .statsbox{border:none;padding:0;margin:0;background:none}
+.covrow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 10px;font-size:.9rem;padding:4px 0}
+.wk7{display:flex;gap:4px;margin-top:4px}.wk7 i{width:14px;height:14px;border-radius:4px;background:var(--soft)}
+.wk7 i.l1,.calgrid .cd.l1,.key.l1 i{background:color-mix(in srgb,var(--tile) 28%,var(--soft))}
+.wk7 i.l2,.calgrid .cd.l2,.key.l2 i{background:color-mix(in srgb,var(--tile) 60%,var(--soft))}
+.wk7 i.l3{background:var(--tile)}
+.cal .sh{flex-wrap:wrap;align-items:center}
+.cal .calnav{display:flex;align-items:center;gap:6px;margin-left:auto}
+.cal .calnav .linkbtn{font-size:1.4rem;padding:0 12px;line-height:1;min-width:44px}
+.cal .calnav .linkbtn:disabled{opacity:.3}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0}
+.calgrid b{font-size:.72rem;color:var(--muted);text-align:center;font-weight:500;min-width:0;overflow:hidden}
+.calgrid .cd{font-style:normal;min-width:0;min-height:2em;padding:.3em 0;line-height:1.2;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:.78rem;background:var(--soft);color:var(--muted)}
+.calgrid .cd.pad{background:none}.calgrid .cd.fut{opacity:.45}
+.calgrid .cd.l1,.calgrid .cd.l2{color:var(--ink)}
+.calgrid .cd.l3{background:var(--tile);color:var(--tile-ink);font-weight:700}
+.calgrid .cd.today{outline:2px solid var(--saffron);outline-offset:-2px}
+.key{display:inline-flex;align-items:center;gap:4px;margin-right:8px}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--tile)}
+.rwrow{display:flex;align-items:center;gap:12px}.rwrow .rwmini{width:56px;flex:none}
+details.fold[data-f="rw"][open] .rwrow .rwmini{display:none}
+.rwbig .mosaic{max-width:300px}
+
+#app .stats{margin-bottom:10px}
+.dsec{margin-top:10px}.dsec small{color:var(--muted);font-weight:400;font-size:.85rem;margin-left:6px}

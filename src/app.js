@@ -464,14 +464,45 @@ function textPage(k) {
   $("#tDone").onclick = () => { const first = !S.tx[k]; S.tx[k] = dayStr(); logDay("t", 1); markStudy(); save(); checkBadges(); toast(first ? `“${t.t}” okundu.` : "Tekrar okumak pekiştirir."); av = { mode: "hub" }; render(); window.scrollTo(0, 0); };
 }
 
-// Terakkî: seri, çalışma günleri, son 30 günün doğru cevapları, rozetler ve temalar
+// Terakkî: seri, takvim, bütün bölümlerin ilerlemesi, rozetler ve temalar; her bölüm tek satırdan dokununca büyür
 const studyDays = () => Object.values(S.log).filter(e => (e.a || 0) + (e.xp || 0) + (e.L || 0) + (e.t || 0) > 0).length;
 const todayC = () => (S.log[dayStr()] || {}).c || 0;
-function chart30() {
-  const days = Array.from({ length: 30 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 29 + i); const e = S.log[dayStr(d)] || {}; return e.c || (e.xp ? Math.round(e.xp / 2) : 0); });
-  const mx = Math.max(20, ...days), W2 = 300, H = 80, bw = W2 / 30;
-  return `<svg viewBox="0 0 ${W2} ${H + 2}" role="img" aria-label="Son 30 günün doğru cevap grafiği">${days.map((v, i) => { const h = v ? Math.max(2, H * v / mx) : 0; return `<rect x="${i * bw + 1}" y="${H - h}" width="${bw - 2}" height="${h}" rx="1.5" class="${i === 29 ? "bar g" : "bar"}"/>`; }).join("")}</svg>`;
+// Aylık çalışma takvimi (Tilmiz'deki gibi): renk o günün doğru cevap sayısına göre koyulaşır
+let calM = null; // [yıl, ay] (0 tabanlı); null = bu ay
+const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const dayC = e => (e.c || 0) + (e.xp ? Math.round(e.xp / 2) : 0); // 0.2 öncesi kayıtlarda XP vardı
+const dayLv = e => { const c = dayC(e), any = c + (e.a || 0) + (e.L || 0) + (e.t || 0) + (e.xp || 0); return !any ? 0 : c >= 50 ? 3 : c >= 20 ? 2 : 1; };
+function calSummary() {
+  const ym = dayStr().slice(0, 7), act = Object.keys(S.log).filter(k => k.startsWith(ym) && dayLv(S.log[k])).length;
+  const w7 = [...Array(7).keys()].map(i => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return dayLv(S.log[dayStr(d)] || {}); });
+  return `<b>Çalışma takvimi</b><small>${MONTHS[new Date().getMonth()]} ayında <span class="hl">${act} gün</span> çalıştın${streakNow() ? ` · 🔥 ${streakNow()} gün seri` : ""}</small><span class="wk7" aria-label="Son 7 gün">${w7.map(l => `<i class="l${l}"></i>`).join("")}</span>`;
 }
+function calBlock() {
+  const now = new Date(), [y, m] = calM || [now.getFullYear(), now.getMonth()], days = new Date(y, m + 1, 0).getDate(), lead = (new Date(y, m, 1).getDay() + 6) % 7, today = dayStr();
+  let act = 0, cor = 0, les = 0, cells = "";
+  for (let i = 0; i < lead; i++) cells += `<i class="cd pad"></i>`;
+  for (let d = 1; d <= days; d++) {
+    const k = dayStr(new Date(y, m, d)), e = S.log[k] || {}, lv = dayLv(e);
+    if (lv) act++; cor += dayC(e); les += e.L || 0;
+    cells += `<i class="cd l${lv}${k === today ? " today" : ""}${k > today ? " fut" : ""}" title="${d} ${MONTHS[m]}: ${dayC(e)} doğru">${d}</i>`;
+  }
+  const first = Object.keys(S.log).sort()[0], minKey = (first || today).slice(0, 7), key = `${y}-${String(m + 1).padStart(2, "0")}`;
+  return `<div class="statsbox cal"><div class="sh"><b>${MONTHS[m]} ${y}</b><span class="calnav"><button class="linkbtn" data-cal="-1" ${key > minKey ? "" : "disabled"} aria-label="Önceki ay">‹</button><button class="linkbtn" data-cal="1" ${key < today.slice(0, 7) ? "" : "disabled"} aria-label="Sonraki ay">›</button></span></div>
+    <div class="calgrid">${["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"].map(t => `<b>${t}</b>`).join("")}${cells}</div>
+    <div class="sf"><span><b>${act}</b> gün çalıştın</span><span><b>${fmt(cor)}</b> doğru</span><span><b>${les}</b> ders bitti</span><span><b>${studyDays()}</b> toplam gün</span></div>
+    <p class="note mut"><span class="key l1"><i></i>çalıştın</span> <span class="key l2"><i></i>20+ doğru</span> <span class="key l3"><i></i>50+ doğru</span></p></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-cal]"); if (!b || b.disabled) return;
+  const now = new Date(), [y, m] = calM || [now.getFullYear(), now.getMonth()], d = new Date(y, m + +b.dataset.cal, 1);
+  calM = [d.getFullYear(), d.getMonth()]; if (view === "gelisim") growth();
+});
+// Terakkî bölümleri: tek satırlık özet, dokununca aynı yerde büyür (Tilmiz'deki gibi)
+const folds = new Set();
+const fold = (id, sum, body) => `<details class="fold" data-f="${id}"${folds.has(id) ? " open" : ""}><summary><span class="fsum">${sum}</span></summary>${body}</details>`;
+const bar = (t, a, n, extra = "") => `<div class="covrow"><span>${t}</span><b>${fmt(a)}/${fmt(n)}${extra}</b></div><div class="meter"><i style="width:${n ? Math.min(100, 100 * a / n) : 0}%"></i></div>`;
+const pct = (r, w) => r + w ? Math.round(100 * r / (r + w)) : 0;
+
 // Rozetler: kademeli hedefler; durumdan hesaplanır, kazanıldığı gün S.bd'de tutulur. Her rozet bir değer (val) ve hedef (n) taşır.
 const secDone = id => LES.filter(L => L.s === id).every(passed);
 const corrects = () => Object.values(S.pr).reduce((a, o) => a + (o.r || 0), 0);
@@ -531,26 +562,32 @@ function badgeOpen(id) {
   el.onclick = e => { if (e.target === el || e.target.id === "bClose") close(); };
   el.querySelector("#bClose").focus({ preventScroll: true });
 }
-let rwOpen = false; // rozet bölümü açık mı (oturum boyunca hatırlanır)
 function growth() {
   const np = LES.filter(passed).length, lvn = level(), nl = lvn ? lettersUpTo(lvn).length : 0, earned = badgeCount();
-  const hard = Object.entries(S.err).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const hard = Object.entries(S.err).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const nxT = THEMES.find(x => x[2] > earned), acc = S.set.acc || "firuze";
+  const sec = id => { const ls = LES.filter(L => L.s === id); return [ls.filter(passed).length, ls.length]; };
+  const tr = TR_MODES.map(m => { const o = S.pr[m.id] || {}; return [m.t, o.r || 0, o.w || 0]; });
+  const sumR = tr.reduce((a, x) => a + x[1], 0), sumW = tr.reduce((a, x) => a + x[2], 0);
+  const words = lvn ? wordsUpTo(lvn).length : 0, sents = lvn ? sentsUpTo(lvn).length : 0;
   app.innerHTML = `<h2>Terakkî${hdr}</h2>
     <div class="stats"><div class="stat"><b>${streakNow()}</b><span>gün seri</span></div><div class="stat"><b>${np}/${LES.length}</b><span>ders bitti</span></div><div class="stat"><b>${earned}/${BADGES.length}</b><span>rozet</span></div></div>
-    <div class="statsbox"><div class="sh"><b>Bugün</b><span>${fmt(todayC())} doğru cevap</span></div>${chart30()}<div class="sf"><span>Son 30 günün doğru cevapları</span><span>${studyDays()} çalışma günü</span></div></div>
-    <div class="statsbox"><div class="sh"><b>Bildiğin harfler</b><span>${nl}/${LET.length}</span></div><div class="meter"><i style="width:${100 * nl / LET.length}%"></i></div>
-      <div class="sh"><b>Okuyabildiğin</b><span>${lvn ? wordsUpTo(lvn).length : 0} kelime · ${lvn ? sentsUpTo(lvn).length : 0} cümle</span></div>
-      <div class="sh"><b>Talim</b><span>${fmt(corrects())} doğru · ${Object.keys(S.tx).length}/${TX.length} metin okundu</span></div></div>
-    <details class="statsbox rewards"${rwOpen ? " open" : ""}><summary><span class="rwmini">${mosaic()}</span><span class="rwt"><b>Rozetler ${earned}/${BADGES.length}</b><small>${nxT ? `${nxT[2] - earned} rozet sonra “${nxT[1]}” teması` : "Bütün temalar açık"} · ayrıntı için dokun</small></span></summary><div class="rwbody">
-      <p class="note mut">Her rozet mozaiğe bir karo ekler.${nxT ? ` ${nxT[2] - earned} rozet daha kazanınca “${nxT[1]}” teması açılır.` : " Bütün temalar açık."} Bir rozete dokunursan ayrıntısını görürsün.</p>
+    ${fold("cal", calSummary(), calBlock())}
+    ${fold("ders", `<b>Dersler</b><small>Harfler <span class="hl">${sec("harf").join("/")}</span> · Okuma <span class="hl">${sec("okuma").join("/")}</span> · Yazım <span class="hl">${sec("yazim").join("/")}</span> · Yazı türleri <span class="hl">${sec("yazi").join("/")}</span></small>`,
+      `<div class="statsbox">${SECS.map(x => bar(x.t, ...sec(x.id))).join("")}${bar("Bildiğin harfler", nl, LET.length)}<p class="note mut">${Object.keys(S.pf).length} ders hiç yanlış yapmadan bitti.</p></div>`)}
+    ${fold("oku", `<b>Okuyabildiğin</b><small><span class="hl">${fmt(words)}</span> kelime · <span class="hl">${fmt(sents)}</span> cümle · <span class="hl">${Object.keys(S.tx).length}/${TX.length}</span> metin okundu</small>`,
+      `<div class="statsbox">${bar("Okuma havuzundaki kelimeler", words, W.length)}${bar("Cümleler", sents, POOL_S.length)}${bar("Okuma metinleri", Object.keys(S.tx).length, TX.length)}${bar("Açılan metinler", TX_LV.filter(l => l <= lvn).length, TX.length)}<p class="note mut">Okuyabildiğin kelime ve cümleler, öğrendiğin harflerle yazılmış olanlardır. Sözlüğü ${fmt(S.dn || 0)} kez açtın.</p></div>`)}
+    ${fold("talim", `<b>Talim</b><small><span class="hl">${fmt(sumR)}</span> doğru · ${fmt(sumW)} yanlış · başarı <span class="hl">%${pct(sumR, sumW)}</span>${hard.length ? ` · zorlandığın: ${hard.slice(0, 4).map(([c]) => osm(c)).join(" ")}` : ""}</small>`,
+      `<div class="statsbox">${tr.map(([t, r, w]) => `<div class="covrow"><span>${esc(t)}</span><b>${fmt(r)} doğru · %${pct(r, w)}</b></div><div class="meter"><i style="width:${pct(r, w)}%"></i></div>`).join("")}<p class="note mut">Yüzde: o talimdeki cevapların ne kadarı doğru.</p>
+      <div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Karışık talim bu harfleri daha sık sorar; doğru bildikçe listeden düşerler.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok; yanlış yaptığın harfler burada birikir.</p>`}</div>`)}
+    ${fold("rw", `<span class="rwrow"><span class="rwmini">${mosaic()}</span><span class="rwt"><b>Rozetler <span class="hl">${earned}/${BADGES.length}</span></b><small>${nxT ? `${nxT[2] - earned} rozet sonra “${nxT[1]}” teması` : "Bütün temalar açık"}</small></span></span>`,
+      `<div class="rwbody"><div class="rwbig">${mosaic()}</div><p class="note mut">Her rozet mozaiğe bir karo ekler. Bir rozete dokunursan ayrıntısını görürsün.</p>
       <div class="sh"><b>Tema</b></div>
       <div class="themes">${THEMES.map(([id, t, need]) => { const open = earned >= need; return `<button data-acc="${id}" class="th th-${id}" aria-pressed="${acc === id}" ${open ? "" : "disabled"}><i></i>${t}${open ? "" : `<small>🔒 ${need}</small>`}</button>`; }).join("")}</div>
-      ${BADGE_CATS.map(([c, t]) => { const list = BADGES.filter(b => b.cat === c); return `<div class="sh bcat"><b>${t}</b><span>${list.filter(b => S.bd[b.id]).length}/${list.length}</span></div><div class="badges">${list.map(b => `<button class="bdg${S.bd[b.id] ? " on" : ""}" data-bd="${b.id}"><span>${S.bd[b.id] ? esc(b.i) : "🔒"}</span><b>${esc(b.t)}</b></button>`).join("")}</div>`; }).join("")}</div></details>
-    <div class="statsbox"><div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Karışık talim bu harfleri daha sık sorar.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok.</p>`}</div>`;
+      ${BADGE_CATS.map(([c, t]) => { const list = BADGES.filter(b => b.cat === c); return `<div class="sh bcat"><b>${t}</b><span>${list.filter(b => S.bd[b.id]).length}/${list.length}</span></div><div class="badges">${list.map(b => `<button class="bdg${S.bd[b.id] ? " on" : ""}" data-bd="${b.id}"><span>${S.bd[b.id] ? esc(b.i) : "🔒"}</span><b>${esc(b.t)}</b></button>`).join("")}</div>`; }).join("")}</div>`)}`;
   app.querySelectorAll("[data-bd]").forEach(b => b.onclick = () => badgeOpen(b.dataset.bd));
-  const rw = app.querySelector("details.rewards"); rw.addEventListener("toggle", () => { rwOpen = rw.open; });
   app.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => { S.set.acc = b.dataset.acc; save(); applyTheme(); growth(); });
+  app.querySelectorAll("details.fold").forEach(d => d.addEventListener("toggle", () => { if (d.open) folds.add(d.dataset.f); else folds.delete(d.dataset.f); }));
 }
 
 // Sözlük: sözlük dosyası + kelime havuzu + ders örnekleri; Osmanlıca yazıda, okunuşta ya da anlamda arar
@@ -562,20 +599,38 @@ const DICT_ALL = (() => {
   return out.sort((a, b) => plain(a[1]).localeCompare(plain(b[1]), "tr"));
 })();
 const arKey = s => charsOf(s).join("");
+// Derslerde ve talimde okuduğun kelimeler: başladığın derslerin örnekleri + öğrendiğin harflerle okunabilen kelime havuzu
+function learnedKeys() {
+  const ks = new Set(), lv = level(), add = (o, r) => ks.add(o + "|" + plain(r));
+  LES.forEach(L => { if (lesOf(L) || passed(L)) L.steps.forEach(st => (st.ex || []).forEach(e => add(e[0], e[1]))); });
+  if (lv) wordsUpTo(lv).forEach(i => add(W[i][0], W[i][1]));
+  return ks;
+}
+const dkey = d => d[0] + "|" + plain(d[1]);
 function dictFind(q) {
-  q = q.trim(); if (!q) return DICT_ALL;
-  if (isAr(q)) { const k = arKey(q); return DICT_ALL.filter(d => arKey(d[0]).includes(k)); }
-  const k = plain(q).replace(/['ʿ’-]/g, ""), f = s => plain(s).replace(/['ʿ’-]/g, "");
-  return DICT_ALL.filter(d => f(d[1]).includes(k) || f(d[2]).includes(k)).sort((a, b) => f(b[1]).startsWith(k) - f(a[1]).startsWith(k));
+  const L = learnedKeys(), mine = d => L.has(dkey(d));
+  q = q.trim();
+  if (!q) return DICT_ALL.filter(mine).concat(DICT_ALL.filter(d => !mine(d)));
+  let r;
+  if (isAr(q)) { const k = arKey(q); r = DICT_ALL.filter(d => arKey(d[0]).includes(k)); }
+  else { const k = plain(q).replace(/['ʿ’-]/g, ""), f = s => plain(s).replace(/['ʿ’-]/g, ""); r = DICT_ALL.filter(d => f(d[1]).includes(k) || f(d[2]).includes(k)).sort((a, b) => f(b[1]).startsWith(k) - f(a[1]).startsWith(k)); }
+  return r.filter(mine).concat(r.filter(d => !mine(d)));
 }
 let dq = "";
 function dictView() {
   S.dn = (S.dn || 0) + 1; save(); checkBadges();
   app.innerHTML = `<div class="top"><button class="linkbtn" id="dBack">← Geri</button></div><h2>Sözlük <span class="ar" lang="ota">لغت</span></h2>
-    <p class="sub">Osmanlıca yazıyla, okunuşla ya da bugünkü anlamla ara.</p>
+    <p class="sub">Osmanlıca yazıyla, okunuşla ya da bugünkü anlamla ara. Derslerde okuduğun kelimeler en üstte.</p>
     <input id="dq" class="dq" type="search" placeholder="ör. kitâb, كتاب, okul" value="${esc(dq)}" autocomplete="off" spellcheck="false">
     <div id="dres"></div>`;
-  const draw = () => { const r = dictFind(dq); $("#dres").innerHTML = `<p class="note mut">${r.length} kelime${r.length > 100 ? ", ilk 100’ü gösteriliyor" : ""}</p><div class="dlist">${r.slice(0, 100).map(d => `<div class="exr">${osm(d[0])}<span><b>${esc(d[1])}</b><small>${esc(d[2])}</small></span>${sayBtn(d[1])}</div>`).join("")}</div>`; };
+  const row = d => `<div class="exr">${osm(d[0])}<span><b>${esc(d[1])}</b><small>${esc(d[2])}</small></span>${sayBtn(d[1])}</div>`;
+  const draw = () => {
+    const r = dictFind(dq), L = learnedKeys(), mine = r.filter(d => L.has(dkey(d))), rest = r.filter(d => !L.has(dkey(d))), max = 100;
+    const shownMine = mine.slice(0, max), shownRest = rest.slice(0, Math.max(0, max - shownMine.length));
+    $("#dres").innerHTML = `<p class="note mut">${fmt(r.length)} kelime${r.length > max ? `, ilk ${max}’ü gösteriliyor` : ""}</p>
+      ${shownMine.length ? `<h3 class="sec dsec">📖 Derslerde okuduğun kelimeler <small>${fmt(mine.length)}</small></h3><div class="dlist">${shownMine.map(row).join("")}</div>` : ""}
+      ${shownRest.length ? `${shownMine.length ? `<h3 class="sec dsec">Sözlükteki diğer kelimeler <small>${fmt(rest.length)}</small></h3>` : ""}<div class="dlist">${shownRest.map(row).join("")}</div>` : ""}`;
+  };
   $("#dq").oninput = e => { dq = e.target.value; draw(); };
   $("#dBack").onclick = () => { if (history.length > 1) history.back(); else nav("dersler"); };
   draw();
