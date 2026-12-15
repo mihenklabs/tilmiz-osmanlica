@@ -305,15 +305,21 @@ test("yazı türleri: rika, talik, kûfî yazıyla okuma; yazı tipi yerelde", (
   assert.deepEqual(a.errors, []);
 });
 
-test("tanıtım turu: ilk açılışta bir kez, geçilince kaydedilir", async () => {
+test("ilk açılış tanıtımı: ne nerede sayfaları, sonra sekmeleri gösteren tur; bir kez", async () => {
   const a = openApp();
   await wait(500);
-  assert.ok(a.$(".tour"), "tur açıldı");
-  assert.match(a.$(".tcard").textContent, /hoş geldin/);
-  a.click('[data-tour="next"]'); assert.match(a.$(".tcard").textContent, /Dersler/);
-  a.click('[data-tour="skip"]'); assert.equal(a.$(".tour"), null); assert.equal(a.state().tour, 1);
-  const b = openApp({ state: base({ tour: 1 }) }); await wait(500); assert.equal(b.$(".tour"), null, "ikinci açılışta yok");
-  b.go("ayarlar"); b.click("#tourAgain"); await wait(400); assert.ok(b.$(".tour"), "Ayarlar'dan yeniden");
+  assert.ok(a.$(".intro"), "tanıtım açıldı");
+  assert.match(a.$(".icard").textContent, /hoş geldin/);
+  const n = a.$$(".idots i").length; assert.ok(n >= 4);
+  a.click('[data-in="next"]'); assert.match(a.$(".icard").textContent, /Dersler/); assert.ok(a.$(".itabs span.on"));
+  a.click('[data-in="prev"]'); assert.match(a.$(".icard").textContent, /hoş geldin/);
+  for (let i = 0; i < n; i++) a.click('[data-in="next"]');
+  assert.equal(a.$(".intro"), null); assert.equal(a.state().intro, 1);
+  await wait(300); assert.ok(a.$(".tour"), "ardından ekranda tur"); assert.match(a.$(".tcard").textContent, /Dersler/);
+  a.click('[data-tour="skip"]'); assert.equal(a.state().tour, 1);
+  const b = openApp({ state: base({ intro: 1, tour: 1 }) }); await wait(500); assert.equal(b.$(".intro"), null, "ikinci açılışta yok");
+  b.go("ayarlar"); b.click("#tourAgain"); await wait(400); assert.ok(b.$(".intro"), "Ayarlar'dan yeniden");
+  b.click('[data-in="skip"]'); assert.equal(b.$(".intro"), null);
   assert.deepEqual(a.errors.concat(b.errors), []);
 });
 

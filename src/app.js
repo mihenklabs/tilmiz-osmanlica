@@ -666,7 +666,7 @@ function settings() {
   $("#setBack").onclick = () => { if (history.length > 1) history.back(); else nav("dersler"); };
   app.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const raw = b.dataset.v, v = raw === "true" ? true : raw === "false" ? false : isNaN(+raw) ? raw : +raw; S.set[b.dataset.set] = v; save(); applyTheme(); if (/^rem/.test(b.dataset.set)) schedulePlan(); settings(); });
   bindRemCard();
-  const tr = $("#tourAgain"); if (tr) tr.onclick = () => { nav("dersler"); setTimeout(() => startTour(0), 200); };
+  const tr = $("#tourAgain"); if (tr) tr.onclick = () => { nav("dersler"); setTimeout(() => startIntro(0), 200); };
   $("#bkSave").onclick = () => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], { type: "application/json" })); a.download = "tilmiz-osmanlica-yedek-" + dayStr() + ".json"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Yedek dosyası indirildi."); } catch (e) { toast("Dosya kaydedilemedi; metin olarak kopyalayabilirsin."); } };
   $("#bkFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const err = importText(String(r.result)); toast(err || "Yedek geri yüklendi."); if (!err) settings(); }; r.readAsText(f); };
   $("#bkCopy").onclick = () => { $("#bkTxt").value = exportText(); $("#bkTxt").select(); };
@@ -678,7 +678,33 @@ function applyTheme() {
   const a = THEMES.find(x => x[0] === S.set.acc); de.dataset.acc = a && badgeCount() >= a[2] ? a[0] : "firuze";
 }
 
-// ---------- Tanıtım turu (ilk açılışta bir kez; Ayarlar → Hakkında'dan yeniden) ----------
+// ---------- İlk açılış tanıtımı: tam ekran sayfalar (uygulamada ne nerede), ardından sekmeleri ekranda gösteren tur ----------
+// Bir kez gösterilir (S.intro); Ayarlar → Hakkında → “Tanıtımı yeniden göster” ile yeniden açılır.
+const INTRO = [
+  { a: "تلميذ", t: "{{APP_NAME}}’ya hoş geldin", p: "Osmanlı Türkçesini, yani Türkçenin Arap harfleriyle yazılan eski hâlini okumayı öğreneceksin. Ezber yok: amaç eski bir metni kendi başına okuyabilmek.", f: ["Ücretsiz ve reklamsız", "İnternetsiz çalışır", "İlerlemen yalnızca bu cihazda"] },
+  { a: "درسلر", tab: 0, t: "Dersler", p: "Tek bir yol, adım adım açılır:", f: ["Harfler: 34 harf, okumayı en çabuk açan sırayla", "Okuma: ünlüler, bitişik yazım, ekler, Arapça ve Farsça kelimeler", "Yazım kuralları ve rika gibi yazı türleri (ileri seviye)", "Her soruyu art arda iki kez doğru bilince ders biter"] },
+  { a: "تعليم", tab: 1, t: "Talim", p: "Öğrendiklerini pekiştirdiğin yer:", f: ["Kelime ve cümle okuma; zorlandığın harfler daha sık gelir", "Yalnızca öğrendiğin harflerle yazılmış kelimeler", "Kısa okuma metinleri: kelimeye dokununca okunuşu görünür"] },
+  { a: "ترقى", tab: 2, t: "Terakkî", p: "Gelişimini gördüğün yer:", f: ["Çalışma takvimi ve seri", "Bütün bölümlerde ne kadar ilerlediğin", "Rozetler; rozet topladıkça yeni renk temaları açılır"] },
+  { a: "لغت", t: "Sözlük ve ayarlar", p: "Sağ üstteki iki düğme:", f: ["لغت Sözlük: yaklaşık iki bin eski kelime; derslerde okuduğun kelimeler en üstte", "⚙ Ayarlar: hatırlatmalar, ses, görünüm, yedekleme"] },
+];
+function startIntro(k = 0) {
+  document.querySelectorAll(".intro,.tour").forEach(x => x.remove());
+  const end = tour => { document.querySelectorAll(".intro").forEach(x => x.remove()); S.intro = 1; save(); if (tour && view === "dersler") setTimeout(() => startTour(1), 150); else { S.tour = 1; save(); } };
+  const it = INTRO[k], last = k === INTRO.length - 1;
+  const el = document.createElement("div"); el.className = "intro"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Tanıtım");
+  el.innerHTML = `<div class="icard"><div class="ihead"><span class="ar" lang="ota">${esc(it.a)}</span></div>
+    <div class="ibody"><small>${k + 1}/${INTRO.length}</small><b>${esc(it.t)}</b><p>${esc(it.p)}</p><ul>${it.f.map(x => `<li>${esc(x).replace(/[\u0600-\u06FF]+/g, m => osm(m))}</li>`).join("")}</ul>
+    ${it.tab !== undefined ? `<div class="itabs" aria-hidden="true">${["درسلر Dersler", "تعليم Talim", "ترقى Terakkî"].map((x, i) => `<span class="${i === it.tab ? "on" : ""}"><span class="ar" lang="ota">${x.split(" ")[0]}</span>${x.split(" ")[1]}</span>`).join("")}</div><p class="note mut">Alttaki sekmelerden ${["birincisi", "ikincisi", "üçüncüsü"][it.tab]}.</p>` : ""}</div>
+    <div class="idots">${INTRO.map((_, i) => `<i class="${i === k ? "on" : ""}"></i>`).join("")}</div>
+    <div class="row">${k ? `<button class="btn" data-in="prev">‹ Geri</button>` : `<button class="btn" data-in="skip">Geç</button>`}<button class="btn primary" data-in="next">${last ? "Başla" : "İleri ›"}</button></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector('[data-in="next"]').onclick = () => last ? end(true) : startIntro(k + 1);
+  const pv = el.querySelector('[data-in="prev"]'); if (pv) pv.onclick = () => startIntro(k - 1);
+  const sk = el.querySelector('[data-in="skip"]'); if (sk) sk.onclick = () => end(false);
+  el.querySelector('[data-in="next"]').focus({ preventScroll: true });
+}
+
+// ---------- Tanıtım turu (tanıtım sayfalarından sonra; sekmeleri ekranda gösterir) ----------
 const TOUR = [
   [null, "{{APP_NAME}}’ya hoş geldin", "Türkçenin Arap harfleriyle yazılan eski hâlini, Osmanlı Türkçesini okumayı öğreneceksin. Ücretsiz ve reklamsız; ilerlemen yalnızca bu cihazda kalır."],
   ['nav a[data-v="dersler"]', "Dersler", "Harflerden başlayıp okuma, yazım kuralları ve rika gibi yazı türlerine adım adım ilerlersin. Her soruyu art arda iki kez doğru bilince ders biter."],
@@ -733,5 +759,5 @@ app.addEventListener("click", e => {
 checkBadges();
 applyTheme();
 route();
-if (!S.tour && view === "dersler") setTimeout(() => { if (!S.tour && view === "dersler" && !document.querySelector(".tour")) startTour(0); }, 350);
+if (!S.intro && view === "dersler") setTimeout(() => { if (!S.intro && view === "dersler" && !document.querySelector(".tour,.intro")) startIntro(0); }, 350);
 try { performance.mark("tilmiz-ready"); } catch (e) {}

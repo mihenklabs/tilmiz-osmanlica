@@ -41,7 +41,7 @@ class CDP {
 
 // Bütün dersleri bitirmiş, tanıtımı görmüş, rozet kazanmış bir kullanıcı: ekranlar dolu görünsün
 const LES = JSON.parse(fs.readFileSync(path.join(root, "data/lessons.json"), "utf8"));
-const STATE = { v: 3, t: Date.now(), welcomed: 1, tour: 1, set: { seq: false }, les: Object.fromEntries(LES.map(L => [L.id, { ok: 1, n: 1 }])),
+const STATE = { v: 3, t: Date.now(), welcomed: 1, tour: 1, intro: 1, set: { seq: false }, les: Object.fromEntries(LES.map(L => [L.id, { ok: 1, n: 1 }])),
   pr: { kelime: { r: 120, w: 10 }, karisik: { r: 60, w: 5 } }, tx: { 0: "2026-12-01" }, err: { "ث": 4, "ذ": 2 }, streak: { last: "", c: 0 } };
 
 // Ekranlar: [ad, sayfada çalışacak kod]
@@ -67,6 +67,8 @@ const SCREENS = [
   ["Sözlük", go("sozluk", `const i = document.querySelector("#dq"); i.value = "kitâb"; i.dispatchEvent(new Event("input"));`)],
   ["Ayarlar", go("ayarlar")],
   ["Tanıtım", go("dersler", `startTour(1);`)],
+  ["Tanıtım sayfası", go("dersler", `startIntro(1);`)],
+  ["Tanıtım sayfası", go("dersler", `startIntro(1);`)],
 ];
 
 // Sayfada çalışan denetim: sorunları [tür, açıklama] olarak döndürür
@@ -78,7 +80,7 @@ const CHECK = String.raw`(() => {
   const clipped = el => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === "auto" || o === "scroll" || o === "hidden" || o === "clip") return true; } return false; };
   if (document.documentElement.scrollWidth > W + 1) add("taşma", "sayfa yana kayıyor: " + document.documentElement.scrollWidth + " > " + W);
   const app = document.getElementById("app");
-  for (const el of document.querySelectorAll("#app *, nav.tabs *, .bmodal *, .tour *")) {
+  for (const el of document.querySelectorAll("#app *, nav.tabs *, .bmodal *, .tour *, .intro *")) {
     if (!vis(el)) continue;
     const r = el.getBoundingClientRect();
     if ((r.right > W + 1 || r.left < -1) && !clipped(el) && getComputedStyle(el).position !== "fixed") add("taşma", name(el) + " ekrandan çıkıyor (" + Math.round(r.left) + "–" + Math.round(r.right) + ")");
@@ -86,7 +88,7 @@ const CHECK = String.raw`(() => {
   for (const el of document.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea, select")) {
     if (vis(el) && parseFloat(getComputedStyle(el).fontSize) < 15.9) add("form", name(el) + " yazı " + getComputedStyle(el).fontSize);
   }
-  for (const el of document.querySelectorAll("#app button, #app a[href], #app summary, #app [role=button], #app input, #app select, nav.tabs a, .bmodal button, .tour button")) {
+  for (const el of document.querySelectorAll("#app button, #app a[href], #app summary, #app [role=button], #app input, #app select, nav.tabs a, .bmodal button, .tour button, .intro button")) {
     if (!vis(el) || el.disabled) continue;
     const r = el.getBoundingClientRect();
     const main = el.matches(".btn, nav.tabs a, .opts button, .hub");
@@ -139,7 +141,7 @@ async function main() {
       // Android'in yazı boyutu ayarı gibi: kök ve gövde yazı boyutunu büyüt
       await c.ev(`(() => { document.documentElement.dataset.theme = ${JSON.stringify(theme)}; const el = document.createElement("style"); el.textContent = "html{font-size:${16 * s}px!important} body{font-size:${16 * s}px!important}"; document.head.appendChild(el); return true; })()`);
       for (const [nm, code] of SCREENS) {
-        await c.ev(`document.querySelectorAll(".bmodal, .tour").forEach(x => x.remove()); gq = null; lv = { mode: "list" }; av = { mode: "hub" }; true`);
+        await c.ev(`document.querySelectorAll(".bmodal, .tour, .intro").forEach(x => x.remove()); gq = null; lv = { mode: "list" }; av = { mode: "hub" }; true`);
         try { await c.ev(`(async () => { ${code} })()`); } catch (e) { const k = "hata\u0000" + nm + ": " + e.message.split("\n")[0]; issues.set(k, (issues.get(k) || new Set()).add(`${w}px`)); continue; }
         await sleep(120);
         const found = await c.ev(`window.__W = ${w}; ` + CHECK);

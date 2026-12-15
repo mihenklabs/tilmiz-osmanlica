@@ -33,7 +33,7 @@ class CDP {
 const LES = JSON.parse(fs.readFileSync(path.join(root, "data/lessons.json"), "utf8"));
 const day = d => { const x = new Date(); x.setDate(x.getDate() - d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
 const log = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [day(i), { a: 30 + 7 * (i % 4), c: 24 + 6 * (i % 5) }]));
-const STATE = { v: 3, t: Date.now(), welcomed: 1, tour: 1, set: { seq: true, acc: "firuze" }, les: Object.fromEntries(LES.slice(0, 11).map(L => [L.id, { ok: 1, n: 1 }]).concat([[LES[11].id, { n: 1 }]])),
+const STATE = { v: 3, t: Date.now(), welcomed: 1, tour: 1, intro: 1, set: { seq: true, acc: "firuze" }, les: Object.fromEntries(LES.slice(0, 11).map(L => [L.id, { ok: 1, n: 1 }]).concat([[LES[11].id, { n: 1 }]])),
   pr: { kelime: { r: 140, w: 12 }, harf: { r: 80, w: 6 }, cumle: { r: 30, w: 4 } }, tx: { 0: day(2), 1: day(1) }, nq: { off: 1 }, err: { "ث": 4, "ذ": 2, "ظ": 2 }, streak: { last: day(0), c: 12 }, log, dn: 3 };
 
 // Kart (öne çıkan görsel ve og.png): uygulamanın renkleri ve yazı tipleriyle
@@ -50,13 +50,14 @@ const card = (w, h) => `(() => {
 })()`;
 
 // Telefon ekranları: [dosya, kod]
-const go = (hash, extra = "") => `(async () => { document.querySelectorAll(".tour,.bmodal").forEach(x => x.remove()); gq = null; lv = { mode: "list" }; av = { mode: "hub" }; nav("${hash}"); await new Promise(r => setTimeout(r, 80)); ${extra}; window.scrollTo(0, 0); return true; })()`;
+const go = (hash, extra = "") => `(async () => { document.querySelectorAll(".tour,.bmodal,.intro").forEach(x => x.remove()); gq = null; lv = { mode: "list" }; av = { mode: "hub" }; nav("${hash}"); await new Promise(r => setTimeout(r, 80)); ${extra}; window.scrollTo(0, 0); return true; })()`;
 const SHOTS = [
   ["store/ekran-1.png", go("dersler")],
   ["store/ekran-2.png", go("dersler", `goLesson(1); lv.step = 3; render(); window.scrollTo(0, 0)`)],
   ["store/ekran-3.png", go("dersler", `goLesson(LES.findIndex(L => L.id === "kalin")); document.querySelector("#lSkip").click()`)],
   ["store/ekran-4.png", go("antrenman", `trainQuiz(TR_MODES.find(m => m.id === "cumle"))`)],
   ["store/ekran-5.png", go("sozluk", `const i = document.querySelector("#dq"); i.value = "mekteb"; i.dispatchEvent(new Event("input"))`)],
+  ["store/ekran-7.png", go("dersler", `startIntro(1)`)],
   ["store/ekran-6.png", go("gelisim", `document.querySelector("details.fold[data-f='rw']").open = true; await new Promise(r => setTimeout(r, 400))`)],
 ];
 
