@@ -42,7 +42,8 @@ const SKIP = /[ٔ‌‍ـ\s،.؟!:؛]/;
 const charsOf = s => [...s].filter(c => !SKIP.test(c)).map(c => NORM[c] || c);
 const levelOf = s => charsOf(s).reduce((m, c) => Math.max(m, GRP[c] || ALF.length), 0);
 const LEVEL_W = W.map(w => levelOf(w[0]));
-const POOL_S = SEN.concat(TX.flatMap(t => t.s)).map(s => ({ s, lv: levelOf(s[0]) }));
+// Müntehabât satırları (şiir, eski dil) cümle talimine katılmaz
+const POOL_S = SEN.concat(TX.filter(t => !t.src).flatMap(t => t.s)).map(s => ({ s, lv: levelOf(s[0]) }));
 const TX_LV = TX.map(t => Math.max(...t.s.map(s => levelOf(s[0]))));
 
 // ---------- kayıt ----------

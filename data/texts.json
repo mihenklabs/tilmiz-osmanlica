@@ -42,5 +42,85 @@
   ["طاملايه طاملايه كول اولور.", "Damlaya damlaya göl olur.", "Küçük birikimler zamanla büyür."],
   ["آغاج ياشكن اكيلير.", "Ağaç yaşken eğilir.", "İnsan küçükken eğitilir."],
   ["صاقلا صامانى كلير زمانى.", "Sakla samanı gelir zamanı.", "Gereksiz görünen şey bir gün işe yarar."]
+]},
+{"t": "Gençliğe Hitabe", "lv": 3, "src": "Mustafa Kemal Atatürk, Nutuk, 1927 (kamu malı)", "s": [
+  ["اى تورك كنجلكى!", "Ey Türk gençliği!", "Ey Türk gençliği!"],
+  ["برنجى وظيفه‌ڭ، تورك استقلالنى، تورك جمهوريتنى الى الابد محافظه و مدافعه ايتمكدر.", "Birinci vazifen, Türk istiklâlini, Türk Cumhuriyetini ile'l ebed muhafaza ve müdâfaa etmektir.", "İlk görevin, Türk bağımsızlığını ve Türk Cumhuriyetini sonsuza dek korumak ve savunmaktır."],
+  ["موجوديتڭڭ و استقبالڭڭ يگانه تملى بودر.", "Mevcûdiyetinin ve istikbâlinin yegâne temeli budur.", "Varlığının ve geleceğinin tek temeli budur."],
+  ["بو تمل، سنڭ، اڭ قيمتلى خزينه‌ڭدر.", "Bu temel, senin, en kıymetli hazînendir.", "Bu temel, senin en değerli hazinendir."],
+  ["استقبالده دخى، سنى بو خزينه‌دن محروم ايتمك ايستيه‌جك، داخلى و خارجى بدخواهلرڭ اوله‌جقدر.", "İstikbâlde dahi, seni bu hazîneden mahrum etmek isteyecek, dâhilî ve hâricî bedhahların olacaktır.", "Gelecekte de seni bu hazineden yoksun bırakmak isteyecek, içeride ve dışarıda kötülüğünü isteyenler olacaktır."],
+  ["بر كون، استقلال و جمهوريتى مدافعه مجبوريتنه دوشرسه‌ڭ،", "Bir gün, istiklâl ve cumhuriyeti müdâfaa mecbûriyetine düşersen,", "Bir gün bağımsızlığı ve cumhuriyeti savunmak zorunda kalırsan,"],
+  ["وظيفه‌يه آتيلمق ايچون، ايچنده بولنه‌جغڭ وضعيتڭ امكان و شرائطنى دوشونميه‌جكسڭ!", "vazîfeye atılmak için, içinde bulunacağın vaziyetin imkân ve şerâitini düşünmeyeceksin!", "göreve atılmak için içinde bulunacağın durumun imkânlarını ve koşullarını düşünmeyeceksin!"]
+]},
+{"t": "Çanakkale Şehitlerine", "lv": 3, "src": "Mehmed Âkif (Ersoy), Safahat: Âsım, 1924 (kamu malı)", "s": [
+  ["عاصمڭ نسلى... ديوردم يا.. نسلمش كرچك:", "Âsım'ın nesli... diyordum ya.. nesilmiş gerçek:", "Âsım'ın kuşağı diyordum ya, gerçekten (değerli) bir kuşakmış:"],
+  ["ايشته چيكنتمدى ناموسنى، چيكنتميه‌جك.", "İşte çiğnetmedi nâmûsunu, çiğnetmeyecek.", "İşte onurunu çiğnetmedi, çiğnetmeyecek de."],
+  ["شهدا كوكده‌سى، بر باقسه‌ڭا، طاغلر، طاشلر..", "Şühedâ göğdesi, bir baksana, dağlar, taşlar..", "Bir bak: dağlar, taşlar şehitlerin bedenleriyle dolu."],
+  ["او، ركوع اولماسه، دنياده اكيلمز باشلر،", "O, rükû olmasa, dünyâda eğilmez başlar,", "Namazdaki rükû olmasa, dünyada hiç eğilmeyecek başlar,"],
+  ["لكه‌سز، ترتميز آلنندن اورولمش ياتيور؛", "Lekesiz, tertemiz alnından urulmuş yatıyor;", "lekesiz, tertemiz alınlarından vurulmuş yatıyor;"],
+  ["بر هلال اوغرنه يا رب، نه كونشلر باتيور!", "Bir hilâl uğruna yâ Rab, ne güneşler batıyor!", "Ya Rabbi, bir hilal (bayrak) uğruna ne güneşler batıyor!"],
+  ["اى، بو طوپراقلر ايچون طوپراغه دوشمش، عسكر!", "Ey, bu topraklar için toprağa düşmüş, asker!", "Ey bu topraklar için şehit düşen asker!"],
+  ["كوكدن اجداد اينه‌رك اوپسه او پاك آلنى دكر.", "Gökten ecdâd inerek öpse o pâk alnı değer.", "Atalarımız gökten inip o temiz alnını öpse yeridir."],
+  ["نه بيوكسڭ كه قانڭ قورتارييور توحيدى..", "Ne büyüksün ki kanın kurtarıyor tevhîdi..", "Ne büyüksün ki kanın Allah'ın birliği inancını kurtarıyor."],
+  ["بدرڭ آرسلانلرى آنجق بو قدر شانلى ايدى.", "Bedr'in arslanları ancak bu kadar şânlı idi.", "Bedir savaşının kahramanları ancak bu kadar şanlıydı."]
+]},
+{"t": "Hürriyet Kasîdesi", "lv": 3, "src": "Namık Kemal, 1870'ler (kamu malı)", "s": [
+  ["كوروب احكام عصرى منحرف صدق و سلامتدن", "Görüp ahkâm-ı asrı münharif sıdk u selâmetten", "Çağın yönetimini doğruluktan ve esenlikten sapmış görünce"],
+  ["چكيلدك عزت و اقبال ايله باب حكومتدن", "Çekildik izzet ü ikbâl ile bâb-ı hükûmetten", "onurumuzla, başımız dik, devlet kapısından çekildik."],
+  ["اوصانماز كندينى انسان بيلنلر خلقه خدمتدن", "Usanmaz kendini insan bilenler halka hizmetten", "Kendini insan bilenler halka hizmetten usanmaz;"],
+  ["مروتمند اولان مظلومه ال چكمز اعانتدن", "Mürüvvet-mend olan mazlûma el çekmez iânetten", "iyilik sahibi olan, haksızlığa uğrayana yardımı esirgemez."],
+  ["حقير اولديسه ملت شاننه نقصان كلير صانمه", "Hakîr olduysa millet şânına noksan gelir sanma", "Millet hor görüldü diye şanı eksilir sanma;"],
+  ["يره دوشمكله جوهر ساقط اولماز قدر و قيمتدن", "Yere düşmekle cevher sâkıt olmaz kadr ü kıymetten", "mücevher yere düşmekle değerini yitirmez."],
+  ["وجودڭ كيم خمير مايه‌سى خاك وطندندر", "Vücûdun kim hamîr-i mâyesi hâk-i vatandandır", "Bedeninin hamuru vatan toprağından olan kişi için"],
+  ["نه غم راه وطنده خاك اولورسه جور و محنتدن", "Ne gam râh-ı vatanda hâk olursa cevr ü mihnetten", "vatan yolunda eziyet ve sıkıntıdan toprak olsa ne gam!"],
+  ["نه افسونكار ايمشسن آه اى ديدار حريت", "Ne efsûnkâr imişsin âh ey dîdâr-ı hürriyet", "Ah ey hürriyetin yüzü, ne büyüleyiciymişsin!"],
+  ["اسير عشقڭ اولدق كرچه قورتولدق اسارتدن", "Esîr-i aşkın olduk gerçi kurtulduk esâretten", "Esaretten kurtulduk ama bu kez senin aşkının esiri olduk."]
+]},
+{"t": "Ziya Paşa'dan beyitler", "lv": 3, "src": "Ziya Paşa, Terkîb-i bend, 1870'ler (kamu malı)", "s": [
+  ["آيينه‌سى ايشدر كيشينڭ لافه باقيلماز", "Âyînesi iştir kişinin lâfa bakılmaz", "İnsanın aynası yaptığı iştir, sözüne bakılmaz;"],
+  ["شخصڭ كورينور رتبهٔ عقلى اثرنده", "Şahsın görünür rütbe-i aklı eserinde", "kişinin aklının derecesi eserinde görünür."],
+  ["انسانه صداقت ياراشير كورسه ده اكراه", "İnsana sadâkat yaraşır görse de ikrâh", "Baskı ve zorlukla karşılaşsa da insana doğruluk yakışır;"],
+  ["ياردمجيسيدر طوغريلرڭ حضرت الله", "Yardımcısıdır doğruların hazret-i Allah", "Allah doğruların yardımcısıdır."],
+  ["ارباب كمالى چكه‌مز ناقص اولانلر", "Erbâb-ı kemâli çekemez nâkıs olanlar", "Eksik olanlar olgun kişileri çekemez;"],
+  ["رنجيده اولور ديدهٔ خفاش ضيادن", "Rencîde olur dîde-i huffâş ziyâdan", "yarasanın gözü ışıktan rahatsız olur."],
+  ["يلديز آرايوب كوكده نيجه طرفه منجم", "Yıldız arayıp gökte nice turfa müneccim", "Nice tuhaf müneccim gökte yıldız ararken"],
+  ["غفلت ايله كورمز قويويى رهكذرنده", "Gaflet ile görmez kuyuyu rehgüzerinde", "dalgınlıkla yolundaki kuyuyu görmez."]
+]},
+{"t": "Kanûnî'nin mektubu", "lv": 3, "src": "Kanûnî Sultan Süleyman'dan Fransa Kralı I. François'ya mektup, 1526 (kamu malı); metnin kaynak belgesi bilinmiyor, geleneksel metin", "s": [
+  ["بن كه سلطان‌السلاطين و برهان‌الخواقين", "Ben ki sultânü's-selâtîn ve bürhânü'l-havâkîn", "Ben ki sultanlar sultanı, hakanların delili,"],
+  ["تاجبخش خسروان روى زمين", "tâc-bahş-ı hüsrevân-ı rû-yı zemîn", "yeryüzü hükümdarlarına taç veren,"],
+  ["ظل‌الله فى الارضين", "zıllu'llâhi fi'l arazîn", "yeryüzünde Allah'ın gölgesi,"],
+  ["آق‌دڭزڭ و قره‌دڭزڭ و روم‌ايلينڭ و آناطولينڭ و قرامانڭ...", "Akdeniz'in ve Karadeniz'in ve Rumeli'nin ve Anadolu'nun ve Karaman'ın...", "Akdeniz'in, Karadeniz'in, Rumeli'nin, Anadolu'nun, Karaman'ın…"],
+  ["نيجه ديارڭ سلطانى و پادشاهى", "nice diyârın sultânı ve pâdişâhı", "nice ülkenin sultanı ve padişahı,"],
+  ["سلطان بايزيد خان اوغلى سلطان سليم خان اوغلى سلطان سليمان خانم،", "Sultan Bâyezîd Hân oğlu Sultan Selîm Hân oğlu Sultan Süleymân Hân'ım,", "Sultan Bayezid Han oğlu Sultan Selim Han oğlu Sultan Süleyman Han'ım."],
+  ["سن كه فرانچه ولايتنڭ قرالى فرانچسقوسن...", "Sen ki Françe vilâyetinin kralı Françesko'sun...", "Sen ki Fransa ülkesinin kralı François'sın…"],
+  ["ايمدى پادشاهلره صينمق و حبس اولنمق عجب دكلدر.", "İmdi pâdişâhlara sınmak ve habs olunmak aceb değildir.", "Padişahların yenilmesi ve esir düşmesi şaşılacak şey değildir."],
+  ["كوڭلڭزى خوش طوتوب آزرده‌خاطر اولميه‌سز.", "Gönlünüzü hoş tutup âzürde-hâtır olmayasız.", "Gönlünüzü ferah tutun, üzülmeyin."]
+]},
+{"t": "Gönüller yapmaya geldim", "lv": 3, "src": "Yunus Emre, 13.-14. yy. (kamu malı)", "s": [
+  ["بنم بونده قرارم يوق، بونده كيتمكه كلدم", "Benim bunda kararım yok, bunda gitmeye geldim", "Bu dünyada kalıcı değilim, buraya gitmek için geldim."],
+  ["بازركانم متاعم چوق، آلانه صاتمغه كلدم.", "Bezirgânım metâım çok, alana satmağa geldim.", "Tüccarım, malım çok; alana satmaya geldim."],
+  ["بن كلمدم دعوى ايچون بنم ايشم سوى ايچون", "Ben gelmedim dâvi için benim işim sevi için", "Ben kavga için gelmedim, benim işim sevgi için."],
+  ["عشقڭ يرى كوڭوللردر، كوڭوللر ياپمغه كلدم", "Aşkın yeri gönüllerdir, gönüller yapmaya geldim", "Sevginin yeri gönüllerdir; gönülleri onarmaya geldim."],
+  ["دوست اسروكى دليلكم، عاشقلر بيلير نه‌لكم", "Dost esrüğü deliliğim, âşıklar bilir neliğim", "Deliliğim Allah sevgisiyle kendinden geçmektir; ne olduğumu âşıklar bilir."],
+  ["دوشوروبن ايكيلكم، برلكه بيتمكه كلدم", "Devşüreben ikiliğim, birliğe bitmeye geldim", "İkiliği bırakıp birliğe ulaşmaya (birlikte filizlenmeye) geldim."],
+  ["يونس امره عاشق اولمش، معشوقه دردندن اولمش", "Yunus Emre âşık olmuş, ma'şuka derdinden olmuş", "Yunus Emre âşık olmuş, sevgilinin derdine düşmüş;"],
+  ["كرچك ارڭ قپوسنده عمرم خرجامغه كلدم", "Gerçek erin kapısında ömrüm harcamaya geldim", "gerçek ermişin kapısında ömrümü harcamaya geldim."]
+]},
+{"t": "Geldi geçti ömrüm benim", "lv": 3, "src": "Yunus Emre, 13.-14. yy. (kamu malı)", "s": [
+  ["كلدى كچدى عمرم بنم، شول يل اسوب كچمش كبى", "Geldi geçti ömrüm benim, şol yel esip geçmiş gibi", "Ömrüm geldi geçti, sanki bir rüzgâr esip geçmiş gibi."],
+  ["هله بڭا شويله كلدى، شول كوز يوموب آچمش كبى", "Hele bana şöyle geldi, şol göz yumup açmış gibi", "Bana öyle geldi ki sanki gözümü yumup açmışım."],
+  ["ايشبو سوزه حق طانيقدر، بو جان كوده‌يه قونوقدر", "İşbu söze Hak tanıktır, bu can gövdeye konuktur", "Bu söze Allah tanıktır: bu can bedende misafirdir."],
+  ["بر كون اوله چيقه كيده، قفسدن قوش اوچمش كبى", "Bir gün ola çıka gide, kafesten kuş uçmuş gibi", "Bir gün kafesten kuş uçar gibi çıkıp gidecek."],
+  ["بر خسته‌يه واردڭ ايسه، بر ايچيم صو ويردڭ ايسه", "Bir hastaya vardın ise, bir içim su verdin ise", "Bir hastayı ziyaret ettiysen, ona bir yudum su verdiysen"],
+  ["يارين آنده قارشو كله، حق شرابن ايچمش كبى", "Yarın anda karşı gele, Hak şarâbın içmiş gibi", "ahirette karşına cennet şerbeti içmiş gibi çıkar."],
+  ["بر مسكينى كوردڭ ايسه، بر اسكيجه ويردڭ ايسه،", "Bir miskini gördün ise, bir eskice verdin ise,", "Bir yoksulu görüp ona eski bir giysi verdiysen,"],
+  ["يارين آنده قارشو كله، حق لباسن بيچمش كبى", "Yarın anda karşı gele, Hak libâsın biçmiş gibi", "ahirette karşına cennet giysisi biçilmiş gibi çıkar."]
+]},
+{"t": "Söz ve gönül", "lv": 3, "src": "Yunus Emre, 13.-14. yy. (kamu malı)", "s": [
+  ["سويلمه‌مك خرجيسى، سويلمكڭ خاصيدر", "Söylememek harcısı, söylemeğin hâsıdır", "Yerinde susmak, sözün en iyisidir;"],
+  ["سويلمكڭ خرجيسى، كوڭوللرڭ پاسيدر", "Söylemeğin harcısı, gönüllerin pasıdır", "boş söz ise gönülleri paslandırır."],
+  ["جمله ياراديلمشه بر كوز ايله باقمايان", "Cümle yaratılmışa bir göz ile bakmayan", "Bütün yaratılmışlara aynı gözle bakmayan kişi"],
+  ["خلقه مدرس ايسه، حقيقتده عاصيدر", "Halka müderris ise, hakîkatte âsîdir", "halka hoca olsa bile aslında günahkârdır."]
 ]}
 ]

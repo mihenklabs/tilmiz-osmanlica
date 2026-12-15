@@ -13,7 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PORT = 8098, DBG = 9338;
+const PORT = 8121, DBG = 9351; // başka projelerin araçlarıyla çakışmasın (8097–8099 kullanımda olabilir)
 const FULL = process.argv.includes("--full");
 const WIDTHS = FULL ? [320, 360, 375, 412] : [320, 412];
 const SCALES = [1, 2];
@@ -60,6 +60,7 @@ const SCREENS = [
   ["Cümle oku", q("cumle")],
   ["Yazı türleri talimi", q("yazi")],
   ["Okuma metni", go("antrenman", `goTrain({ mode: "text", k: 0 })`)],
+  ["Müntehabât metni", go("antrenman", `goTrain({ mode: "text", k: TX.findIndex(t => t.src) }); document.querySelectorAll("[data-sr]").forEach(b => b.click());`)],
   ["Terakkî", go("gelisim")],
   ["Terakkî bölümler açık", go("gelisim", `document.querySelectorAll("details.fold").forEach(d => d.open = true);`)],
   ["Terakkî rozetler açık", go("gelisim", `document.querySelector("details.fold[data-f='rw']").open = true;`)],

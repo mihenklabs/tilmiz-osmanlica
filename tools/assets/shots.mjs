@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const PORT = 8099, DBG = 9339;
+const PORT = 8122, DBG = 9352;
 const cfg = JSON.parse(fs.readFileSync(path.join(root, "app.config.json"), "utf8"));
 const out = p => { const f = path.join(root, p); fs.mkdirSync(path.dirname(f), { recursive: true }); return f; };
 

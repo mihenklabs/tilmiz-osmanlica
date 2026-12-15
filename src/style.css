@@ -339,3 +339,4 @@ details.fold[data-f="rw"][open] .rwrow .rwmini{display:none}
 
 
 .txsrc{color:var(--tile);font-weight:500;margin:-2px 0 6px}
+.interlin{max-width:100%}.wchip{max-width:100%;min-width:0}.wchip .ar,.wchip small{overflow-wrap:anywhere;word-break:break-word}

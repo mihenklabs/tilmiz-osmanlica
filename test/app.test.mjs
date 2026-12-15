@@ -135,7 +135,7 @@ test("talimde ve harf derslerinde yalnızca öğrenilen harfler görünür", () 
     const a = openApp({ state: passedUpTo(g) });
     const known = new Set(a.ev(`lettersUpTo(${g}).map(l => l[0])`));
     const allowed = new Set([...known].flatMap(c => [...c]).concat(["آ", "ي", "ـ"]));
-    const check = q => { const shown = [q.show || "", ...q.opts.map(o => o.h)].join(""); for (const ch of shown) if (/[؀-ۿ]/.test(ch) && !/[،؟.]/.test(ch)) assert.ok(allowed.has(ch), `düzey ${g}: öğrenilmemiş harf ${ch} (${q.show})`); };
+    const check = q => { const shown = [q.show || "", ...q.opts.map(o => o.h)].join(""); for (const ch of shown) if (/[؀-ۿ]/.test(ch) && !/[،؟.؛]/.test(ch)) assert.ok(allowed.has(ch), `düzey ${g}: öğrenilmemiş harf ${ch} (${q.show})`); };
     for (let n = 0; n < 40; n++) check(a.ev(`mixedQ(${g})`));
     for (let n = 0; n < 15; n++) for (const q of a.ev(`lessonUnits(ALF[${g - 1}]).map(u => u.gen())`)) check(q);
   }
