@@ -27,14 +27,36 @@ function liste() {
   return out;
 }
 const L = liste();
-export const isle = (ham, mp3) => ffmpeg(["-i", ham, "-af", FILTER, "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", mp3]);
+// İşleme iki adımda: 1) süzgeç (uğultu, baş/son kırpma, hafif sıkıştırma) → geçici WAV;
+// 2) ses eğrisine bakılır: konuşma bittikten sonraki kuyruk (nefes, hışırtı, tık) 120 ms pay bırakılıp yumuşakça kesilir,
+//    konuşmanın ortalaması -20 dBFS'ye getirilir (tepe -1,5 dBFS'yi geçmez) → mono 24 kHz 48 kbps MP3.
+export async function isle(ham, mp3) {
+  const wav = mp3.replace(/\.mp3$/, ".tmp.wav");
+  await ffmpeg(["-i", ham, "-af", FILTER, "-ac", "1", "-ar", "24000", "-c:a", "pcm_s16le", wav]);
+  const b = fs.readFileSync(wav), d0 = b.indexOf("data") + 8, x = new Int16Array(b.buffer.slice(b.byteOffset + d0, b.byteOffset + d0 + ((b.length - d0) & ~1))), W = 240; // 10 ms; WAV "data" bölümü
+  const env = []; for (let i = 0; i + W <= x.length; i += W) { let s = 0; for (let k = i; k < i + W; k++) s += x[k] * x[k]; env.push(10 * Math.log10(s / W / 32768 / 32768 + 1e-12)); }
+  // Son: en son güçlü yer (zirvenin 28 dB altına kadar), sonra sesin kesintisiz azaldığı kısım (son ünsüzün sönümü) korunur;
+  // 40 ms boyunca zirvenin 36 dB altında kalınca biter (son ünsüz sönümü ~25 dB altına kadar iner). Sonraki tık, nefes, oda sesi atılır.
+  // Konuşmadan 300 ms'den uzun sessizlikle ayrılan ve 150 ms'den kısa süren güçlü ses (tık, nefes) konuşma sayılmaz.
+  const mx = Math.max(...env), strong = env.map((e, i) => e > mx - 28 ? i : -1).filter(i => i >= 0);
+  let last = strong[0] || 0, q = 0;
+  for (let k = 1; k < strong.length; k++) { const f = strong[k]; if (f - last > 30 && strong.length - k < 15) break; last = f; }
+  for (let i = last + 1; i < env.length; i++) { if (env[i] < mx - 36) { if (++q >= 4) break; } else { q = 0; last = i; } }
+  const end = Math.min(x.length / 24000, (last + 1) / 100 + 0.12);
+  const sp = env.filter(e => e > mx - 20), mean = sp.reduce((a, e) => a + e, 0) / Math.max(1, sp.length);
+  let peak = 0; for (const v of x) peak = Math.max(peak, Math.abs(v)); const peakDb = 20 * Math.log10(peak / 32768 + 1e-9);
+  const gain = Math.min(-20 - mean, -1.5 - peakDb);
+  await ffmpeg(["-i", wav, "-af", `atrim=end=${end.toFixed(3)},afade=t=out:st=${Math.max(0, end - 0.06).toFixed(3)}:d=0.06,volume=${gain.toFixed(2)}dB,apad=pad_dur=0.08`, "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", mp3]);
+  fs.unlinkSync(wav);
+}
 const done = () => new Set(fs.readdirSync(MP3).filter(f => f.endsWith(".mp3")).map(f => f.slice(0, 8)));
 
 function ffmpeg(args) { return new Promise((ok, no) => { const p = spawn("ffmpeg", ["-loglevel", "error", "-y", ...args]); let e = ""; p.stderr.on("data", d => e += d); p.on("close", c => c ? no(new Error(e)) : ok()); }); }
 // Sessizlik kırpma (baş ve son), uğultu süzgeci, ses seviyesi eşitleme (EBU R128), mono 24 kHz 48 kbps MP3
 // Kırpma. Baş: en az 60 ms süren -45 dB üstü ses konuşma sayılır (dudak, tuş tıkı atlanır), 40 ms pay.
 // Son: kelime sonundaki sessiz ünsüzler (k, t, p) kesilmesin diye -58 dB'ye kadar ses korunur, 150 ms pay.
-export const FILTER = "highpass=f=70,silenceremove=start_periods=1:start_duration=0.06:start_threshold=-45dB:start_silence=0.04:detection=rms,areverse,silenceremove=start_periods=1:start_duration=0.02:start_threshold=-58dB:start_silence=0.15:detection=rms,areverse,loudnorm=I=-18:TP=-2:LRA=11,apad=pad_dur=0.08";
+// Sıkıştırma hafif (2:1, -26 dB üstü): yüksek ve alçak hecelerin farkını azaltır, sesi daha düzgün duyulur.
+export const FILTER = "highpass=f=70,silenceremove=start_periods=1:start_duration=0.06:start_threshold=-45dB:start_silence=0.04:detection=rms,areverse,silenceremove=start_periods=1:start_duration=0.02:start_threshold=-58dB:start_silence=0.15:detection=rms,areverse,acompressor=threshold=-26dB:ratio=2:attack=8:release=120:makeup=1";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".json": "application/json" };
 const handler = async (req, res) => {
