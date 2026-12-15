@@ -20,6 +20,9 @@ button:disabled{opacity:.45;cursor:default}
 .prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.85rem}.prog div{background:#fff;border-radius:10px;padding:6px 8px}
 .keys{font-size:.82rem;color:#6b625a}kbd{background:#fff;border:1px solid #d8cfc5;border-radius:5px;padding:0 5px}
 label{font-size:.9rem}
+#rev{margin-top:14px;background:#fff;border-radius:14px;padding:10px 12px}#rev summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px}
+.rv{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #eee}.rv .o{font-family:Amiri,serif;font-size:1.5rem;direction:rtl;min-width:4rem;text-align:center}.rv .w{flex:1}
+.rv button{flex:none;min-height:40px;padding:6px 12px}.rv.on{background:#fff6d8}
 </style></head>
 <body><main>
 <h1>Seslendirme kaydı <span class="mut">· kayıtlar yalnızca bu bilgisayarda</span></h1>
@@ -33,6 +36,9 @@ label{font-size:.9rem}
 <p class="keys"><kbd>Boşluk</kbd> başla/durdur · <kbd>Enter</kbd> son kaydı dinle · <kbd>⌫</kbd> sonuncuyu sil ve tekrar oku · <kbd>←</kbd>/<kbd>→</kbd> geri/atla</p>
 <label><input type="checkbox" id="redone"> Kaydedilmiş olanları da göster (yeniden okumak için)</label>
 <p class="mut" id="lastinfo"></p>
+<details id="rev"><summary><b>Kayıtları dinle ve kontrol et</b> <span class="mut" id="revn"></span></summary>
+<div class="row"><button id="playall">▶ Hepsini sırayla çal</button><button id="stopall">■ Durdur</button></div>
+<div id="revlist"></div></details>
 </main>
 <script>
 const $ = s => document.querySelector(s);
@@ -126,6 +132,20 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Backspace") { e.preventDefault(); redo(); }
   else if (e.key === "ArrowLeft") $("#prev").click(); else if (e.key === "ArrowRight") $("#skip").click();
 });
+function review() {
+  const ok = L.filter(x => x.ok); $("#revn").textContent = `(${ok.length} kayıt)`;
+  $("#revlist").innerHTML = ok.map(x => `<div class="rv" data-h="${x.h}"><span class="o">${x.osm}</span><span class="w">${x.r}</span><button data-p="${x.h}">▶</button><button data-d="${x.h}">Sil</button></div>`).join("");
+}
+let seq = null;
+function playH(h) { return new Promise(res => { if (player) player.pause(); document.querySelectorAll(".rv").forEach(r => r.classList.toggle("on", r.dataset.h === h)); player = new Audio("ses?h=" + h + "&t=" + Date.now()); player.onended = player.onerror = () => setTimeout(res, 350); player.play().catch(res); }); }
+$("#revlist").onclick = async e => {
+  const p = e.target.closest("[data-p]"), d = e.target.closest("[data-d]");
+  if (p) { if (running) stop(""); playH(p.dataset.p); }
+  if (d) { await fetch("sil?h=" + d.dataset.d, { method: "POST" }); const x = L.find(x => x.h === d.dataset.d); x.ok = false; if (lastH === x.h) lastH = null; review(); draw(); }
+};
+$("#rev").addEventListener("toggle", () => $("#rev").open && review());
+$("#playall").onclick = async () => { if (running) stop(""); const my = seq = {}; for (const x of L.filter(x => x.ok)) { if (seq !== my) break; await playH(x.h); } };
+$("#stopall").onclick = () => { seq = null; if (player) player.pause(); };
 load();
 </script>
 </body></html>

@@ -29,11 +29,14 @@ function liste() {
   return out;
 }
 const L = liste();
+export const isle = (ham, mp3) => ffmpeg(["-i", ham, "-af", FILTER, "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", mp3]);
 const done = () => new Set(fs.readdirSync(MP3).filter(f => f.endsWith(".mp3")).map(f => f.slice(0, 8)));
 
 function ffmpeg(args) { return new Promise((ok, no) => { const p = spawn("ffmpeg", ["-loglevel", "error", "-y", ...args]); let e = ""; p.stderr.on("data", d => e += d); p.on("close", c => c ? no(new Error(e)) : ok()); }); }
 // Sessizlik kırpma (baş ve son), uğultu süzgeci, ses seviyesi eşitleme (EBU R128), mono 24 kHz 48 kbps MP3
-const FILTER = "highpass=f=70,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,loudnorm=I=-18:TP=-2:LRA=11,apad=pad_dur=0.1";
+// Kırpma. Baş: en az 60 ms süren -45 dB üstü ses konuşma sayılır (dudak, tuş tıkı atlanır), 40 ms pay.
+// Son: kelime sonundaki sessiz ünsüzler (k, t, p) kesilmesin diye -58 dB'ye kadar ses korunur, 150 ms pay.
+export const FILTER = "highpass=f=70,silenceremove=start_periods=1:start_duration=0.06:start_threshold=-45dB:start_silence=0.04:detection=rms,areverse,silenceremove=start_periods=1:start_duration=0.02:start_threshold=-58dB:start_silence=0.15:detection=rms,areverse,loudnorm=I=-18:TP=-2:LRA=11,apad=pad_dur=0.08";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".json": "application/json" };
 const handler = async (req, res) => {
@@ -47,7 +50,7 @@ const handler = async (req, res) => {
     if (u.pathname === "/kaydet" && req.method === "POST" && valid) {
       const chunks = []; for await (const c of req) chunks.push(c);
       const ham = path.join(HAM, h + ".webm"); fs.writeFileSync(ham, Buffer.concat(chunks));
-      await ffmpeg(["-i", ham, "-af", FILTER, "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-b:a", "48k", path.join(MP3, h + ".mp3")]);
+      await isle(ham, path.join(MP3, h + ".mp3"));
       return send(200, { ok: 1 });
     }
     if (u.pathname === "/ses" && valid) { const f = path.join(MP3, h + ".mp3"); return fs.existsSync(f) ? send(200, fs.readFileSync(f), TYPES[".mp3"]) : send(404, "{}"); }
@@ -56,5 +59,7 @@ const handler = async (req, res) => {
   } catch (e) { console.error(e.message); send(500, { err: e.message }); }
 };
 // Yalnızca bu bilgisayardan erişilir; tarayıcı "localhost"u IPv6 (::1) ya da IPv4 (127.0.0.1) olarak açabilir, ikisi de dinlenir
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 http.createServer(handler).listen(8095, "127.0.0.1", () => console.log(`Kayıt sayfası: http://localhost:8095/  (${L.length} okunuş, ${done().size} kayıtlı; kayıtlar ${DIR})`));
 http.createServer(handler).listen(8095, "::1").on("error", () => {});
+}
