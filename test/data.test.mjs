@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readData } from "./helpers.mjs";
 
 const DICT = readData("dict"), SEN = readData("sentences"), W = readData("words"), LET = readData("letters"), LES = readData("lessons"), TX = readData("texts");
-const AR = /^[؀-ۿ‍\s،.؟!:]+$/;
+const AR = /^[؀-ۿ‌‍\s،.؟!:]+$/; // ZWNJ: kelime sonundaki ه ekten ayrı yazılır (پوسته‌جى)
 const LAT = /[؀-ۿ]/;
 // Osmanlıca imlâ kuralları: Arapça kef (ك, U+0643) ve ye (ي/ى); Farsça ک ve ی kullanılmaz.
 // ى (elif maksure) yalnızca kelime sonunda, ي kelime sonunda değil.
