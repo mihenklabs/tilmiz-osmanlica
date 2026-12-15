@@ -461,7 +461,7 @@ function textPage(k) {
     <h2>${esc(t.t)}</h2>${t.src ? `<p class="txsrc">${esc(t.src)}</p>` : ""}<p class="sub">Önce kendin okumayı dene. Bir kelimeye dokununca okunuşu görünür.</p>
     ${t.s.map(([o, r, tr], i) => { const os = o.split(" "), rs = r.split(" "); return `<section class="sent">
       <div class="interlin">${os.map((x, j) => `<button class="wchip${(open[i + ":" + j] || open[i]) ? "" : " hid"}" data-w="${i}:${j}">${osm(x)}<small>${esc(rs[j] || "")}</small></button>`).join("")}</div>
-      <div class="srow">${open[i] ? sayBtn(r) : ""}<button class="linkbtn" data-sr="${i}">${open[i] ? "Okunuşu gizle" : "Okunuşu göster"}</button><button class="linkbtn" data-st="${i}">${open["t" + i] ? "Anlamı gizle" : "Anlamı göster"}</button></div>
+      <div class="srow"><button class="linkbtn" data-sr="${i}">${open[i] ? "Okunuşu gizle" : "Okunuşu göster"}</button><button class="linkbtn" data-st="${i}">${open["t" + i] ? "Anlamı gizle" : "Anlamı göster"}</button></div>
       ${open["t" + i] ? `<p class="trline">${esc(tr)}</p>` : ""}</section>`; }).join("")}
     <div class="row"><button class="btn primary" id="tDone">${S.tx[k] ? "Yeniden okudum" : "Okudum"}</button></div>
     <p class="note mut">${t.src ? "Metnin aslı Osmanlıca yazılmıştır; okunuş ve bugünkü Türkçesi bu uygulama için hazırlandı." : "Metinler bu uygulama için yazıldı; yazılışlar 19. yüzyıl sonu ve 20. yüzyıl başı basılı metinlerin imlâsını izler."}</p>`;
