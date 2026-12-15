@@ -113,5 +113,34 @@
   ["سويلمكڭ خرجيسى، كوڭوللرڭ پاسيدر", "Söylemeğin harcısı, gönüllerin pasıdır", "boş söz ise gönülleri paslandırır."],
   ["جمله ياراديلمشه بر كوز ايله باقمايان", "Cümle yaratılmışa bir göz ile bakmayan", "Bütün yaratılmışlara aynı gözle bakmayan kişi"],
   ["خلقه مدرس ايسه، حقيقتده عاصيدر", "Halka müderris ise, hakîkatte âsîdir", "halka hoca olsa bile aslında günahkârdır."]
+]},
+{"t": "Besmele", "lv": 3, "src": "Said Nursî, Risale-i Nur, Sözler, Birinci Söz (kısa alıntı)", "s": [
+  ["«بسم‌الله» هر خيرڭ باشيدر.", "“Bismillâh” her hayrın başıdır.", "“Bismillâh” her iyiliğin başıdır."],
+  ["بز دخى باشده اوڭا باشلارز.", "Biz dahi başta ona başlarız.", "Biz de işe onunla başlarız."],
+  ["بيل أى نفسم!", "Bil ey nefsim!", "Ey kendim, şunu bil!"],
+  ["شو مبارك كلمه، إسلام نشانى اولديغى گبى، بتون موجوداتڭ لسان حال ايله ورد زبانيدر.", "Şu mübârek kelime, İslâm nişanı olduğu gibi, bütün mevcûdâtın lisân‑ı hâl ile vird‑i zebânıdır.", "Bu güzel söz hem Müslümanlığın işaretidir, hem de bütün varlıklar hâlleriyle onu söyler."],
+  ["«بسم‌الله» نه بيوك توكنمز بر قوت، نه چوق بيتمز بر بركت اولديغنى آڭلامق ايسترسه‌ڭ،", "“Bismillâh” ne büyük tükenmez bir kuvvet, ne çok bitmez bir bereket olduğunu anlamak istersen,", "“Bismillâh”ın ne büyük, tükenmez bir güç ve bitmez bir bereket olduğunu anlamak istersen,"],
+  ["شو تمثيلى حكايه‌جگه باق، ديڭله...", "şu temsîlî hikâyeciğe bak, dinle…", "şu küçük örnek hikâyeye bak, dinle..."]
+]},
+{"t": "Gençlik nimeti", "lv": 3, "src": "Said Nursî, Risale-i Nur, Sözler, Onüçüncü Söz (Gençlik Rehberi'nde de yer alır) (kısa alıntı); seçme cümleler", "s": [
+  ["أوت، گنجلك طمارى، عقلدن زياده حسياتى ديڭلر.", "Evet, gençlik damarı, akıldan ziyâde hissiyatı dinler.", "Gençlik çağında insan aklından çok duygularını dinler."],
+  ["حس و هوس ايسه كوردر، عاقبتى گورمز.", "His ve heves ise kördür, âkıbeti görmez.", "Duygu ve istek ise kördür, işin sonunu görmez."],
+  ["بر درهم حاضر لذتى، ايلريده بر بطمان لذته ترجيح ايدر.", "Bir dirhem hazır lezzeti, ileride bir batman lezzete tercih eder.", "Şimdiki küçücük bir zevki, ilerideki çok büyük bir sevince tercih eder."],
+  ["أوت، او شيرين، گوزل گنجلك نعمتنه إستقامتله، طاعتله شكر ايتسه؛", "Evet, o şirin, güzel gençlik nîmetine istikametle, tâatle şükr etse;", "Genç, o tatlı ve güzel gençlik nimetine doğru yaşayarak ve ibadet ederek şükrederse,"],
+  ["هم زياده‌لشير، هم باقيله‌شير، هم لذتله‌نير.", "hem ziyâdeleşir, hem bâkîleşir, hem lezzetlenir.", "gençlik hem çoğalır, hem kalıcı olur, hem tatlanır."]
+]},
+{"t": "Dört kedi", "lv": 3, "src": "Said Nursî, Risale-i Nur, Mektubat, Yirmibirinci Mektub (kısa alıntı)", "s": [
+  ["بنم ياقين دوستلرم بيليرلر كه؛ ايكى اوچ سنه أول هر گون ياريم أكمك، او كويڭ أكمگى كوچك ايدى، معين بر تعيينم واردى كه، چوق دفعه بڭا كافى گلمييوردى.", "Benim yakın dostlarım bilirler ki; iki üç sene evvel her gün yarım ekmek, o köyün ekmeği küçük idi, muayyen bir tâyinim vardı ki, çok defa bana kâfî gelmiyordu.", "Yakın dostlarım bilir: İki üç yıl önce her gün bana yarım ekmek düşerdi (o köyün ekmeği küçüktü); çoğu zaman bana yetmezdi."],
+  ["صوڭره درت كدى بڭا مسافر گلديلر.", "Sonra dört kedi bana misâfir geldiler.", "Sonra dört kedi bana misafir geldi."],
+  ["او عين تعيينم هم بڭا، هم اونلره كافى گلدى.", "O aynı tâyinim hem bana, hem onlara kâfî geldi.", "Aynı ekmek hem bana hem onlara yetti."],
+  ["چوق كره ده فضله قاليردى.", "Çok kere de fazla kalırdı.", "Çoğu zaman artardı bile."],
+  ["ايشته شو حال او درجه تكرر ايدوب بڭا قناعت ويردى كه، بن كديلرڭ بركتندن إستفاده ايدييوردم.", "İşte şu hâl o derece tekerrür edip bana kanâat verdi ki, ben kedilerin bereketinden istifade ediyordum.", "Bu o kadar çok tekrarlandı ki anladım: Kedilerin bereketinden ben yararlanıyordum."],
+  ["قطعى بر صورتده إعلان ايدييورم:", "Kat'î bir sûrette ilân ediyorum:", "Açıkça söylüyorum:"],
+  ["اونلر بڭا بار دگل؛ هم اونلر بندن دگل، بن اونلردن منت آليردم.", "Onlar bana bâr değil; hem onlar benden değil, ben onlardan minnet alırdım.", "Onlar bana yük değildi; asıl ben onlara minnettardım."]
+]},
+{"t": "Nimete saygı", "lv": 3, "src": "Said Nursî, Risale-i Nur, Lem'alar, Ondokuzuncu Lem'a (İktisat Risalesi), Birinci Nükte (kısa alıntı)", "s": [
+  ["خالق رحيم، نوع بشره ويرديگى نعمتلرڭ مقابلنده شكر ايسته‌يور.", "Hàlık‑ı Rahîm, nev-i beşere verdiği nîmetlerin mukâbilinde şükür istiyor.", "Merhametli Yaratıcı, insanlara verdiği nimetlere karşılık şükür istiyor."],
+  ["إسراف ايسه شكره ضددر، نعمته قارشى خسارتلى بر إستخفافدر.", "İsrâf ise şükre zıttır, nîmete karşı hasâretli bir istihfaftır.", "İsraf şükrün tersidir; nimeti küçümsemektir ve zarar getirir."],
+  ["إقتصاد ايسه، نعمته قارشى تجارتلى بر إحترامدر.", "İktisat ise, nîmete karşı ticâretli bir ihtiramdır.", "Tutumlu olmak ise nimete saygıdır ve kazanç getirir."]
 ]}
 ]

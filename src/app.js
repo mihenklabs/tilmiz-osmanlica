@@ -38,7 +38,7 @@ const formsOf = L => L[3] ? FORMS : [FORMS[0], FORMS[3]];
 // Her harf, öğretildiği harf dersinin sırasını (1..8) taşır. Bir kelime ya da cümle, bütün harfleri öğrenilmişse gösterilir.
 const GRP = {}; ALF.forEach((L, i) => L.L.forEach(c => { for (const ch of c) if (!GRP[ch]) GRP[ch] = i + 1; }));
 const NORM = { "آ": "ا", "أ": "ا", "إ": "ا", "ي": "ى", "ة": "ه", "ۀ": "ه", "ؤ": "و", "ئ": "ى", "ء": "ع" };
-const SKIP = /[ٔ‌‍ـ\s،.؟!:؛]/;
+const SKIP = /[ٔ‌‍ـ\s،.؟!:؛«»]/;
 const charsOf = s => [...s].filter(c => !SKIP.test(c)).map(c => NORM[c] || c);
 const levelOf = s => charsOf(s).reduce((m, c) => Math.max(m, GRP[c] || ALF.length), 0);
 const LEVEL_W = W.map(w => levelOf(w[0]));
