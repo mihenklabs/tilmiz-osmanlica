@@ -1,5 +1,16 @@
 # Yapılacaklar: 2. büyük düzenleme
 
+## 3. tur: kullanım sınırı yenilenince yapılacak (kullanıcı, 17 Aralık 2026)
+1. **Ders alıştırmaları:** kelime ya da cümle doğru bilinince doğru okunuş kendiliğinden çalsın (sesi varsa).
+2. **Talim:** üstteki “Bildiğin harfler” satırı kalksın. **Karışık talim** kaldırılsın.
+3. **Metin listeleri:** metinlerin altında “kaç satır/cümle” yazmasın.
+4. **Geri dönünce kaydırma yeri korunsun:** bir menüden içeri girip geri gelince sayfanın en üstü değil, kalınan yer açılsın (Dersler, Talim, Terakkî, metin listeleri).
+5. **Okuma metinleri** Talim'de tek satırda toplansın; adı “Alıştırma metinleri” gibi bir şey olsun; dokununca ayrı sayfada metin listesi.
+6. **Seçme Metinler** de Talim'de tek satır; dokununca ayrı sayfada metin adları.
+7. **Seçme Metinler okuma sayfası:** Osmanlıca metin kelime kutuları olarak değil, akan düz metin olarak; bir kelimeye dokununca altında okunuşu çıksın ama kelimeler düğme gibi görünmesin. Metnin altında tek “Okunuşu göster” ve tek “Anlamı göster” düğmesi (bütün metin için).
+8. **Terakkî → Talim:** doğru sayısı yerine “bitirilen talim” sayısı gösterilsin (her “Bitir” bir talim sayılır); bölüm adları ve sekmeler şimdiki talim düzenine göre güncellensin (Karışık yok).
+9. **Dersler:** her bölüm (Harfler, Okuma, Yazım kuralları, Yazı türleri) dokununca aşağı doğru açılan bir sekme/akordeon olsun (Terakkî'deki bölümler gibi); içinde o bölümün dersleri.
+
 ## Bekleyen küçük işler (bir sonraki değişiklikle birlikte yapılacak; kullanıcı isteği)
 - Ayarlar'daki “Doğru okunuşu dinletme” bölümü, açıklamasız basit bir **sessize alma** ayarıyla değiştirilecek (ör. “Ses: Açık / Sessiz”; `S.set.tts`). Sesin davranışı aynen kalır: Dinle düğmesi ve yanlış cevapta kendiliğinden çalma sürer. (15 Aralık 2026)
 
