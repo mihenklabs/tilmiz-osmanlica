@@ -36,7 +36,8 @@ async function otherApps() {
   if (!list) try { const r = await fetch("https://raw.githubusercontent.com/mihenklabs/tilmiz/main/src/root/uygulamalar.json"); if (r.ok) list = await r.json(); } catch (e) {}
   if (!list) { console.warn("uyarı: uygulamalar.json okunamadı; Diğer Tilmiz uygulamaları boş"); return []; }
   const main = { name: "Tilmiz Arapça", repo: "tilmiz", ar: "عربي", color: "#1F3A68", tagline: "Arapça kelime, dil bilgisi, ayet ve hadis okuma pratiği." };
-  return [main, ...list.filter(a => a.repo !== "tilmiz")].filter(a => a.repo !== cfg.repo)
+  // Tilmiz Arapça kaydı uygulamalar.json'a eklenince oradaki kullanılır; elle eklenen yalnızca o kayıt yokken (çift kayıt olmaz)
+  return (list.some(a => a.repo === "tilmiz") ? list : [main, ...list]).filter(a => a.repo !== cfg.repo)
     .map(a => ({ name: a.name, ar: a.ar, color: a.color, tagline: a.tagline, url: `https://${cfg.githubUser}.github.io/${a.repo}/` }));
 }
 const DIGER_APPS = JSON.stringify(await otherApps());
