@@ -416,7 +416,6 @@ function lessonPage(k) {
 // Talim (antrenman): yalnızca öğrenilen harflerle
 function goTrain(p) { av = p; gq = null; if (view !== "antrenman") nav("antrenman"); else { render(); window.scrollTo(0, 0); } }
 const TR_MODES = [
-  { id: "karisik", t: "Karışık talim", d: "Harf, kelime ve cümle; zorlandıkların daha sık", g: "ب ت ن", ok: g => g >= 1, gen: g => mixedQ(g) },
   { id: "harf", t: "Harfler ve biçimleri", d: "Harfin sesi, başta, ortada ve sondaki biçimi", g: "ـبـ", ok: g => g >= 1, gen: g => letterQ(lettersUpTo(g), lettersUpTo(g)) },
   { id: "kelime", t: "Kelime oku", d: "Kelimenin doğru okunuşunu seç", g: "بابا", ok: g => wordsUpTo(g).length >= 4, gen: g => wordQ(wordPick(wordsUpTo(g), g)) },
   { id: "cumle", t: "Cümle oku", d: "Cümlenin doğru okunuşunu seç", g: "بو نه؟", ok: g => sentsUpTo(g).length >= 3, gen: g => sentQ(pick1(sentsUpTo(g))) },
@@ -426,8 +425,8 @@ const TR_MODES = [
 function mixedQ(g) {
   const r = Math.random(), ws = wordsUpTo(g), ss = sentsUpTo(g);
   if (r < 0.3 || ws.length < 4) return letterQ(lettersUpTo(g), lettersUpTo(g));
-  if (r < 0.7 || ss.length < 3) return TR_MODES[2].gen(g);
-  return TR_MODES[3].gen(g);
+  if (r < 0.7 || ss.length < 3) return TR_MODES[1].gen(g);
+  return TR_MODES[2].gen(g);
 }
 function trainQuiz(m) {
   const g = level();
@@ -530,7 +529,6 @@ tier("talim", "d", "🎯", n => fmt(n) + " doğru", n => "Talimde toplam " + fmt
 tier("talim", "kh", "ب", n => fmt(n) + " harf", n => "Harfler ve biçimleri talimi: " + fmt(n) + " doğru", () => prR("harf"), [50, 250]);
 tier("talim", "kk", "🔤", n => fmt(n) + " kelime", n => "Kelime oku talimi: " + fmt(n) + " doğru", () => prR("kelime"), [50, 250, 1000]);
 tier("talim", "kc", "💬", n => fmt(n) + " cümle", n => "Cümle oku talimi: " + fmt(n) + " doğru", () => prR("cumle"), [25, 100, 500]);
-tier("talim", "km", "🔀", n => fmt(n) + " karışık", n => "Karışık talim: " + fmt(n) + " doğru", () => prR("karisik"), [100, 500]);
 tier("talim", "ky", "✍️", n => fmt(n) + " yazım", n => "Yazım talimi: " + fmt(n) + " doğru", () => prR("yazim"), [25, 100]);
 tier("talim", "kr", "🪶", n => fmt(n) + " hat", n => "Yazı türleri talimi: " + fmt(n) + " doğru", () => prR("yazi"), [25, 100]);
 tier("duzen", "s", "🔥", n => n + " gün seri", n => n + " gün üst üste çalış", () => streakNow(), [3, 7, 14, 30, 60, 100, 365]);
@@ -584,7 +582,7 @@ function growth() {
       `<div class="statsbox">${SECS.map(x => bar(x.t, ...sec(x.id))).join("")}${bar("Bildiğin harfler", nl, LET.length)}<p class="note mut">${Object.keys(S.pf).length} ders hiç yanlış yapmadan bitti.</p></div>`)}
     ${fold("talim", `<b>Talim</b><small><span class="hl">${fmt(sumR)}</span> doğru · ${fmt(sumW)} yanlış · başarı <span class="hl">%${pct(sumR, sumW)}</span>${hard.length ? ` · zorlandığın: ${hard.slice(0, 4).map(([c]) => osm(c)).join(" ")}` : ""}</small>`,
       `<div class="statsbox">${tr.map(([t, r, w]) => `<div class="covrow"><span>${esc(t)}</span><b>${fmt(r)} doğru · %${pct(r, w)}</b></div><div class="meter"><i style="width:${pct(r, w)}%"></i></div>`).join("")}<p class="note mut">Yüzde: o talimdeki cevapların ne kadarı doğru.</p>
-      <div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Karışık talim bu harfleri daha sık sorar; doğru bildikçe listeden düşerler.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok; yanlış yaptığın harfler burada birikir.</p>`}</div>`)}
+      <div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Talim bu harfleri daha sık sorar; doğru bildikçe listeden düşerler.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok; yanlış yaptığın harfler burada birikir.</p>`}</div>`)}
     ${fold("rw", `<span class="rwrow"><span class="rwmini">${mosaic()}</span><span class="rwt"><b>Rozetler <span class="hl">${earned}/${BADGES.length}</span></b><small>${nxT ? `${nxT[2] - earned} rozet sonra “${nxT[1]}” teması` : "Bütün temalar açık"}</small></span></span>`,
       `<div class="rwbody"><div class="rwbig">${mosaic()}</div><p class="note mut">Her rozet mozaiğe bir karo ekler. Bir rozete dokunursan ayrıntısını görürsün.</p>
       <div class="sh"><b>Tema</b></div>

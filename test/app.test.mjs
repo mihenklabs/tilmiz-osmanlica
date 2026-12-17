@@ -70,7 +70,7 @@ test("ders: anlatım, harf tablosu; her birim art arda 2 doğruyla biter", () =>
 
 test("doğru cevapta kendiliğinden geçer, yanlışta Devam bekler", async () => {
   const a = openApp({ state: passedUpTo(2) });
-  a.go("antrenman"); a.click('[data-tm="2"]');
+  a.go("antrenman"); a.click('[data-tm="1"]');
   const ok = a.ev("gq.cur.q.opts.map(o => o.ok)");
   a.click(`[data-qo="${ok.indexOf(true)}"]`);
   assert.match(a.$(".fb").textContent, /Doğru/);
@@ -127,7 +127,7 @@ test("harfleri biliyorum: açılışta sorulur; harf dersleri biter, okuma açı
   assert.ok(s.bd.harf && s.bd.ilk);
   const b = openApp({ state: base() }); b.go("ayarlar"); b.click("#setKnow"); assert.equal(b.ev("level()"), ALF.length, "Ayarlar'dan da atlanır");
   a.go("antrenman"); assert.equal(a.$$("[data-tx]:not(:disabled)").length, readData("texts").length, "bütün metinler açık");
-  assert.ok(a.$('[data-tm="5"]').disabled, "yazım talimi okuma bitmeden kapalı");
+  assert.ok(a.$('[data-tm="3"]').disabled, "yazım talimi okuma bitmeden kapalı");
 });
 
 test("talimde ve harf derslerinde yalnızca öğrenilen harfler görünür", () => {
@@ -195,7 +195,7 @@ test("yazım talimi: Arapça/Farsça kelimeler, başka kelime seçenek olmaz", (
     assert.equal(new Set(q.opts.map(o => o.h)).size, 4); assert.equal(q.opts.filter(o => o.ok).length, 1);
     for (const o of q.opts) if (!o.ok) assert.equal(a.ev(`KNOWN_SP.has(${JSON.stringify(o.h)})`), false, o.h);
   }
-  a.go("antrenman"); assert.ok(!a.$('[data-tm="5"]').disabled);
+  a.go("antrenman"); assert.ok(!a.$('[data-tm="4"]').disabled);
 });
 
 test("talim: serbest kip, Bitir ile sonuç; zorlanılan harf daha sık", () => {
@@ -205,7 +205,7 @@ test("talim: serbest kip, Bitir ile sonuç; zorlanılan harf daha sık", () => {
   a.click('[data-tm="0"]'); for (let i = 0; i < 12; i++) answer(a, false);
   a.click("#qEnd");
   assert.match(a.text(), /0\/12 doğru/);
-  const s = a.state(); assert.equal(s.pr.karisik.w, 12);
+  const s = a.state(); assert.equal(s.pr.harf.w, 12);
   assert.ok(Object.keys(s.err).length + Object.keys(s.werr).length > 0, "zorlanılanlar kaydedildi");
   a.go("gelisim"); assert.match(a.text(), /Zorlandığın harfler/);
   const b = openApp({ state: Object.assign(passedUpTo(8), { err: { "ث": 200 } }) });
@@ -243,7 +243,7 @@ test("seri, rozetler, temalar ve rozet penceresi", () => {
   const y = new Date(); y.setDate(y.getDate() - 1);
   const ys = y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
   const a = openApp({ state: Object.assign(passedUpTo(2), { streak: { last: ys, c: 2 } }) });
-  a.go("antrenman"); a.click('[data-tm="1"]'); answer(a);
+  a.go("antrenman"); a.click('[data-tm="0"]'); answer(a);
   const s = a.state(); assert.equal(s.streak.c, 3);
   assert.ok(s.bd.s3 && s.bd.ilk, "seri ve ilk ders rozeti");
   a.go("gelisim"); assert.match(a.text(), /Rozetler/); assert.ok(a.$$(".bdg.on").length >= 2);
@@ -301,7 +301,7 @@ test("yazı türleri: rika, talik, kûfî yazıyla okuma; yazı tipi yerelde", (
   a.ev(`goLesson(LES.findIndex(L => L.id === "rika"))`); a.click("#lSkip");
   assert.ok(a.$(".qcard .ar.f-rika"), "kartta rika yazı tipi");
   assert.ok(a.document.head.innerHTML.includes("Aref Ruqaa"), "yazı tipi gömülü");
-  a.go("antrenman"); assert.ok(!a.$('[data-tm="4"]').disabled);
+  a.go("antrenman"); assert.ok(!a.$('[data-tm="3"]').disabled);
   assert.deepEqual(a.errors, []);
 });
 

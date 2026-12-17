@@ -2,7 +2,7 @@
 
 ## 3. tur: kullanım sınırı yenilenince yapılacak (kullanıcı, 17 Aralık 2026)
 1. ✅ (17 Ara) **Ders alıştırmaları:** kelime ya da cümle doğru bilinince doğru okunuş kendiliğinden çalsın (sesi varsa).
-2. **Talim:** ✅ üstteki “Bildiğin harfler” satırı kalktı. **Karışık talim** kaldırılsın.
+2. **Talim:** ✅ üstteki “Bildiğin harfler” satırı kalktı. ✅ **Karışık talim** kaldırıldı (17 Ara).
 3. ✅ (17 Ara) **Metin listeleri:** metinlerin altında “kaç satır/cümle” yazmasın.
 4. **Geri dönünce kaydırma yeri korunsun:** bir menüden içeri girip geri gelince sayfanın en üstü değil, kalınan yer açılsın (Dersler, Talim, Terakkî, metin listeleri).
 5. **Okuma metinleri** Talim'de tek satırda toplansın; adı “Alıştırma metinleri” gibi bir şey olsun; dokununca ayrı sayfada metin listesi.
