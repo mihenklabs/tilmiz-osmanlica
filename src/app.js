@@ -239,7 +239,7 @@ function splitQ(q) {
 }
 // Zorlanılan harf ve kelimeler: yanlışta +2, doğruda −1
 function noteResult(q, ok) {
-  const bump = (o, k) => { o[k] = Math.max(0, (o[k] || 0) + (ok ? -1 : 2)); if (!o[k]) delete o[k]; };
+  const bump = (o, k) => { o[k] = Math.max(0, (o[k] || 0) + (ok ? -1 : 3)); if (!o[k]) delete o[k]; };
   if (q.letter) bump(S.err, q.letter);
   if (q.word !== undefined) bump(S.werr, q.word);
 }
@@ -266,7 +266,10 @@ function quizNext() {
   if (gq.cur) { gq.hist.push(gq.cur); if (gq.hist.length > 40) gq.hist.shift(); }
   gq.peek = null;
   if (gq.units) { gq.units.forEach(u => u.wait--); const u = pickUnit(); if (!u) return quizEnd(); gq.lastU = u; gq.cur = { q: u.gen(), u, a: null }; }
-  else gq.cur = { q: gq.gen(), a: null };
+  else {
+    const rt = gq.retry || [], i = (rt.forEach(r => r.n--), rt.findIndex(r => r.n <= 0));
+    gq.cur = { q: i >= 0 ? (q => Object.assign({}, q, { opts: shuffle(q.opts.slice()) }))(rt.splice(i, 1)[0].q) : gq.gen(), a: null };
+  }
   render(); window.scrollTo(0, 0);
 }
 const unitsDone = () => gq.units.filter(u => u.done).length;
@@ -307,7 +310,8 @@ function quizView() {
     if (ok) gq.right++; else gq.wrong++;
     if (k >= 0) fx(ok); buzz(ok); noteResult(q, ok);
     tick(ok);
-    if (gq.id) { const o = S.pr[gq.id] = S.pr[gq.id] || { r: 0, w: 0 }; o[ok ? "r" : "w"]++; }
+    if (gq.id) { const o = S.pr[gq.id] = S.pr[gq.id] || { r: 0, w: 0 }; o[ok ? "r" : "w"]++; o.p = pctStep(o, ok); }
+    if (!gq.units && !ok) (gq.retry = gq.retry || []).push({ q, n: 2 }); // yanlış soru talimde yeniden gelir
     if (cur.u) { const u = cur.u; if (ok) { u.st++; if (u.st >= NEED) u.done = true; } else { u.st = 0; u.wait = 2; u.miss++; } }
     save(); checkBadges(); render();
     if (ok && q.say) say(q.say);
@@ -337,7 +341,7 @@ function quizEnd() {
 let view = "dersler";
 let lv = { mode: "list" }; // Dersler
 let av = { mode: "hub" }; // Talim
-const hdr = `<span class="hdi"><button class="ib" data-hd="sozluk" aria-label="Sözlük" title="Sözlük"><span class="ar" lang="ota">لغت</span></button><button class="ib" data-hd="ayarlar" aria-label="Ayarlar">⚙</button></span>`;
+const hdr = `<span class="hdi"><button class="ib" data-hd="sozluk" aria-label="Sözlük" title="Sözlük"><span class="emo" aria-hidden="true">📖</span><span class="ar" lang="ota">لغت</span></button><button class="ib" data-hd="ayarlar" aria-label="Ayarlar">⚙</button></span>`;
 const streakTxt = () => { const st = streakNow(); return st ? "🔥 " + st + " gün" : ""; };
 
 // Dersler: tek yol, sırayla; dört bölüm
@@ -529,6 +533,9 @@ const pct = (r, w) => r + w ? Math.round(100 * r / (r + w)) : 0;
 // Rozetler: kademeli hedefler; durumdan hesaplanır, kazanıldığı gün S.bd'de tutulur. Her rozet bir değer (val) ve hedef (n) taşır.
 const secDone = id => LES.filter(L => L.s === id).every(passed);
 const corrects = () => Object.values(S.pr).reduce((a, o) => a + (o.r || 0), 0);
+// Talim yüzdesi: doğru cevap kalan yolun %8'ini ekler, yanlış %12 düşürür; eski kayıtta başarı oranından başlar
+const pctOf = o => o.p !== undefined ? o.p : (o.r || o.w) ? Math.round(100 * (o.r || 0) / ((o.r || 0) + (o.w || 0)) * Math.min(1, ((o.r || 0) + (o.w || 0)) / 40)) : 0;
+const pctStep = (o, ok) => { const p = pctOf(o); return Math.round((ok ? p + (100 - p) * 0.08 : p * 0.88) * 10) / 10; };
 const prR = id => (S.pr[id] || {}).r || 0;
 const BADGE_CATS = [["ders", "Dersler"], ["talim", "Talim"], ["duzen", "Düzen"], ["okuma", "Okuma ve sözlük"]];
 const BADGES = [];
@@ -589,15 +596,15 @@ function growth() {
   const hard = Object.entries(S.err).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const nxT = THEMES.find(x => x[2] > earned), acc = S.set.acc || "firuze";
   const sec = id => { const ls = LES.filter(L => L.s === id); return [ls.filter(passed).length, ls.length]; };
-  const tr = TR_MODES.map(m => { const o = S.pr[m.id] || {}; return [m.t, o.r || 0, o.w || 0, o.f || 0]; });
-  const sumR = tr.reduce((a, x) => a + x[1], 0), sumW = tr.reduce((a, x) => a + x[2], 0), sumF = tr.reduce((a, x) => a + x[3], 0);
+  const tr = TR_MODES.map(m => { const o = S.pr[m.id] || {}; return [m.t, Math.floor(pctOf(o)), (o.r || 0) + (o.w || 0)]; });
+  const trU = tr.filter(x => x[2]), avgP = trU.length ? Math.round(trU.reduce((a, x) => a + x[1], 0) / trU.length) : 0;
     app.innerHTML = `<h2>Terakkî${hdr}</h2>
     <div class="stats"><div class="stat"><b>${streakNow()}</b><span>gün seri</span></div><div class="stat"><b>${np}/${LES.length}</b><span>ders bitti</span></div><div class="stat"><b>${earned}/${BADGES.length}</b><span>rozet</span></div></div>
     ${fold("cal", calSummary(), calBlock())}
     ${fold("ders", `<b>Dersler</b><small>Harfler <span class="hl">${sec("harf").join("/")}</span> · Okuma <span class="hl">${sec("okuma").join("/")}</span> · Yazım <span class="hl">${sec("yazim").join("/")}</span> · Yazı türleri <span class="hl">${sec("yazi").join("/")}</span></small>`,
       `<div class="statsbox">${SECS.map(x => bar(x.t, ...sec(x.id))).join("")}${bar("Bildiğin harfler", nl, LET.length)}<p class="note mut">${Object.keys(S.pf).length} ders hiç yanlış yapmadan bitti.</p></div>`)}
-    ${fold("talim", `<b>Talim</b><small><span class="hl">${fmt(sumF)}</span> talim bitirildi · başarı <span class="hl">%${pct(sumR, sumW)}</span>${hard.length ? ` · zorlandığın: ${hard.slice(0, 4).map(([c]) => osm(c)).join(" ")}` : ""}</small>`,
-      `<div class="statsbox">${tr.map(([t, r, w, f]) => `<div class="covrow"><span>${esc(t)}</span><b>${fmt(f)} bitirildi · %${pct(r, w)}</b></div><div class="meter"><i style="width:${pct(r, w)}%"></i></div>`).join("")}<p class="note mut">“Bitir”e her bastığında bir talim sayılır. Yüzde: o talimdeki cevapların ne kadarı doğru.</p>
+    ${fold("talim", `<b>Talim</b><small>ustalık <span class="hl">%${avgP}</span>${hard.length ? ` · zorlandığın: ${hard.slice(0, 4).map(([c]) => osm(c)).join(" ")}` : ""}</small>`,
+      `<div class="statsbox">${tr.map(([t, p]) => `<div class="covrow"><span>${esc(t)}</span><b>%${p}</b></div><div class="meter"><i style="width:${p}%"></i></div>`).join("")}<p class="note mut">Doğru cevap verdikçe yüzde artar, yanlış cevapla azalır.</p>
       <div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Talim bu harfleri daha sık sorar; doğru bildikçe listeden düşerler.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok; yanlış yaptığın harfler burada birikir.</p>`}</div>`)}
     ${fold("rw", `<span class="rwrow"><span class="rwmini">${mosaic()}</span><span class="rwt"><b>Rozetler <span class="hl">${earned}/${BADGES.length}</span></b><small>${nxT ? `${nxT[2] - earned} rozet sonra “${nxT[1]}” teması` : "Bütün temalar açık"}</small></span></span>`,
       `<div class="rwbody"><div class="rwbig">${mosaic()}</div><p class="note mut">Her rozet mozaiğe bir karo ekler. Bir rozete dokunursan ayrıntısını görürsün.</p>
@@ -733,9 +740,28 @@ const VIEWS = { dersler: lessonsView, antrenman: trainView, gelisim: growth, aya
 // Geri dönünce kalınan yer: her liste sayfasının kaydırma yeri saklanır; sayfa değişince oraya dönülür (ders, soru ve metin sayfaları üstten açılır)
 const SCR = {}; let curPage = "";
 const pageKey = () => view + ":" + (gq ? "q" : view === "dersler" ? lv.mode : view === "antrenman" ? av.mode + (av.w || "") : "");
+const depthOf = k => /:q$/.test(k) ? 3 : /:text/.test(k) ? (av.w ? 2 : 1) : /:(les|txlist\w*)$/.test(k) ? 1 : 0;
+let popping = false, skipPops = 0;
+function goUp() {
+  if (gq) { const b = gq.back; gq = null; return b ? b() : render(); }
+  if (view === "dersler" && lv.mode !== "list") { lv = { mode: "list" }; return render(); }
+  if (view === "antrenman" && av.mode !== "hub") { av = av.mode === "text" && av.w ? { mode: "txlist", w: av.w } : { mode: "hub" }; return render(); }
+}
+// Sekme (hash) değişiminde de popstate gelir; onu hashchange ayırır: yalnızca aynı sekmedeki geri adımında bir üst sayfaya çıkılır
+let hashMoved = false;
+addEventListener("hashchange", () => { hashMoved = true; });
+addEventListener("popstate", () => { hashMoved = false; setTimeout(() => {
+  if (hashMoved) { hashMoved = false; return; }
+  if (skipPops) { skipPops--; return; }
+  popping = true; try { goUp(); } finally { popping = false; } }, 0); });
 function render() {
   const before = curPage; if (before) SCR[before] = window.scrollY;
   VIEWS[view](); curPage = pageKey();
+  if (curPage !== before && before && before.split(":")[0] === view) { // aynı sekmede derinlik değişti: tarayıcı geçmişini eşle
+    const d = depthOf(curPage) - depthOf(before);
+    if (d > 0 && !popping) history.pushState({ d: 1 }, "");
+    else if (d < 0 && !popping && history.state && history.state.d) { skipPops++; history.back(); }
+  }
   if (curPage !== before) { const list = /:(list|hub|txlist\w*|)$/.test(curPage); window.scrollTo(0, list ? SCR[curPage] || 0 : 0); }
 }
 // Sekme değiştir: hash güncellenir ve hemen çizilir (hashchange olayı sonradan gelince yeniden çizmek zararsız)

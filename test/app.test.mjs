@@ -350,7 +350,7 @@ test("Terakkî: takvim ve bütün bölümler açılır özetlerle tek sayfada", 
   assert.ok(a.$$("details.fold").every(x => !x.open), "hepsi kapalı başlar");
   assert.equal(a.$("svg rect.bar"), null, "bar grafiği yok");
   assert.match(a.$('details.fold[data-f="ders"] summary').textContent, /Harfler 8\/8 · Okuma 2\/7/);
-  assert.match(a.$('details.fold[data-f="talim"] summary').textContent, /3 talim bitirildi · başarı %75/);
+  assert.match(a.$('details.fold[data-f="talim"] summary').textContent, /ustalık %\d+/);
   assert.ok(a.$(".calgrid .cd.today.l3"), "bugün 50+ doğru");
   assert.deepEqual(a.errors, []);
 });

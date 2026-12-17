@@ -352,3 +352,5 @@ details.fold[data-f="rw"][open] .rwrow .rwmini{display:none}
 .trall p{margin:.3em 0}
 .fsec{display:flex;flex-direction:column;gap:2px}.fsec small{color:var(--muted);font-size:.82rem}
 .lesl>*:last-child{margin-bottom:0}
+.ib .emo{font-size:1rem;margin-inline-end:3px;line-height:1}
+.lesl .hub{box-sizing:border-box;max-width:100%}
