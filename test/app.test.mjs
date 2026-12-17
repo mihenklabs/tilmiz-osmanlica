@@ -26,7 +26,7 @@ test("ilk açılış: Dersler, hoş geldin, üç sekme, bölümler hatasız", ()
   assert.match(a.text(), /Hoş geldin/);
   assert.match(a.$(".welcome").textContent, /harfleri biliyor musun/);
   assert.equal(a.$(".nextc"), null, "ilk açılışta önce soru");
-  assert.deepEqual(a.$$("h3.sec").map(h => h.firstChild.textContent.trim()), ["Harfler", "Okuma", "Yazım kuralları", "Yazı türleri"]);
+  assert.deepEqual(a.$$('details.fold[data-f^="s-"] .fsec b').map(h => h.textContent.trim()), ["Harfler", "Okuma", "Yazım kuralları", "Yazı türleri"]);
   assert.equal(a.$("#knowL"), null);
   for (const t of ["antrenman", "gelisim", "ayarlar", "sozluk", "dersler"]) { a.go(t); assert.ok(a.text().length > 40, t); }
   assert.doesNotMatch(a.$("#app").innerHTML, /Sesli okuma|toVoice|XP/);

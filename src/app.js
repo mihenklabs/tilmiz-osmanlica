@@ -354,14 +354,16 @@ function lessonsView() {
   else h += `<div class="nextc"><span>Bütün dersler bitti</span><b>Aferin!</b><p>Artık talimlerle okumanı hızlandırabilirsin.</p><button class="btn" id="goTrain">Talime git</button></div>`;
   if (!fresh) h += nudgeCard();
   h += `<div class="sh2"><b>Ders yolu</b><span>${np}/${LES.length}</span></div><div class="meter"><i style="width:${100 * np / LES.length}%"></i></div>`;
+  if (!folds.has("_les")) { folds.add("_les"); folds.add("s-" + (nk >= 0 ? LES[nk].s : SECS[0].id)); }
   for (const sec of SECS) {
     const ls = LES.map((L, k) => [L, k]).filter(([L]) => L.s === sec.id), done = ls.filter(([L]) => passed(L)).length;
-    h += `<h3 class="sec">${esc(sec.t)} <small>${done}/${ls.length}</small></h3><p class="secd">${esc(sec.d)}</p>`;
-    h += ls.map(([L, k]) => lesRow(L, k)).join("");
+    // Her bölüm dokununca aşağı açılır; ilk açılışta sıradaki dersin bölümü açık gelir
+    h += fold("s-" + sec.id, `<span class="fsec"><b>${esc(sec.t)}</b><small><span class="hl">${done}/${ls.length}</span> · ${esc(sec.d)}</small></span>`, `<div class="lesl">${ls.map(([L, k]) => lesRow(L, k)).join("")}</div>`);
   }
   h += `<p class="note mut">${S.set.seq === false ? "Ders kilidi kapalı: bütün dersler açık. Ayarlar’dan yeniden açabilirsin." : "Dersler sırayla açılır. Bir dersi bitirmek için her soruyu art arda iki kez doğru cevapla; yanlış yaptığın soru biraz sonra yeniden gelir. Konuyu zaten biliyorsan kilitli derse dokunup açabilirsin."}</p>`;
   app.innerHTML = h;
   const gt = $("#goTrain"); if (gt) gt.onclick = () => nav("antrenman");
+  app.querySelectorAll("details.fold").forEach(d => d.addEventListener("toggle", () => { if (d.open) folds.add(d.dataset.f); else folds.delete(d.dataset.f); }));
   bindNudge(render);
   const ws = $("#wStart"); if (ws) ws.onclick = () => { S.welcomed = 1; save(); goLesson(0); };
   const wk = $("#wKnow"); if (wk) wk.onclick = () => { knowLetters(); checkBadges(); toast("Harf dersleri tamam sayıldı. Okuma bölümü açıldı."); render(); };

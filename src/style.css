@@ -350,3 +350,5 @@ details.fold[data-f="rw"][open] .rwrow .rwmini{display:none}
 .fw.on small{display:block}
 .trall{background:var(--soft);border-radius:14px;padding:10px 14px;margin-top:8px}
 .trall p{margin:.3em 0}
+.fsec{display:flex;flex-direction:column;gap:2px}.fsec small{color:var(--muted);font-size:.82rem}
+.lesl>*:last-child{margin-bottom:0}
