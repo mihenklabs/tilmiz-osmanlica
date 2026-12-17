@@ -27,7 +27,7 @@ export function loadParts() {
 }
 
 const fill = (tpl, head, scripts) => tpl.replace("<!-- @head -->\n", head).replace("<!-- @scripts -->\n", scripts);
-// Diğer Tilmiz uygulamaları: kök sitenin listesi (Tilmiz deposundaki src/root/uygulamalar.json) + ana uygulama Tilmiz Arapça;
+// Diğer Tilmiz uygulamaları: yalnızca kök sitenin listesi (Tilmiz deposundaki src/root/uygulamalar.json);
 // bu uygulama kendini çıkarır. Önce yerel kopya (TILMIZ_ROOT ya da D:/ElifBe), yoksa GitHub'dan; ikisi de yoksa liste boş kalır.
 async function otherApps() {
   let list = null;
@@ -35,9 +35,7 @@ async function otherApps() {
     if (!list && fs.existsSync(f)) try { list = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) {}
   if (!list) try { const r = await fetch("https://raw.githubusercontent.com/mihenklabs/tilmiz/main/src/root/uygulamalar.json"); if (r.ok) list = await r.json(); } catch (e) {}
   if (!list) { console.warn("uyarı: uygulamalar.json okunamadı; Diğer Tilmiz uygulamaları boş"); return []; }
-  const main = { name: "Tilmiz Arapça", repo: "tilmiz", ar: "عربي", color: "#1F3A68", tagline: "Arapça kelime, dil bilgisi, ayet ve hadis okuma pratiği." };
-  // Tilmiz Arapça kaydı uygulamalar.json'a eklenince oradaki kullanılır; elle eklenen yalnızca o kayıt yokken (çift kayıt olmaz)
-  return (list.some(a => a.repo === "tilmiz") ? list : [main, ...list]).filter(a => a.repo !== cfg.repo)
+  return list.filter(a => a.repo !== cfg.repo) // kendini repo alanına göre çıkarır (Tilmiz'deki gibi)
     .map(a => ({ name: a.name, ar: a.ar, color: a.color, tagline: a.tagline, url: `https://${cfg.githubUser}.github.io/${a.repo}/` }));
 }
 const DIGER_APPS = JSON.stringify(await otherApps());
