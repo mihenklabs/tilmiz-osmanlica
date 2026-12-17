@@ -392,3 +392,15 @@ test("Diğer Tilmiz uygulamaları: Ayarlar'da her zaman, kart 3 saatten sonra bi
   const c = openApp({ state: Object.assign(passedUpTo(2), { use: 200, nq: { off: 1 }, rv: { done: 1, d: b.ev("dayStr()") } }) });
   c.go("dersler"); assert.equal(c.$("#apCard"), null, "değerlendirme kartıyla aynı gün çıkmaz");
 });
+
+test("ders bitince Tekrar çalış ve Sonraki derse geç", () => {
+  const a = openApp({ state: base() });
+  a.ev("goLesson(0)"); a.click("#lSkip");
+  for (let i = 0; i < 200 && a.ev("!!gq"); i++) {
+    const ok = a.ev("gq.cur.q.opts.findIndex(o => o.ok)"); a.click(`[data-qo="${ok}"]`); a.ev("quizNext()");
+  }
+  assert.ok(a.$("#rAgain") && a.$("#rNext"), "iki düğme var");
+  assert.match(a.$("#rAgain").textContent, /Tekrar çalış/);
+  a.click("#rNext");
+  assert.equal(a.ev("lv.mode + ':' + lv.k"), "les:1", "sonraki dersin sayfası açıldı");
+});

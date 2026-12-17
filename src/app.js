@@ -330,10 +330,13 @@ function quizEnd() {
   const good = total && g.right >= total * 0.75;
   app.innerHTML = `<section class="tile done"><div class="ar" lang="ota">${full && (g.units || good) ? "آفرين" : "غيرت"}</div>
     <p><b>${g.right}/${total} doğru.</b></p><p>${esc(res || (good ? "Aferin!" : total ? "Biraz daha talimle olacak." : "Hiç soru cevaplamadın."))}</p></section>
-    <div class="row"><button class="btn" id="rBack">${esc(g.backLabel || "Geri")}</button><button class="btn primary" id="rAgain">${g.units ? "Yeniden çalış" : "Devam et"}</button></div>
+    ${full && g.units && g.next >= 0
+      ? `<div class="row"><button class="btn" id="rAgain">Tekrar çalış</button><button class="btn primary" id="rNext">Sonraki derse geç</button></div><div class="links"><button class="linkbtn" id="rBack">${esc(g.backLabel || "Geri")}</button></div>`
+      : `<div class="row"><button class="btn" id="rBack">${esc(g.backLabel || "Geri")}</button><button class="btn primary" id="rAgain">${g.units ? "Yeniden çalış" : "Devam et"}</button></div>`}
     ${reviewNative() ? "" : nudgeCard()}`;
   bindNudge(() => { const c = document.querySelector(".nudge"); if (c) c.remove(); });
   $("#rBack").onclick = () => { g.back ? g.back() : render(); };
+  const rn = $("#rNext"); if (rn) rn.onclick = () => { S.unl[LES[g.next].id] = 1; save(); goLesson(g.next); };
   $("#rAgain").onclick = () => startQuiz(Object.assign({}, g, { units: g.again ? g.again() : g.units, hist: [], cur: null, right: 0, wrong: 0, lastU: null }));
 }
 
@@ -414,7 +417,9 @@ function lessonPage(k) {
   const nx = $("#lNext"); if (nx) nx.onclick = () => { lv.step = i + 1; render(); window.scrollTo(0, 0); };
   const quiz = () => {
     if (!lesOf(L)) { S.les[L.id] = { n: 0 }; save(); } // başlanan harf dersi talimde harflerini açar
+    const lk = LES.indexOf(L);
     startQuiz({ title: L.t, units: lessonUnits(L), again: () => lessonUnits(L), backLabel: "Dersler", back: () => { lv = { mode: "list" }; render(); },
+      next: lk + 1 < LES.length ? lk + 1 : -1, // ders bitince "Sonraki derse geç"
       onDone: full => { if (!full) return "Ders yarıda kaldı. Kaldığın yerden yeniden başlayabilirsin."; const first = lesDone(L), nk = nextLesson(); if (!gq.wrong) { S.pf[L.id] = 1; save(); } return (first ? "Dersi bitirdin!" : "Ders pekişti.") + (nk >= 0 && first ? ` Sıradaki ders açıldı: “${LES[nk].t}”.` : "") + (alf && first ? " Talim’de yeni harflerle okuyabilirsin." : ""); } });
   };
   const q = $("#lQuiz"); if (q) q.onclick = quiz;
