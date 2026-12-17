@@ -3,7 +3,9 @@
 Durum: taslak. Uygulama şu an yalnızca dahili testte; mağaza girişi kullanıcı karar verince Play Console'da kullanıcı tarafından doldurulur. Görseller: `store/` (öne çıkan görsel, simge, 6 ekran görüntüsü; `node tools/assets/shots.mjs` yeniden üretir).
 
 ## Uygulama adı (en çok 30 karakter)
-Tilmiz Osmanlıca
+Tilmiz – Osmanlıca Öğren
+
+(Ailenin Play ad biçimi “Tilmiz – … Öğren”, kullanıcı kararı 18 Aralık 2026; Play Console'da kullanıcı değiştirir. Uygulama içindeki ad “Tilmiz Osmanlıca” kalır.)
 
 ## Kısa açıklama (en çok 80 karakter)
 Osmanlı Türkçesini okumayı öğren: harfler, okuma, yazım, rika ve sözlük

@@ -30,6 +30,7 @@ export function integrate(proj) {
   const pkgDir = path.join(app, "java/io/github/mihenklabs/tilmiz/osmanlica");
   if (!fs.existsSync(path.join(pkgDir, "LauncherActivity.java"))) throw new Error("LauncherActivity.java yok: paket adı ya da proje klasörü yanlış");
   copyDir(path.join(root, "android/src/main/java"), path.join(app, "java"));
+  copyDir(path.join(root, "android/src/main/res"), path.join(app, "res")); // uyarlanabilir simge (zemin, harf, temalı katman)
 
   // 1) LauncherActivity: postMessage köprüsünü ekle (açılış ekranı ve yedek davranış Bubblewrap'te kalır)
   patch(path.join(pkgDir, "LauncherActivity.java"), [

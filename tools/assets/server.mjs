@@ -14,6 +14,9 @@ const TARGETS = {
   "maskable-512": "src/pwa/icons/maskable-512.png",
   "monochrome-192": "src/pwa/icons/monochrome-192.png",
   "play-icon-512": "store/play-icon-512.png",
+  "adaptive-bg": "android/src/main/res/drawable-nodpi/osm_ic_bg.png",
+  "adaptive-fg": "android/src/main/res/drawable-nodpi/osm_ic_fg.png",
+  "adaptive-mono": "android/src/main/res/drawable-nodpi/osm_ic_mono.png",
 };
 const TYPES = { ".html": "text/html; charset=utf-8", ".woff2": "font/woff2", ".css": "text/css", ".json": "application/json" };
 

@@ -69,6 +69,16 @@ function mono(size) {
   return cv;
 }
 
+// Android uyarlanabilir simge katmanları (108 dp, xxxhdpi 432 px; Tilmiz'den). Ön katmandaki harf 66 dp güvenli alanın içinde kalır.
+// Arka: bordo zemin + desen; ön: harf (saydam); tek renkli: Android 13+ temalı simge için siluet.
+function adaptive(kind) {
+  const s = 432, cv = document.createElement("canvas"); cv.width = cv.height = s;
+  const ctx = cv.getContext("2d");
+  if (kind === "bg") { ctx.fillStyle = C.bg; ctx.fillRect(0, 0, s, s); pattern(ctx, s, s, s / 4); }
+  else teh(ctx, s / 2, s / 2, s * 0.5, kind === "mono" ? "#FFFFFF" : null);
+  return cv;
+}
+
 function feature() {
   const w = 1024, h = 500, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
   const ctx = cv.getContext("2d");
@@ -93,6 +103,9 @@ async function make() {
     "maskable-512": icon(512, { safe: true }),
     "monochrome-192": mono(192),
     "play-icon-512": icon(512, {}),
+    "adaptive-bg": adaptive("bg"),
+    "adaptive-fg": adaptive("fg"),
+    "adaptive-mono": adaptive("mono"),
   };
   const out = document.getElementById("out"); out.innerHTML = "";
   for (const [k, cv] of Object.entries(list)) { cv.title = k; out.appendChild(cv); }

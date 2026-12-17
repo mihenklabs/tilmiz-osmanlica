@@ -377,3 +377,18 @@ test("seslendirme: uygulama ile üretim betiği aynı özeti hesaplar; tek dosya
   assert.doesNotMatch(a.ev("String(say)"), /speechSynthesis/, "telefonun sesi kullanılmaz");
   assert.deepEqual(a.errors, []);
 });
+
+test("Diğer Tilmiz uygulamaları: Ayarlar'da her zaman, kart 3 saatten sonra bir kez (kendini listelemez)", () => {
+  const a = openApp({ state: passedUpTo(2) });
+  a.go("ayarlar");
+  assert.match(a.text(), /Diğer Tilmiz uygulamaları/);
+  const names = a.$$(".apps .app b").map(b => b.textContent);
+  assert.ok(names.length >= 1 && !names.includes("Tilmiz Osmanlıca"), "kendini listelemez: " + names);
+  assert.ok(a.$$(".apps .app").every(x => /^https:\/\/mihenklabs\.github\.io\//.test(x.getAttribute("href"))));
+  a.go("dersler"); assert.equal(a.$("#apCard"), null, "3 saatten önce kart yok");
+  const b = openApp({ state: Object.assign(passedUpTo(2), { use: 200, rv: { done: 1 }, nq: { off: 1 } }) });
+  b.go("dersler"); assert.ok(b.$("#apCard"), "3 saatten sonra kart çıkar");
+  b.click("#apNo"); assert.equal(b.$("#apCard"), null); assert.equal(b.state().ap.done, 1);
+  const c = openApp({ state: Object.assign(passedUpTo(2), { use: 200, nq: { off: 1 }, rv: { done: 1, d: b.ev("dayStr()") } }) });
+  c.go("dersler"); assert.equal(c.$("#apCard"), null, "değerlendirme kartıyla aynı gün çıkmaz");
+});
