@@ -126,7 +126,9 @@ test("harfleri biliyorum: açılışta sorulur; harf dersleri biter, okuma açı
   assert.equal(a.$(".welcome"), null);
   assert.ok(s.bd.harf && s.bd.ilk);
   const b = openApp({ state: base() }); b.go("ayarlar"); b.click("#setKnow"); assert.equal(b.ev("level()"), ALF.length, "Ayarlar'dan da atlanır");
-  a.go("antrenman"); assert.equal(a.$$("[data-tx]:not(:disabled)").length, readData("texts").length, "bütün metinler açık");
+  a.go("antrenman"); assert.equal(a.$$("[data-txl]:not(:disabled)").length, 2, "iki metin listesi");
+  let nt = 0; for (const w of ["own", "src"]) { a.go("antrenman"); a.click(`[data-txl="${w}"]`); nt += a.$$("[data-tx]:not(:disabled)").length; a.click("#tlBack"); }
+  assert.equal(nt, readData("texts").length, "bütün metinler açık"); a.go("antrenman");
   assert.ok(a.$('[data-tm="3"]').disabled, "yazım talimi okuma bitmeden kapalı");
 });
 
@@ -217,9 +219,9 @@ test("talim: serbest kip, Bitir ile sonuç; zorlanılan harf daha sık", () => {
 test("okuma metinleri harfleri öğrenilince açılır; kelimeye dokununca okunuş", () => {
   const a = openApp({ state: passedUpTo(2) });
   a.go("antrenman");
-  assert.equal(a.$$("[data-tx]:not(:disabled)").length, 0);
+  assert.equal(a.$$("[data-txl]:not(:disabled)").length, 0);
   const b = openApp({ state: passedUpTo(8) });
-  b.go("antrenman"); b.click('[data-tx="0"]');
+  b.go("antrenman"); b.click('[data-txl="own"]'); b.click('[data-tx="0"]');
   assert.ok(b.$$(".wchip.hid").length > 5);
   b.click(".wchip"); assert.ok(!b.$(".wchip").classList.contains("hid"));
   b.click("#tDone"); assert.ok(b.state().tx[0]); assert.ok(b.state().bd.metin1);

@@ -448,9 +448,19 @@ function trainView() {
   // Okuma metinleri: bu uygulama için yazılanlar; ardından Seçme Metinler: aslı Osmanlıca yazılmış metinlerden parçalar (src alanı olanlar)
   const txRow = k => { const t = TX[k], open = TX_LV[k] <= g; return `<button class="hub" data-tx="${k}" ${open ? "" : "disabled"}><span class="ar" lang="ota">${esc(t.s[0][0].split(" ").slice(0, 2).join(" "))}</span><span><strong>${esc(t.t)}${S.tx[k] ? ' <span class="pill ok">okundu</span>' : ""}</strong><span>${open ? (t.src ? esc(t.src.split(",")[0]) : "") : "🔒 Gereken harfleri öğrenince açılır"}</span></span></button>`; };
   const own = TX.map((t, k) => k).filter(k => !TX[k].src), famous = TX.map((t, k) => k).filter(k => TX[k].src);
-  h += `<h3 class="sec">Okuma metinleri</h3>` + own.map(txRow).join("");
-  if (famous.length) h += `<h3 class="sec">Seçme Metinler</h3><p class="secd">Aslı Osmanlıca yazılmış ibretlik metinlerden kısa parçalar.</p>` + famous.map(txRow).join("");
+  // Metinler: iki satır; dokununca ayrı sayfada metin listesi
+  const LISTS = { own: ["Alıştırma metinleri", "Bu uygulama için yazılmış kısa okuma metinleri", own, "قرائت"], src: ["Seçme Metinler", "Aslı Osmanlıca yazılmış ibretlik metinlerden kısa parçalar", famous, "منتخب"] };
+  if (av.mode === "txlist") {
+    const [t, d, ks] = LISTS[av.w];
+    app.innerHTML = `<div class="top"><button class="linkbtn" id="tlBack">← Talim</button></div><h2>${esc(t)}</h2><p class="sub">${esc(d)}.</p>` + ks.map(txRow).join("");
+    $("#tlBack").onclick = () => { av = { mode: "hub" }; render(); };
+    app.querySelectorAll("[data-tx]").forEach(b => b.onclick = () => goTrain({ mode: "text", k: +b.dataset.tx, w: av.w }));
+    return;
+  }
+  h += `<h3 class="sec">Metinler</h3>` + Object.entries(LISTS).filter(([, x]) => x[2].length).map(([w, [t, d, ks, ar]]) => { const n = ks.filter(k => TX_LV[k] <= g).length, rd = ks.filter(k => S.tx[k]).length;
+    return `<button class="hub" data-txl="${w}" ${n ? "" : "disabled"}><span class="ar" lang="ota">${ar}</span><span><strong>${esc(t)}</strong><span>${n ? esc(d) + (rd ? ` · ${rd}/${ks.length} okundu` : "") : "🔒 Gereken harfleri öğrenince açılır"}</span></span></button>`; }).join("");
   app.innerHTML = h;
+  app.querySelectorAll("[data-txl]").forEach(b => b.onclick = () => goTrain({ mode: "txlist", w: b.dataset.txl }));
   app.querySelectorAll("[data-tm]").forEach(b => b.onclick = () => trainQuiz(TR_MODES[+b.dataset.tm]));
   app.querySelectorAll("[data-tx]").forEach(b => b.onclick = () => goTrain({ mode: "text", k: +b.dataset.tx }));
 }
@@ -458,7 +468,7 @@ function trainView() {
 // Okuma metni: kelimeye dokununca okunuşu görünür; cümlenin okunuşu ve bugünkü Türkçesi açılabilir
 function textPage(k) {
   const t = TX[k], open = av.open || (av.open = {});
-  app.innerHTML = `<div class="top"><button class="linkbtn" id="tBack">← Talim</button></div>
+  app.innerHTML = `<div class="top"><button class="linkbtn" id="tBack">← ${av.w ? (av.w === "src" ? "Seçme Metinler" : "Alıştırma metinleri") : "Talim"}</button></div>
     <h2>${esc(t.t)}</h2>${t.src ? `<p class="txsrc">${esc(t.src)}</p>` : ""}<p class="sub">Önce kendin okumayı dene. Bir kelimeye dokununca okunuşu görünür.</p>
     ${t.s.map(([o, r, tr], i) => { const os = o.split(" "), rs = r.split(" "); return `<section class="sent">
       <div class="interlin">${os.map((x, j) => `<button class="wchip${(open[i + ":" + j] || open[i]) ? "" : " hid"}" data-w="${i}:${j}">${osm(x)}<small>${esc(rs[j] || "")}</small></button>`).join("")}</div>
@@ -466,11 +476,11 @@ function textPage(k) {
       ${open["t" + i] ? `<p class="trline">${esc(tr)}</p>` : ""}</section>`; }).join("")}
     <div class="row"><button class="btn primary" id="tDone">${S.tx[k] ? "Yeniden okudum" : "Okudum"}</button></div>
     <p class="note mut">${t.src ? "Metnin aslı Osmanlıca yazılmıştır; okunuş ve bugünkü Türkçesi bu uygulama için hazırlandı." : "Metinler bu uygulama için yazıldı; yazılışlar 19. yüzyıl sonu ve 20. yüzyıl başı basılı metinlerin imlâsını izler."}</p>`;
-  $("#tBack").onclick = () => { av = { mode: "hub" }; render(); };
+  $("#tBack").onclick = () => { av = av.w ? { mode: "txlist", w: av.w } : { mode: "hub" }; render(); };
   app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { open[b.dataset.w] = !open[b.dataset.w]; textPage(k); });
   app.querySelectorAll("[data-sr]").forEach(b => b.onclick = () => { open[b.dataset.sr] = !open[b.dataset.sr]; textPage(k); });
   app.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { open["t" + b.dataset.st] = !open["t" + b.dataset.st]; textPage(k); });
-  $("#tDone").onclick = () => { const first = !S.tx[k]; S.tx[k] = dayStr(); logDay("t", 1); markStudy(); save(); checkBadges(); toast(first ? `“${t.t}” okundu.` : "Tekrar okumak pekiştirir."); av = { mode: "hub" }; render(); window.scrollTo(0, 0); };
+  $("#tDone").onclick = () => { const first = !S.tx[k]; S.tx[k] = dayStr(); logDay("t", 1); markStudy(); save(); checkBadges(); toast(first ? `“${t.t}” okundu.` : "Tekrar okumak pekiştirir."); av = av.w ? { mode: "txlist", w: av.w } : { mode: "hub" }; render(); window.scrollTo(0, 0); };
 }
 
 // Terakkî: seri, takvim, bütün bölümlerin ilerlemesi, rozetler ve temalar; her bölüm tek satırdan dokununca büyür
