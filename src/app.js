@@ -310,6 +310,7 @@ function quizView() {
     if (gq.id) { const o = S.pr[gq.id] = S.pr[gq.id] || { r: 0, w: 0 }; o[ok ? "r" : "w"]++; }
     if (cur.u) { const u = cur.u; if (ok) { u.st++; if (u.st >= NEED) u.done = true; } else { u.st = 0; u.wait = 2; u.miss++; } }
     save(); checkBadges(); render();
+    if (ok && q.say) say(q.say);
     if (ok) setTimeout(() => { if (gq && gq.cur === cur && gq.peek === null) quizNext(); }, AUTO_MS);
     else { if (q.say) say(q.say); const n = $("#qNext"); if (n) n.focus({ preventScroll: true }); }
   };
@@ -442,10 +443,9 @@ function trainView() {
     app.innerHTML = h; $("#toLes").onclick = () => goLesson(0); return;
   }
   const known = lettersUpTo(g).map(l => l[0]);
-  h += `<p class="sub">Bildiğin harfler (${known.length}/${LET.length}): ${osm(known.join(" "), "known")}</p>`;
   h += TR_MODES.map((m, k) => { const ok = m.ok(g), o = S.pr[m.id]; return `<button class="hub" data-tm="${k}" ${ok ? "" : "disabled"}><span class="ar" lang="ota">${esc(m.g)}</span><span><strong>${esc(m.t)}</strong><span>${esc(ok ? m.d : (m.lock || "Biraz daha harf öğrenince") + " açılır")}${o ? ` · ${o.r} doğru` : ""}</span></span></button>`; }).join("");
   // Okuma metinleri: bu uygulama için yazılanlar; ardından Seçme Metinler: aslı Osmanlıca yazılmış metinlerden parçalar (src alanı olanlar)
-  const txRow = k => { const t = TX[k], open = TX_LV[k] <= g; return `<button class="hub" data-tx="${k}" ${open ? "" : "disabled"}><span class="ar" lang="ota">${esc(t.s[0][0].split(" ").slice(0, 2).join(" "))}</span><span><strong>${esc(t.t)}${S.tx[k] ? ' <span class="pill ok">okundu</span>' : ""}</strong><span>${open ? (t.src ? esc(t.src.split(",")[0]) + " · " : "") + `${t.s.length} satır` : "🔒 Gereken harfleri öğrenince açılır"}</span></span></button>`; };
+  const txRow = k => { const t = TX[k], open = TX_LV[k] <= g; return `<button class="hub" data-tx="${k}" ${open ? "" : "disabled"}><span class="ar" lang="ota">${esc(t.s[0][0].split(" ").slice(0, 2).join(" "))}</span><span><strong>${esc(t.t)}${S.tx[k] ? ' <span class="pill ok">okundu</span>' : ""}</strong><span>${open ? (t.src ? esc(t.src.split(",")[0]) : "") : "🔒 Gereken harfleri öğrenince açılır"}</span></span></button>`; };
   const own = TX.map((t, k) => k).filter(k => !TX[k].src), famous = TX.map((t, k) => k).filter(k => TX[k].src);
   h += `<h3 class="sec">Okuma metinleri</h3>` + own.map(txRow).join("");
   if (famous.length) h += `<h3 class="sec">Seçme Metinler</h3><p class="secd">Aslı Osmanlıca yazılmış ibretlik metinlerden kısa parçalar.</p>` + famous.map(txRow).join("");
@@ -653,7 +653,7 @@ function settings() {
   app.innerHTML = `<div class="top"><button class="linkbtn" id="setBack">← Geri</button></div><h2>Ayarlar</h2>
   <div class="set"><h3>Ders kilidi</h3><p>Açıkken dersler sırayla açılır. Kapatırsan bütün dersler ve antrenmanlarda bütün harfler açık olur.</p>${pills("seq", [[true, "Sırayla aç"], [false, "Kilidi kapat"]])}</div>
   ${secDone("harf") ? "" : `<div class="set"><h3>Harfleri biliyorum</h3><p>Harf derslerini bitmiş sayar; Okuma bölümü ve bütün harflerle talim açılır.</p><button class="btn" id="setKnow">Harf derslerini atla</button></div>`}
-  <div class="set"><h3>Doğru okunuşu dinletme</h3><p>Kelimeler ve cümleler insan sesiyle kaydedildi; sesler dinledikçe indirilir, sonra internetsiz de çalar. Kaydı olmayan kelimelerde Dinle düğmesi görünmez.${SES.size ? "" : " Bu sürümde ses dosyaları yok."}</p>${pills("tts", [[true, "Açık"], [false, "Kapalı"]])}</div>
+  <div class="set"><h3>Ses</h3>${pills("tts", [[true, "Açık"], [false, "Sessiz"]])}</div>
   ${remCard()}
   <div class="set"><h3>Ses efektleri ve titreşim</h3>${pills("fx", [[true, "Ses efektleri açık"], [false, "Kapalı"]])}<div style="height:8px"></div>${pills("hap", [[true, "Titreşim açık"], [false, "Kapalı"]])}</div>
   <div class="set"><h3>Görünüm</h3>${pills("theme", [["auto", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]])}</div>

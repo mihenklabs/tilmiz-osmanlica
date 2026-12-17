@@ -1,9 +1,9 @@
 # Yapılacaklar: 2. büyük düzenleme
 
 ## 3. tur: kullanım sınırı yenilenince yapılacak (kullanıcı, 17 Aralık 2026)
-1. **Ders alıştırmaları:** kelime ya da cümle doğru bilinince doğru okunuş kendiliğinden çalsın (sesi varsa).
-2. **Talim:** üstteki “Bildiğin harfler” satırı kalksın. **Karışık talim** kaldırılsın.
-3. **Metin listeleri:** metinlerin altında “kaç satır/cümle” yazmasın.
+1. ✅ (17 Ara) **Ders alıştırmaları:** kelime ya da cümle doğru bilinince doğru okunuş kendiliğinden çalsın (sesi varsa).
+2. **Talim:** ✅ üstteki “Bildiğin harfler” satırı kalktı. **Karışık talim** kaldırılsın.
+3. ✅ (17 Ara) **Metin listeleri:** metinlerin altında “kaç satır/cümle” yazmasın.
 4. **Geri dönünce kaydırma yeri korunsun:** bir menüden içeri girip geri gelince sayfanın en üstü değil, kalınan yer açılsın (Dersler, Talim, Terakkî, metin listeleri).
 5. **Okuma metinleri** Talim'de tek satırda toplansın; adı “Alıştırma metinleri” gibi bir şey olsun; dokununca ayrı sayfada metin listesi.
 6. **Seçme Metinler** de Talim'de tek satır; dokununca ayrı sayfada metin adları.
@@ -12,7 +12,7 @@
 9. **Dersler:** her bölüm (Harfler, Okuma, Yazım kuralları, Yazı türleri) dokununca aşağı doğru açılan bir sekme/akordeon olsun (Terakkî'deki bölümler gibi); içinde o bölümün dersleri.
 
 ## Bekleyen küçük işler (bir sonraki değişiklikle birlikte yapılacak; kullanıcı isteği)
-- Ayarlar'daki “Doğru okunuşu dinletme” bölümü, açıklamasız basit bir **sessize alma** ayarıyla değiştirilecek (ör. “Ses: Açık / Sessiz”; `S.set.tts`). Sesin davranışı aynen kalır: Dinle düğmesi ve yanlış cevapta kendiliğinden çalma sürer. (15 Aralık 2026)
+- ✅ (17 Ara) Ayarlar'daki “Doğru okunuşu dinletme” bölümü, açıklamasız basit bir **sessize alma** ayarıyla değiştirilecek (ör. “Ses: Açık / Sessiz”; `S.set.tts`). Sesin davranışı aynen kalır: Dinle düğmesi ve yanlış cevapta kendiliğinden çalma sürer. (15 Aralık 2026)
 
 **Durum (10 Aralık 2026):** A, B, C, D, E bölümleri yapıldı (sürüm 0.2.0, testler 28/28). F de yapıldı (10 Aralık, kullanıcı onayıyla indirildi): rika (Aref Ruqaa), talik (Noto Nastaliq Urdu), kûfî (Reem Kufi); Fontsource Arapça alt kümeleri, OFL; ڭ bu yazı tiplerinde yok, o harfli kelimeler bu bölümde sorulmaz. Sülüs ve divanî için açık lisanslı yazı tipi yok, yalnızca anlatımda geçiyor. Kalan: main'e gönderme (kullanıcı onayıyla).
 
