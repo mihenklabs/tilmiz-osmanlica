@@ -129,18 +129,48 @@
   ["أوت، او شيرين، گوزل گنجلك نعمتنه إستقامتله، طاعتله شكر ايتسه؛", "Evet, o şirin, güzel gençlik nîmetine istikametle, tâatle şükr etse;", "Genç, o tatlı ve güzel gençlik nimetine doğru yaşayarak ve ibadet ederek şükrederse,"],
   ["هم زياده‌لشير، هم باقيله‌شير، هم لذتله‌نير.", "hem ziyâdeleşir, hem bâkîleşir, hem lezzetlenir.", "gençlik hem çoğalır, hem kalıcı olur, hem tatlanır."]
 ]},
-{"t": "Dört kedi", "lv": 3, "src": "Said Nursî, Risale-i Nur, Mektubat, Yirmibirinci Mektub (kısa alıntı)", "s": [
-  ["بنم ياقين دوستلرم بيليرلر كه؛ ايكى اوچ سنه أول هر گون ياريم أكمك، او كويڭ أكمگى كوچك ايدى، معين بر تعيينم واردى كه، چوق دفعه بڭا كافى گلمييوردى.", "Benim yakın dostlarım bilirler ki; iki üç sene evvel her gün yarım ekmek, o köyün ekmeği küçük idi, muayyen bir tâyinim vardı ki, çok defa bana kâfî gelmiyordu.", "Yakın dostlarım bilir: İki üç yıl önce her gün bana yarım ekmek düşerdi (o köyün ekmeği küçüktü); çoğu zaman bana yetmezdi."],
-  ["صوڭره درت كدى بڭا مسافر گلديلر.", "Sonra dört kedi bana misâfir geldiler.", "Sonra dört kedi bana misafir geldi."],
-  ["او عين تعيينم هم بڭا، هم اونلره كافى گلدى.", "O aynı tâyinim hem bana, hem onlara kâfî geldi.", "Aynı ekmek hem bana hem onlara yetti."],
-  ["چوق كره ده فضله قاليردى.", "Çok kere de fazla kalırdı.", "Çoğu zaman artardı bile."],
-  ["ايشته شو حال او درجه تكرر ايدوب بڭا قناعت ويردى كه، بن كديلرڭ بركتندن إستفاده ايدييوردم.", "İşte şu hâl o derece tekerrür edip bana kanâat verdi ki, ben kedilerin bereketinden istifade ediyordum.", "Bu o kadar çok tekrarlandı ki anladım: Kedilerin bereketinden ben yararlanıyordum."],
-  ["قطعى بر صورتده إعلان ايدييورم:", "Kat'î bir sûrette ilân ediyorum:", "Açıkça söylüyorum:"],
-  ["اونلر بڭا بار دگل؛ هم اونلر بندن دگل، بن اونلردن منت آليردم.", "Onlar bana bâr değil; hem onlar benden değil, ben onlardan minnet alırdım.", "Onlar bana yük değildi; asıl ben onlara minnettardım."]
+{"t": "Yeniden diriliş", "lv": 3, "src": "Said Nursî, Risale-i Nur, Lem'alar, Onyedinci Lem'a, Dördüncü Nota (kısa alıntı)", "s": [
+  ["بيل كه، أكثريتله فاطر حكيمڭ عادتيدر:", "Bil ki, ekseriyetle Fâtır‑ı Hakîm’in âdetidir:", "Bil ki, her şeyi hikmetle yaratan Allah'ın çoğu zaman âdeti şudur:"],
+  ["أهميتلى و قيمتدار شيلرى عينيله إعاده ايدييور.", "Ehemmiyetli ve kıymetdâr şeyleri aynıyla iâde ediyor.", "Önemli ve değerli şeyleri aynen geri getirir."],
+  ["يعنى، أكثر أشيانڭ مثليله تازه‌لنمسى،", "Yani, ekser eşyanın misliyle tazelenmesi,", "Yani çoğu şey benzeriyle yenilenir;"],
+  ["موسملرڭ تبدلنده، عصرلرڭ دگيشمه‌سنده او قيمتدار، أهميتلى شيلرى عينيله إعاده ايدييور.", "mevsimlerin tebeddülünde, asırların değişmesinde o kıymetdâr, ehemmiyetli şeyleri aynıyla iâde ediyor.", "ama mevsimler ve çağlar değişirken o değerli, önemli şeyleri aynen geri getirir."],
+  ["يومى و سنوى و عصرى حشرلرڭ عمومنده، شو قاعده عادت‌الله أكثريتله مطرد گورونويور.", "Yevmî ve senevî ve asrî haşirlerin umumunda, şu kaide‑i âdetullâh ekseriyetle muttarid görünüyor.", "Her gün, her yıl ve her çağda olan yeniden dirilişlerin hepsinde Allah'ın bu kanunu çoğunlukla bozulmadan işler."],
+  ["ايشته بو ثابت قاعده‌يه بناء ديرز:", "İşte bu sâbit kaideye binâen deriz:", "İşte bu değişmez kurala dayanarak deriz:"],
+  ["مادام، فنونڭ إتفاقيله و علومڭ شهادتيله، خلقت شجره‌سنڭ أڭ مكمل ميوه‌سى إنساندر.", "Mâdem, fünûnun ittifakıyla ve ulûmun şehâdetiyle, hilkat şeceresinin en mükemmel meyvesi insandır.", "Bütün ilimlerin birlikte gösterdiği gibi, yaratılış ağacının en mükemmel meyvesi insandır."],
+  ["و مخلوقات ايچنده أڭ أهميتلى، إنساندر.", "Ve mahlûkat içinde en ehemmiyetli, insandır.", "Yaratılmışlar içinde en önemlisi insandır."],
+  ["و موجودات ايچنده أڭ قيمتدار، إنساندر.", "Ve mevcûdât içinde en kıymetdâr, insandır.", "Var olanlar içinde en değerlisi insandır."],
+  ["و إنسانڭ بر فردى، سائر حيواناتڭ بر نوعى حكمنده‌در.", "Ve insanın bir ferdi, sâir hayvanatın bir nev'i hükmündedir.", "Tek bir insan, öbür canlıların bütün bir türü kadar değerlidir."],
+  ["ألبته، قطعى بر حدس ايله حكم ايديلير كه؛", "Elbette, kat'î bir hads ile hükm edilir ki;", "Öyleyse kesin bir sezgiyle anlaşılır ki,"],
+  ["حشر و نشر أكبرده، بشرڭ هر بر فردى عينيله، جسميله، إسميله، رسميله إعاده ايديله‌جكدر.", "haşir ve neşr‑i ekberde, beşerin her bir ferdi aynıyla, cismiyle, ismiyle, resmiyle iâde edilecektir.", "büyük diriliş gününde her insan kendisiyle, bedeniyle, adıyla ve görünüşüyle aynen yeniden getirilecektir."]
 ]},
 {"t": "Nimete saygı", "lv": 3, "src": "Said Nursî, Risale-i Nur, Lem'alar, Ondokuzuncu Lem'a (İktisat Risalesi), Birinci Nükte (kısa alıntı)", "s": [
   ["خالق رحيم، نوع بشره ويرديگى نعمتلرڭ مقابلنده شكر ايسته‌يور.", "Hàlık‑ı Rahîm, nev-i beşere verdiği nîmetlerin mukâbilinde şükür istiyor.", "Merhametli Yaratıcı, insanlara verdiği nimetlere karşılık şükür istiyor."],
   ["إسراف ايسه شكره ضددر، نعمته قارشى خسارتلى بر إستخفافدر.", "İsrâf ise şükre zıttır, nîmete karşı hasâretli bir istihfaftır.", "İsraf şükrün tersidir; nimeti küçümsemektir ve zarar getirir."],
   ["إقتصاد ايسه، نعمته قارشى تجارتلى بر إحترامدر.", "İktisat ise, nîmete karşı ticâretli bir ihtiramdır.", "Tutumlu olmak ise nimete saygıdır ve kazanç getirir."]
+]},
+{"t": "Sebepler perdedir", "lv": 3, "src": "Said Nursî, Risale-i Nur, Mesnevî-i Nuriye, Birinci Risale: Lem'alar (kısa alıntı)", "s": [
+  ["أى دائره أسبابدن ظهور ايدن ايشلرى، حادثه‌لرى أسبابه إسناد ايدن غافل، جاهل!", "Ey dâire‑i esbâbdan zuhûr eden işleri, hâdiseleri esbâba isnâd eden gâfil, câhil!", "Ey sebepler dünyasında ortaya çıkan işleri ve olayları sebeplere bağlayan gafil ve bilgisiz kişi!"],
+  ["مال صاحبى ظن ايتديگڭ أسباب، مال صاحبى دگللردر.", "Mal sâhibi zann ettiğin esbâb, mal sâhibi değillerdir.", "Malın sahibi sandığın sebepler, malın sahibi değildir."],
+  ["أصل مال صاحبى، اونلرڭ آرقه‌سنده ايش گورن قدرت أزليه‌در.", "Asıl mal sâhibi, onların arkasında iş gören Kudret‑i Ezeliyedir.", "Asıl sahibi, onların arkasında işi gören, ezelden beri var olan Allah'ın kudretidir."],
+  ["اونلر، آنجق او قدرتدن گلن حقيقى تأثيرلرى إعلان و نشر ايتمكله موظفدرلر.", "Onlar, ancak o kudretten gelen hakîki te'sirleri ilân ve neşr etmekle muvazzaftırlar.", "Sebepler yalnızca o kudretten gelen gerçek etkileri duyurmakla görevlidir."],
+  ["ديمك، دائره أسباب، حكومتڭ قلم دائره‌سى حكمنده‌در كه،", "Demek, dâire‑i esbâb, hükûmetin kalem dâiresi hükmündedir ki,", "Demek ki sebepler dünyası, devletin yazı işleri dairesi gibidir;"],
+  ["يوقاريدن گلن أمرلرڭ تبليغاتى او دائره‌دن ياپيلييور.", "yukarıdan gelen emirlerin tebliğâtı o dâireden yapılıyor.", "yukarıdan gelen emirler o daireden duyurulur."],
+  ["چونكه، عزت و عظمت پرده‌يى إقتضا ايدر؛", "Çünkü, izzet ve azamet perdeyi iktiza eder;", "Çünkü Allah'ın yüceliği ve büyüklüğü bir perde ister;"],
+  ["توحيد و جلال دخى شركتى رد ايدر، تأثيرى أسبابه ويرمييور.", "tevhid ve celâl dahi şirketi redd eder, te'siri esbâba vermiyor.", "birliği ve celâli ise ortaklığı kabul etmez, gerçek etkiyi sebeplere vermez."]
+]},
+{"t": "Allah'ın rızası yeter", "lv": 3, "src": "Said Nursî, Risale-i Nur, Mesnevî-i Nuriye, Sekizinci Risale: Zerre (kısa alıntı)", "s": [
+  ["أى نفس!", "Ey nefis!", "Ey nefsim!"],
+  ["أگر تقوا و عمل صالح ايله خالقڭى راضى ايتدى ايسه‌ڭ،", "Eğer takvâ ve amel‑i sâlih ile Hàlık’ını râzı etti isen,", "Eğer günahtan sakınarak ve iyi işler yaparak Yaratanını razı ettiysen,"],
+  ["خلقڭ رضاسنى تحصيله لزوم يوقدر، او كافيدر.", "halkın rızâsını tahsile lüzum yoktur, o kâfîdir.", "insanları memnun etmeye gerek yoktur, O yeter."],
+  ["أگر خلق ده اللهڭ حسابنه رضا و محبت گوستررلرسه، اييدر.", "Eğer halk da Allah’ın hesabına rızâ ve muhabbet gösterirlerse, iyidir.", "İnsanlar da Allah için seni sever ve hoşnut olurlarsa, bu iyidir."],
+  ["شايد اونلرڭكى دنيا حسابنه اولورسه قيمتى يوقدر.", "Şâyet onlarınki dünya hesabına olursa kıymeti yoktur.", "Ama sevgileri dünyalık bir çıkar için ise değeri yoktur."],
+  ["چونكه، اونلر ده سنڭ گبى عاجز قوللردر.", "Çünkü, onlar da senin gibi âciz kullardır.", "Çünkü onlar da senin gibi güçsüz kullardır."],
+  ["مع‌هذا ايكنجى شقى تعقيب ايتمكده شرك خفى اولديغى گبى،", "Maahazâ ikinci şıkkı takib etmekte şirk‑i hafî olduğu gibi,", "Üstelik insanları memnun etmeye uğraşmakta gizli bir şirk olduğu gibi,"],
+  ["تحصيلى ده ممكن دگلدر.", "tahsili de mümkün değildir.", "herkesi memnun etmek mümkün de değildir."],
+  ["أوت، بر مصلحت ايچون سلطانه مراجعت ايدن آدم،", "Evet, bir maslahat için sultana müracaat eden adam,", "Evet, bir işi için padişaha başvuran kişi"],
+  ["سلطانى إرضا ايتمش ايسه، او ايش گورولور.", "sultanı irzâ etmiş ise, o iş görülür.", "padişahı razı ettiyse, işi görülür."],
+  ["ايتمه‌مش ايسه خلقڭ إلتماسيله چوق زحمت اولور.", "Etmemiş ise halkın iltimasıyla çok zahmet olur.", "Razı etmediyse, başkalarının aracılığıyla çok zahmet çeker."],
+  ["مع‌ما‌فيه، ينه سلطانڭ إذنى لازمدر.", "Maamâfih, yine sultanın izni lâzımdır.", "Yine de padişahın izni gerekir."],
+  ["إذنى ده رضاسنه متوقفدر.", "İzni de rızâsına mütevakkıftır.", "İzni de onun razı olmasına bağlıdır."]
 ]}
 ]
