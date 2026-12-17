@@ -205,7 +205,7 @@ test("talim: serbest kip, Bitir ile sonuç; zorlanılan harf daha sık", () => {
   a.click('[data-tm="0"]'); for (let i = 0; i < 12; i++) answer(a, false);
   a.click("#qEnd");
   assert.match(a.text(), /0\/12 doğru/);
-  const s = a.state(); assert.equal(s.pr.harf.w, 12);
+  const s = a.state(); assert.equal(s.pr.harf.w, 12); assert.equal(s.pr.harf.f, 1, "bitirilen talim sayıldı");
   assert.ok(Object.keys(s.err).length + Object.keys(s.werr).length > 0, "zorlanılanlar kaydedildi");
   a.go("gelisim"); assert.match(a.text(), /Zorlandığın harfler/);
   const b = openApp({ state: Object.assign(passedUpTo(8), { err: { "ث": 200 } }) });
@@ -342,13 +342,13 @@ test("puan verme kartı yalnızca Play sürümünde ve yeterli kullanımdan sonr
 
 test("Terakkî: takvim ve bütün bölümler açılır özetlerle tek sayfada", () => {
   const d = new Date(), ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  const a = openApp({ state: Object.assign(passedUpTo(10), { log: { [ds]: { a: 60, c: 55, L: 1 } }, pr: { kelime: { r: 30, w: 10 } } }) });
+  const a = openApp({ state: Object.assign(passedUpTo(10), { log: { [ds]: { a: 60, c: 55, L: 1 } }, pr: { kelime: { r: 30, w: 10, f: 3 } } }) });
   a.go("gelisim");
   assert.deepEqual(a.$$("details.fold").map(x => x.dataset.f), ["cal", "ders", "talim", "rw"]);
   assert.ok(a.$$("details.fold").every(x => !x.open), "hepsi kapalı başlar");
   assert.equal(a.$("svg rect.bar"), null, "bar grafiği yok");
   assert.match(a.$('details.fold[data-f="ders"] summary').textContent, /Harfler 8\/8 · Okuma 2\/7/);
-  assert.match(a.$('details.fold[data-f="talim"] summary').textContent, /30 doğru · 10 yanlış · başarı %75/);
+  assert.match(a.$('details.fold[data-f="talim"] summary').textContent, /3 talim bitirildi · başarı %75/);
   assert.ok(a.$(".calgrid .cd.today.l3"), "bugün 50+ doğru");
   assert.deepEqual(a.errors, []);
 });

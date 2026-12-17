@@ -320,7 +320,9 @@ function quizView() {
 function quizEnd() {
   const g = gq; if (!g) return;
   const total = g.right + g.wrong, full = !g.units || g.units.every(u => u.done), res = g.onDone ? g.onDone(full) : null;
-  gq = null; checkBadges();
+  gq = null;
+  if (!g.units && g.id && total) { const o = S.pr[g.id] = S.pr[g.id] || { r: 0, w: 0 }; o.f = (o.f || 0) + 1; save(); } // bitirilen talim
+  checkBadges();
   const good = total && g.right >= total * 0.75;
   app.innerHTML = `<section class="tile done"><div class="ar" lang="ota">${full && (g.units || good) ? "آفرين" : "غيرت"}</div>
     <p><b>${g.right}/${total} doğru.</b></p><p>${esc(res || (good ? "Aferin!" : total ? "Biraz daha talimle olacak." : "Hiç soru cevaplamadın."))}</p></section>
@@ -573,15 +575,15 @@ function growth() {
   const hard = Object.entries(S.err).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const nxT = THEMES.find(x => x[2] > earned), acc = S.set.acc || "firuze";
   const sec = id => { const ls = LES.filter(L => L.s === id); return [ls.filter(passed).length, ls.length]; };
-  const tr = TR_MODES.map(m => { const o = S.pr[m.id] || {}; return [m.t, o.r || 0, o.w || 0]; });
-  const sumR = tr.reduce((a, x) => a + x[1], 0), sumW = tr.reduce((a, x) => a + x[2], 0);
+  const tr = TR_MODES.map(m => { const o = S.pr[m.id] || {}; return [m.t, o.r || 0, o.w || 0, o.f || 0]; });
+  const sumR = tr.reduce((a, x) => a + x[1], 0), sumW = tr.reduce((a, x) => a + x[2], 0), sumF = tr.reduce((a, x) => a + x[3], 0);
     app.innerHTML = `<h2>Terakkî${hdr}</h2>
     <div class="stats"><div class="stat"><b>${streakNow()}</b><span>gün seri</span></div><div class="stat"><b>${np}/${LES.length}</b><span>ders bitti</span></div><div class="stat"><b>${earned}/${BADGES.length}</b><span>rozet</span></div></div>
     ${fold("cal", calSummary(), calBlock())}
     ${fold("ders", `<b>Dersler</b><small>Harfler <span class="hl">${sec("harf").join("/")}</span> · Okuma <span class="hl">${sec("okuma").join("/")}</span> · Yazım <span class="hl">${sec("yazim").join("/")}</span> · Yazı türleri <span class="hl">${sec("yazi").join("/")}</span></small>`,
       `<div class="statsbox">${SECS.map(x => bar(x.t, ...sec(x.id))).join("")}${bar("Bildiğin harfler", nl, LET.length)}<p class="note mut">${Object.keys(S.pf).length} ders hiç yanlış yapmadan bitti.</p></div>`)}
-    ${fold("talim", `<b>Talim</b><small><span class="hl">${fmt(sumR)}</span> doğru · ${fmt(sumW)} yanlış · başarı <span class="hl">%${pct(sumR, sumW)}</span>${hard.length ? ` · zorlandığın: ${hard.slice(0, 4).map(([c]) => osm(c)).join(" ")}` : ""}</small>`,
-      `<div class="statsbox">${tr.map(([t, r, w]) => `<div class="covrow"><span>${esc(t)}</span><b>${fmt(r)} doğru · %${pct(r, w)}</b></div><div class="meter"><i style="width:${pct(r, w)}%"></i></div>`).join("")}<p class="note mut">Yüzde: o talimdeki cevapların ne kadarı doğru.</p>
+    ${fold("talim", `<b>Talim</b><small><span class="hl">${fmt(sumF)}</span> talim bitirildi · başarı <span class="hl">%${pct(sumR, sumW)}</span>${hard.length ? ` · zorlandığın: ${hard.slice(0, 4).map(([c]) => osm(c)).join(" ")}` : ""}</small>`,
+      `<div class="statsbox">${tr.map(([t, r, w, f]) => `<div class="covrow"><span>${esc(t)}</span><b>${fmt(f)} bitirildi · %${pct(r, w)}</b></div><div class="meter"><i style="width:${pct(r, w)}%"></i></div>`).join("")}<p class="note mut">“Bitir”e her bastığında bir talim sayılır. Yüzde: o talimdeki cevapların ne kadarı doğru.</p>
       <div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Talim bu harfleri daha sık sorar; doğru bildikçe listeden düşerler.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok; yanlış yaptığın harfler burada birikir.</p>`}</div>`)}
     ${fold("rw", `<span class="rwrow"><span class="rwmini">${mosaic()}</span><span class="rwt"><b>Rozetler <span class="hl">${earned}/${BADGES.length}</span></b><small>${nxT ? `${nxT[2] - earned} rozet sonra “${nxT[1]}” teması` : "Bütün temalar açık"}</small></span></span>`,
       `<div class="rwbody"><div class="rwbig">${mosaic()}</div><p class="note mut">Her rozet mozaiğe bir karo ekler. Bir rozete dokunursan ayrıntısını görürsün.</p>
