@@ -7,7 +7,7 @@
 4. **Geri dönünce kaydırma yeri korunsun:** bir menüden içeri girip geri gelince sayfanın en üstü değil, kalınan yer açılsın (Dersler, Talim, Terakkî, metin listeleri).
 5. ✅ (17 Ara) **Okuma metinleri** Talim'de tek satırda toplansın; adı “Alıştırma metinleri” gibi bir şey olsun; dokununca ayrı sayfada metin listesi.
 6. ✅ (17 Ara) **Seçme Metinler** de Talim'de tek satır; dokununca ayrı sayfada metin adları.
-7. **Seçme Metinler okuma sayfası:** Osmanlıca metin kelime kutuları olarak değil, akan düz metin olarak; bir kelimeye dokununca altında okunuşu çıksın ama kelimeler düğme gibi görünmesin. Metnin altında tek “Okunuşu göster” ve tek “Anlamı göster” düğmesi (bütün metin için).
+7. ✅ (17 Ara) **Seçme Metinler okuma sayfası:** Osmanlıca metin kelime kutuları olarak değil, akan düz metin olarak; bir kelimeye dokununca altında okunuşu çıksın ama kelimeler düğme gibi görünmesin. Metnin altında tek “Okunuşu göster” ve tek “Anlamı göster” düğmesi (bütün metin için).
 8. ✅ (17 Ara) **Terakkî → Talim:** doğru sayısı yerine “bitirilen talim” sayısı gösterilsin (her “Bitir” bir talim sayılır); bölüm adları ve sekmeler şimdiki talim düzenine göre güncellensin (Karışık yok).
 9. **Dersler:** her bölüm (Harfler, Okuma, Yazım kuralları, Yazı türleri) dokununca aşağı doğru açılan bir sekme/akordeon olsun (Terakkî'deki bölümler gibi); içinde o bölümün dersleri.
 

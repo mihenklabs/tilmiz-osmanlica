@@ -470,7 +470,9 @@ function textPage(k) {
   const t = TX[k], open = av.open || (av.open = {});
   app.innerHTML = `<div class="top"><button class="linkbtn" id="tBack">← ${av.w ? (av.w === "src" ? "Seçme Metinler" : "Alıştırma metinleri") : "Talim"}</button></div>
     <h2>${esc(t.t)}</h2>${t.src ? `<p class="txsrc">${esc(t.src)}</p>` : ""}<p class="sub">Önce kendin okumayı dene. Bir kelimeye dokununca okunuşu görünür.</p>
-    ${t.s.map(([o, r, tr], i) => { const os = o.split(" "), rs = r.split(" "); return `<section class="sent">
+    ${t.src ? `<section class="flowtx" dir="rtl">${t.s.map(([o, r], i) => { const rs = r.split(" "); return `<p class="fline">${o.split(" ").map((x, j) => `<span class="fw${(open[i + ":" + j] || open.all) ? " on" : ""}" data-w="${i}:${j}">${osm(x)}<small>${esc(rs[j] || "")}</small></span>`).join(" ")}</p>`; }).join("")}</section>
+      <div class="srow"><button class="linkbtn" data-sr="all">${open.all ? "Okunuşu gizle" : "Okunuşu göster"}</button><button class="linkbtn" data-st="all">${open.tall ? "Anlamı gizle" : "Anlamı göster"}</button></div>
+      ${open.tall ? `<section class="trall">${t.s.map(x => `<p>${esc(x[2])}</p>`).join("")}</section>` : ""}` : t.s.map(([o, r, tr], i) => { const os = o.split(" "), rs = r.split(" "); return `<section class="sent">
       <div class="interlin">${os.map((x, j) => `<button class="wchip${(open[i + ":" + j] || open[i]) ? "" : " hid"}" data-w="${i}:${j}">${osm(x)}<small>${esc(rs[j] || "")}</small></button>`).join("")}</div>
       <div class="srow"><button class="linkbtn" data-sr="${i}">${open[i] ? "Okunuşu gizle" : "Okunuşu göster"}</button><button class="linkbtn" data-st="${i}">${open["t" + i] ? "Anlamı gizle" : "Anlamı göster"}</button></div>
       ${open["t" + i] ? `<p class="trline">${esc(tr)}</p>` : ""}</section>`; }).join("")}
