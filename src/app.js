@@ -484,7 +484,7 @@ function textPage(k) {
   app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { open[b.dataset.w] = !open[b.dataset.w]; textPage(k); });
   app.querySelectorAll("[data-sr]").forEach(b => b.onclick = () => { open[b.dataset.sr] = !open[b.dataset.sr]; textPage(k); });
   app.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { open["t" + b.dataset.st] = !open["t" + b.dataset.st]; textPage(k); });
-  $("#tDone").onclick = () => { const first = !S.tx[k]; S.tx[k] = dayStr(); logDay("t", 1); markStudy(); save(); checkBadges(); toast(first ? `“${t.t}” okundu.` : "Tekrar okumak pekiştirir."); av = av.w ? { mode: "txlist", w: av.w } : { mode: "hub" }; render(); window.scrollTo(0, 0); };
+  $("#tDone").onclick = () => { const first = !S.tx[k]; S.tx[k] = dayStr(); logDay("t", 1); markStudy(); save(); checkBadges(); toast(first ? `“${t.t}” okundu.` : "Tekrar okumak pekiştirir."); av = av.w ? { mode: "txlist", w: av.w } : { mode: "hub" }; render(); };
 }
 
 // Terakkî: seri, takvim, bütün bölümlerin ilerlemesi, rozetler ve temalar; her bölüm tek satırdan dokununca büyür
@@ -730,14 +730,21 @@ function startTour(k = 0) {
 
 // ---------- yönlendirici ----------
 const VIEWS = { dersler: lessonsView, antrenman: trainView, gelisim: growth, ayarlar: settings, sozluk: dictView };
-function render() { VIEWS[view](); }
+// Geri dönünce kalınan yer: her liste sayfasının kaydırma yeri saklanır; sayfa değişince oraya dönülür (ders, soru ve metin sayfaları üstten açılır)
+const SCR = {}; let curPage = "";
+const pageKey = () => view + ":" + (gq ? "q" : view === "dersler" ? lv.mode : view === "antrenman" ? av.mode + (av.w || "") : "");
+function render() {
+  const before = curPage; if (before) SCR[before] = window.scrollY;
+  VIEWS[view](); curPage = pageKey();
+  if (curPage !== before) { const list = /:(list|hub|txlist\w*|)$/.test(curPage); window.scrollTo(0, list ? SCR[curPage] || 0 : 0); }
+}
 // Sekme değiştir: hash güncellenir ve hemen çizilir (hashchange olayı sonradan gelince yeniden çizmek zararsız)
 function nav(t) { if (location.hash !== "#" + t) location.hash = "#" + t; route(); }
 function route() {
   const h = location.hash.slice(1), prev = view; view = VIEWS[h] ? h : "dersler";
   if (gq && gq.v !== view && ["dersler", "antrenman", "gelisim"].includes(view)) gq = null; // yarım soru başka sekmede görünmesin
   document.querySelectorAll("nav.tabs a").forEach(a => { if (a.dataset.v === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  render(); window.scrollTo(0, 0);
+  render();
 }
 addEventListener("hashchange", route);
 // Sekmeye yeniden dokununca o sekmenin ana ekranına dönülür
