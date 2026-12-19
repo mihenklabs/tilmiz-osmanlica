@@ -752,6 +752,20 @@ function importText(t) {
   if (!o || o.app !== "tilmiz-osmanlica" || !o.S || typeof o.S !== "object") return "Bu dosya Tilmiz Osmanlıca yedeği değil.";
   S = normalize(o.S); save(); applyTheme(); return null;
 }
+// Basılı tutunca çalışan düğme (yanlışlıkla basılmasın): doluş çubuğu ms boyunca dolar, erken bırakınca iptal. Klavyede Enter/boşluk basılı tutulur.
+function holdButton(b, ms, done) {
+  if (!b) return;
+  let t0 = 0, raf = 0;
+  const bar = b.querySelector(".holdbar"), set = p => { if (bar) bar.style.width = (p * 100) + "%"; };
+  const stop = () => { cancelAnimationFrame(raf); t0 = 0; set(0); };
+  const step = () => { const p = Math.min(1, (Date.now() - t0) / ms); set(p); if (p >= 1) { stop(); done(); } else raf = requestAnimationFrame(step); };
+  const start = e => { if (t0) return; if (e) e.preventDefault(); t0 = Date.now(); raf = requestAnimationFrame(step); };
+  b.addEventListener("pointerdown", start); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") start(e); });
+  b.addEventListener("keyup", e => { if (e.key === "Enter" || e.key === " ") stop(); });
+  b.addEventListener("click", e => { e.preventDefault(); if (!t0) toast("Sıfırlamak için düğmeyi basılı tut."); });
+  b.addEventListener("contextmenu", e => e.preventDefault());
+}
 function settings() {
   app.innerHTML = `<div class="top"><button class="linkbtn" id="setBack">← Geri</button></div><h2>Ayarlar</h2>
   <div class="set"><h3>Ders kilidi</h3><p>Açıkken dersler sırayla açılır. Kapatırsan bütün dersler ve antrenmanlarda bütün harfler açık olur.</p>${pills("seq", [[true, "Sırayla aç"], [false, "Kilidi kapat"]])}</div>
@@ -763,7 +777,7 @@ function settings() {
   <div class="set"><h3>Yedekle ve geri yükle</h3><p>İlerlemen yalnızca bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.${natPortOn() ? " Play uygulaması ilerlemenin bir kopyasını ayrıca kendi içinde saklar; tarayıcı verisi silinirse açılışta geri yüklemeyi önerir." : ""}</p><p class="note mut">Kayıt boyutu: ${Math.ceil(saveSize() / 1024)} KB (bu sitedeki bütün Tilmiz uygulamaları: ${Math.ceil(originSize() / 1024)} KB).</p>
     <div class="row"><button class="btn" id="bkSave">Yedek dosyası al</button><label class="btn" for="bkFile">Yedeği geri yükle</label><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
     <details class="bkp"><summary>Metin olarak kopyala / yapıştır</summary><textarea id="bkTxt" rows="4" spellcheck="false"></textarea><div class="row"><button class="btn" id="bkCopy">Yedeği göster</button><button class="btn" id="bkPaste">Yapıştırılanı yükle</button></div></details></div>
-  <div class="set"><h3>Sıfırla</h3><p>Bütün ilerlemeyi siler. Geri alınamaz; önce yedek almanı öneririz.</p><button class="btn danger" id="reset">İlerlemeyi sıfırla</button></div>
+  <div class="set"><h3>Sıfırla</h3><p>Bütün ilerlemeyi siler. Geri alınamaz; önce yedek almanı öneririz.</p><button class="btn danger hold" id="reset"><i class="holdbar"></i><span>Sıfırlamak için basılı tut</span></button></div>
   ${typeof appsBox === "function" ? appsBox() : ""}
   <details class="set about"><summary><b>Hakkında ve lisanslar</b></summary>
     <p>{{APP_NAME}} {{VERSION}} · {{DEV_NAME}}. Ücretsiz, reklamsız; kişisel veri toplamaz. Kaynak kodu GNU GPL 3.0 ya da sonraki sürümleriyle lisanslıdır.</p>
@@ -781,7 +795,7 @@ function settings() {
   $("#bkFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const err = importText(String(r.result)); toast(err || "Yedek geri yüklendi."); if (!err) settings(); }; r.readAsText(f); };
   $("#bkCopy").onclick = () => { $("#bkTxt").value = exportText(); $("#bkTxt").select(); };
   $("#bkPaste").onclick = () => { const err = importText($("#bkTxt").value.trim()); toast(err || "Yedek geri yüklendi."); if (!err) settings(); };
-  $("#reset").onclick = () => { if (!confirm("Bütün ilerlemen silinsin mi? Bu işlem geri alınamaz.")) return; S = DEF(); save(); applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); };
+  holdButton($("#reset"), 2000, () => { S = DEF(); save(); applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); });
 }
 function applyTheme() {
   const t = S.set.theme, de = document.documentElement; if (t === "light" || t === "dark") de.dataset.theme = t; else delete de.dataset.theme;

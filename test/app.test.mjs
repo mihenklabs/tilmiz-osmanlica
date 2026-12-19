@@ -438,3 +438,13 @@ test("K1: kaydedilemezse kalıcı uyarı, yeniden deneyince kalkar; okunamayan k
   const keys = b.ev("Object.keys(localStorage)");
   assert.ok(keys.some(k => k.startsWith("tilmiz-osmanlica-v1-okunamadi-")), "bozuk kayıt ayrı saklandı");
 });
+
+test("sıfırlama basılı tutarak çalışır; kısa dokunuş silmez", async () => {
+  const a = openApp({ state: passedUpTo(3) });
+  a.go("ayarlar");
+  a.click("#reset");
+  assert.ok(Object.keys(a.state().les).length >= 3, "tek dokunuş silmedi");
+  const b = a.$("#reset");
+  b.dispatchEvent(new a.window.Event("pointerdown")); await wait(2300);
+  assert.equal(Object.keys(a.state().les).length, 0, "basılı tutunca sıfırlandı");
+});
