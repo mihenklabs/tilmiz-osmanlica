@@ -63,7 +63,30 @@ function normalize(o) {
   r.v = 3; return r;
 }
 let S = DEF();
-try { const raw = localStorage.getItem(KEY); if (raw) S = normalize(JSON.parse(raw)); } catch (e) {}
+let loadErr = "";
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) try { S = normalize(JSON.parse(raw)); } catch (e) {
+    // Okunamayan kayıt silinmez: ayrı bir anahtara taşınır, uygulama boş kayıtla açılır ve kullanıcıya söylenir
+    try { localStorage.setItem(KEY + "-okunamadi-" + Date.now(), raw); } catch (x) {}
+    loadErr = "Önceki kayıt okunamadı; silinmedi, ayrı saklandı. Yedek dosyan varsa Ayarlar → Geri yükle.";
+  }
+} catch (e) {}
+// Ortak köken (mihenklabs.github.io) tarayıcı depolamasını üç Tilmiz uygulaması paylaşır; tarayıcıdan kalıcı depolama istenir
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+// Kayıt boyutu (karakter): Ayarlar'da gösterilir; kökenin bütün localStorage'ı da ölçülür (K1, ortak kota)
+const saveSize = () => { try { return (localStorage.getItem(KEY) || "").length; } catch (e) { return 0; } };
+function originSize() { let n = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || "").length; } } catch (e) {} return n; }
+let saveFailed = false;
+function saveBanner(on) {
+  let b = document.getElementById("saveErr");
+  if (!on) { if (b) b.remove(); return; }
+  if (b) return;
+  b = document.createElement("div"); b.id = "saveErr"; b.setAttribute("role", "alert");
+  b.innerHTML = `<span>⚠️ İlerleme kaydedilemedi (tarayıcı depolaması dolu ya da kapalı).</span><button class="btn" id="saveRetry">Yeniden dene</button>`;
+  document.body.appendChild(b);
+  b.querySelector("#saveRetry").onclick = () => { save(); if (!saveFailed) toast("Kaydedildi."); };
+}
 // Ustalık motoru (src/mastery.js, Tilmiz ailesi ortak modülü): her harf, kelime, cümle ve kural sorusu S.m'de izlenir
 const MS = Mastery.create(() => S.m);
 // Önce ustalık motorunun seçimi (tekrar zamanı gelen > yeni > az bilinen; bu oturumda doğru bilinen hariç), havuz biterse eski ağırlık
@@ -73,7 +96,13 @@ function msPick(items, keyOf, extra = () => 1) {
 }
 // Sorunun ustalık anahtarı: h: harf, w: kelime, y: yazım, c: cümle, q: kural sorusu (uygulama ve veriler değişse de metne bağlı kalır)
 const mkey = q => q.mk || (q.letter ? "h:" + q.letter : q.word !== undefined ? (q.lat ? "y:" : "w:") + W[q.word][0] : null);
-function save() { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() {
+  S.t = Date.now();
+  // K1: hata yutulmaz; bellekteki son durum her kayıtta yeniden denenir, başarılı olunca uyarı kalkar
+  try { localStorage.setItem(KEY, JSON.stringify(S)); if (saveFailed) { saveFailed = false; saveBanner(false); } }
+  catch (e) { saveFailed = true; try { saveBanner(true); } catch (x) {} }
+  try { natBackup(); } catch (e) {} // Android uygulamasına yedek (notify.js; kanal yoksa bir şey yapmaz)
+}
 
 // ---------- ses: efektler, titreşim, okutma ----------
 let actx = null;
@@ -283,6 +312,12 @@ const AUTO_MS = 900;
 function startQuiz(o) {
   gq = Object.assign({ hist: [], peek: null, right: 0, wrong: 0, cur: null, v: view }, o);
   if (gq.units) gq.units.forEach(u => Object.assign(u, { st: 0, wait: 0, done: false, miss: 0 }));
+  // O2: aynı dersin yarım kalan durumu varsa (birim adımları, tekrar kuyruğu, doğru/yanlış) oradan devam
+  const sq = S.q;
+  if (gq.units && gq.qid && sq && sq.id === gq.qid && Date.now() - sq.t < 7 * 864e5) {
+    for (const [k, st, wait, done, miss] of sq.u || []) { const u = gq.units.find(x => String(x.key) === String(k)); if (u) Object.assign(u, { st, wait, done: !!done, miss }); }
+    gq.right = sq.r || 0; gq.wrong = sq.w || 0;
+  }
   quizNext();
 }
 function pickUnit() {
@@ -343,6 +378,7 @@ function quizView() {
     if (gq.id) { const o = S.pr[gq.id] = S.pr[gq.id] || { r: 0, w: 0 }; o[ok ? "r" : "w"]++; o.p = pctStep(o, ok); }
     if (!gq.units && !ok) (gq.retry = gq.retry || []).push({ q, n: 2 }); // yanlış soru talimde yeniden gelir
     if (cur.u) { const u = cur.u; if (ok) { u.st++; if (u.st >= (u.miss ? NEED : u.need || NEED)) u.done = true; } else { u.st = 0; u.wait = 2; u.miss++; } }
+    if (gq.units && gq.qid) S.q = { id: gq.qid, u: gq.units.map(u => [u.key, u.st, u.wait, u.done ? 1 : 0, u.miss]), r: gq.right, w: gq.wrong, t: Date.now() };
     save(); checkBadges(); render();
     if (ok && q.say) say(q.say);
     const heard = ok && q.say && canSpeak(q.say); // sesli kart: Devam'a basılana kadar kalır (O1)
@@ -355,6 +391,7 @@ function quizView() {
 }
 function quizEnd() {
   const g = gq; if (!g) return;
+  if (g.qid && S.q && S.q.id === g.qid) delete S.q; // ders bitti ya da sonuç gösterildi: yarım kayıt kalkar
   const total = g.right + g.wrong, full = !g.units || g.units.every(u => u.done), res = g.onDone ? g.onDone(full) : null;
   gq = null;
   if (!g.units && g.id && total) { const o = S.pr[g.id] = S.pr[g.id] || { r: 0, w: 0 }; o.f = (o.f || 0) + 1; save(); } // bitirilen talim
@@ -386,6 +423,7 @@ function lessonsView() {
   if (lv.mode === "les") return lessonPage(lv.k);
   const nk = nextLesson(), np = LES.filter(earnedL).length, fresh = !S.welcomed && !Object.keys(S.les).length;
   let h = `<div class="top"><div class="brand"><span class="ar" lang="ota">ت</span>{{APP_NAME}}</div><div class="streak">${streakTxt()}</div>${hdr}</div>`;
+  if (natRestoreOn()) h += `<section class="nudge" id="nbCard"><b>💾 Bu telefonda önceki ilerlemen bulundu</b><p>Tarayıcı verisi silinmiş görünüyor; uygulama ${esc(new Date(natBk.t).toLocaleDateString("tr-TR"))} tarihli bir yedek sakladı (${natBk.n} ders). Geri yüklensin mi?</p><div class="row"><button class="btn primary" id="nbYes">Geri yükle</button><button class="btn" id="nbNo">Hayır, baştan başla</button></div></section>`;
   if (fresh) h += `<section class="welcome askl"><b>Hoş geldin!</b><p>Burada Osmanlı Türkçesini, yani Türkçenin Arap harfleriyle yazılan eski hâlini okumayı öğreneceksin: önce harfler, sonra okuma; yazım kuralları ve yazı türleri ileri seviyededir.</p>
     <div class="askq"><span class="ar" lang="ota">ا ب ت</span><b>Osmanlıca harfleri biliyor musun?</b></div>
     <div class="askb"><button class="btn primary" id="wStart"><b>Hayır</b><small>Harflerden başlayayım</small></button><button class="btn" id="wKnow"><b>Evet</b><small>Doğrudan okumaya geçeyim</small></button></div></section>`;
@@ -404,6 +442,8 @@ function lessonsView() {
   app.innerHTML = h;
   const gt = $("#goTrain"); if (gt) gt.onclick = () => nav("antrenman");
   const ty = $("#tourYes"); if (ty) ty.onclick = () => startTour(0);
+  const nbY = $("#nbYes"); if (nbY) nbY.onclick = () => { const e = importText(natBk.data); natBk = null; toast(e || "İlerlemen geri yüklendi."); render(); };
+  const nbN = $("#nbNo"); if (nbN) nbN.onclick = () => { natBk = null; S.nbSkip = 1; save(); render(); };
   const tn = $("#tourNo"); if (tn) tn.onclick = () => { S.tour = 1; save(); render(); };
   app.querySelectorAll("details.fold").forEach(d => d.addEventListener("toggle", () => { if (d.open) folds.add(d.dataset.f); else folds.delete(d.dataset.f); }));
   bindNudge(render);
@@ -453,11 +493,12 @@ function lessonPage(k) {
   const quiz = () => {
     if (!lesOf(L)) { S.les[L.id] = { n: 0 }; save(); } // başlanan harf dersi talimde harflerini açar
     const lk = LES.indexOf(L);
-    startQuiz({ title: L.t, units: lessonUnits(L), again: () => lessonUnits(L), backLabel: "Dersler", back: () => { lv = { mode: "list" }; render(); },
+    startQuiz({ title: L.t, qid: "L:" + L.id, units: lessonUnits(L), again: () => lessonUnits(L), backLabel: "Dersler", back: () => { lv = { mode: "list" }; render(); },
       next: lk + 1 < LES.length ? lk + 1 : -1, // ders bitince "Sonraki derse geç"
       onDone: full => { if (!full) return "Ders yarıda kaldı. Kaldığın yerden yeniden başlayabilirsin."; const first = lesDone(L), nk = nextLesson(); if (!gq.wrong) { S.pf[L.id] = 1; save(); } return (first ? "Dersi bitirdin!" : "Ders pekişti.") + (nk >= 0 && first ? ` Sıradaki ders açıldı: “${LES[nk].t}”.` : "") + (alf && first ? " Talim’de yeni harflerle okuyabilirsin." : ""); } });
   };
   const q = $("#lQuiz"); if (q) q.onclick = quiz;
+  if (lv.resume) { lv.resume = 0; return quiz(); } // O2: sayfa yenilenince yarım kalan alıştırmaya dön
   const sk = $("#lSkip"); if (sk) sk.onclick = quiz;
 }
 
@@ -719,7 +760,7 @@ function settings() {
   ${remCard()}
   <div class="set"><h3>Ses efektleri ve titreşim</h3>${pills("fx", [[true, "Ses efektleri açık"], [false, "Kapalı"]])}<div style="height:8px"></div>${pills("hap", [[true, "Titreşim açık"], [false, "Kapalı"]])}</div>
   <div class="set"><h3>Görünüm</h3>${pills("theme", [["auto", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]])}</div>
-  <div class="set"><h3>Yedekle ve geri yükle</h3><p>İlerlemen yalnızca bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.</p>
+  <div class="set"><h3>Yedekle ve geri yükle</h3><p>İlerlemen yalnızca bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.${natPortOn() ? " Play uygulaması ilerlemenin bir kopyasını ayrıca kendi içinde saklar; tarayıcı verisi silinirse açılışta geri yüklemeyi önerir." : ""}</p><p class="note mut">Kayıt boyutu: ${Math.ceil(saveSize() / 1024)} KB (bu sitedeki bütün Tilmiz uygulamaları: ${Math.ceil(originSize() / 1024)} KB).</p>
     <div class="row"><button class="btn" id="bkSave">Yedek dosyası al</button><label class="btn" for="bkFile">Yedeği geri yükle</label><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
     <details class="bkp"><summary>Metin olarak kopyala / yapıştır</summary><textarea id="bkTxt" rows="4" spellcheck="false"></textarea><div class="row"><button class="btn" id="bkCopy">Yedeği göster</button><button class="btn" id="bkPaste">Yapıştırılanı yükle</button></div></details></div>
   <div class="set"><h3>Sıfırla</h3><p>Bütün ilerlemeyi siler. Geri alınamaz; önce yedek almanı öneririz.</p><button class="btn danger" id="reset">İlerlemeyi sıfırla</button></div>
@@ -830,4 +871,8 @@ applyTheme();
 route();
 // İlk açılışta tek tanıtım: ekranda ne nerede (kullanıcı kararı, 15 Aralık: tam ekran tanıtım sayfaları kaldırıldı)
 // Tanıtım turu kendiliğinden açılmaz (O5): ilk ders bitince Dersler ekranında isteğe bağlı sunulur
+// O2: yarım kalan ders alıştırması varsa (son 7 gün) açılışta doğrudan oraya dönülür
+{ const sq = S.q, k = sq && /^L:/.test(sq.id) ? LES.findIndex(L => "L:" + L.id === sq.id) : -1;
+  if (k >= 0 && view === "dersler" && Date.now() - sq.t < 7 * 864e5) { lv = { mode: "les", k, step: 0, resume: 1 }; render(); } }
+if (loadErr) setTimeout(() => toast(loadErr), 600);
 try { performance.mark("tilmiz-ready"); } catch (e) {}

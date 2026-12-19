@@ -122,7 +122,13 @@ public class PlanBridge extends CustomTabsCallback {
         if (s == null) return;
         s.postMessage("tilmiz-native-hello", null);
         // Sayfa bu sürümün neleri desteklediğini öğrensin (eski sürümlerde bu mesaj yok → sayfa Play bağlantısına düşer)
-        s.postMessage("{\"type\":\"caps\",\"review\":1}", null);
+        s.postMessage("{\"type\":\"caps\",\"review\":1,\"backup\":1}", null);
+        // İlerleme yedeği: tarayıcı verisi silinse de uygulamanın kendi deposunda kalır; sayfa yerel kaydı boşsa geri yüklemeyi önerir
+        try {
+            android.content.SharedPreferences p = ctx.getSharedPreferences("tilmiz_backup", android.content.Context.MODE_PRIVATE);
+            String data = p.getString("data", null);
+            if (data != null) { JSONObject b = new JSONObject(); b.put("type", "backup"); b.put("t", p.getLong("t", 0)); b.put("data", data); s.postMessage(b.toString(), null); }
+        } catch (Exception e) { Log.w(TAG, "yedek gönderilemedi", e); }
         // Uygulama kapalıyken gösterilen bildirimleri web tarafına bildir (işe yarayıp yaramadığını öğrensin)
         for (String m : Reminders.takeShown(ctx)) s.postMessage(m, null);
     }
@@ -135,6 +141,11 @@ public class PlanBridge extends CustomTabsCallback {
             String type = m.optString("type");
             if ("tilmiz-plan".equals(type)) Reminders.savePlanAndSchedule(ctx, m);
             else if ("tilmiz-review".equals(type)) new Handler(Looper.getMainLooper()).post(this::review);
+            else if ("tilmiz-backup".equals(type)) {
+                String data = m.optString("data", "");
+                if (data.length() > 2 && data.length() < 2_000_000)
+                    ctx.getSharedPreferences("tilmiz_backup", android.content.Context.MODE_PRIVATE).edit().putString("data", data).putLong("t", System.currentTimeMillis()).apply();
+            }
         } catch (Exception e) {
             Log.w(TAG, "geçersiz mesaj", e);
         }

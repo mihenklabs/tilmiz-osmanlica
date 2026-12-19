@@ -153,6 +153,25 @@ function buildPlan(now = new Date()) {
 
 // ---- Planın iletilmesi ----
 let natPort = null, planTimer = null;
+// Android yedeği (Play/TWA): kaydın kopyası uygulamanın kendi deposunda (SharedPreferences) tutulur; tarayıcı verisi
+// silinse de kalır. Yerel uygulama açılışta {"type":"backup","t":…,"data":…} gönderir; yerel kayıt boşsa geri yükleme önerilir.
+let natBk = null, natBkAt = 0;
+const natPortOn = () => !!natPort;
+function natBackup(force) {
+  if (!natPort || !natCaps.backup) return;
+  if (!force && Date.now() - natBkAt < 60000) return; // en çok dakikada bir
+  natBkAt = Date.now();
+  try { natPort.postMessage(JSON.stringify({ type: "tilmiz-backup", data: exportText() })); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") try { natBackup(true); } catch (e) {} });
+const localEmpty = () => !Object.keys(S.les).length && !Object.keys(S.log).length;
+function natBackupMsg(d) {
+  if (!d || d.type !== "backup" || !d.data) return false;
+  try { const o = JSON.parse(d.data); const n = Object.values((o.S || {}).les || {}).filter(x => x && x.ok).length; if (o.app === "tilmiz-osmanlica" && (n || Object.keys((o.S || {}).log || {}).length)) natBk = { t: +d.t || Date.now(), data: d.data, n }; } catch (e) {}
+  if (natBk && localEmpty() && typeof render === "function") try { render(); } catch (e) {}
+  return true;
+}
+const natRestoreOn = () => !!natBk && localEmpty() && !S.nbSkip;
 const remSupported = () => !IN_CLAUDE && ("serviceWorker" in navigator || !!natPort);
 function schedulePlan() { clearTimeout(planTimer); planTimer = setTimeout(sendPlan, 1500); }
 function sendPlan() {
@@ -171,7 +190,7 @@ window.addEventListener("message", e => {
   natPort = e.ports[0];
   natPort.onmessage = m => {
     if (m.data === "tilmiz-native-hello") { sendPlan(); if (view === "ayarlar") settings(); return; }
-    try { const d = JSON.parse(m.data); if (d.type === "shown") remShown(d.tag, d.at); else natCapsMsg(d); } catch (x) {}
+    try { const d = JSON.parse(m.data); if (d.type === "shown") remShown(d.tag, d.at); else if (!natBackupMsg(d)) { natCapsMsg(d); if (d.type === "caps" && !localEmpty()) natBackup(true); } } catch (x) {}
   };
   sendPlan();
   if (view === "ayarlar") settings();

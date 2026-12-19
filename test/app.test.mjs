@@ -415,3 +415,26 @@ test("yanlış cevaptan sonra benzer harflerin farkı (O4)", () => {
   const n = a.ev(`(() => { const q = letterQ([letterRow("ب")], lettersUpTo(1), "harf"); const k = q.opts.findIndex(o => !o.ok && /ن|ت|ى/.test(o.h)); return k >= 0 ? marksNote(q, k) : marksNote(q, -1); })()`);
   assert.match(n, /Be: altta tek nokta/);
 });
+
+test("O2: yarım kalan ders sayfa yenilenince kaldığı yerden sürer", () => {
+  const a = openApp({ state: base({ tour: 1 }) });
+  a.ev("goLesson(0)"); a.click("#lSkip");
+  for (let i = 0; i < 3; i++) { a.click(`[data-qo="${a.ev("gq.cur.q.opts.findIndex(o => o.ok)")}"]`); a.ev("quizNext()"); }
+  const st = a.state(); assert.equal(st.q.id, "L:" + LES[0].id); assert.equal(st.q.r, 3);
+  const b = openApp({ state: st });
+  assert.ok(b.ev("!!gq"), "açılışta alıştırma kendiliğinden açıldı");
+  assert.equal(b.ev("gq.right"), 3, "doğru sayısı korunmuş");
+  assert.equal(b.ev("gq.units.reduce((a, u) => a + u.st, 0)"), 3, "birim adımları korunmuş");
+});
+
+test("K1: kaydedilemezse kalıcı uyarı, yeniden deneyince kalkar; okunamayan kayıt silinmez", () => {
+  const a = openApp({ state: base({ tour: 1 }) });
+  a.ev(`(() => { const orig = Storage.prototype.setItem; window.__orig = orig; Storage.prototype.setItem = function () { throw new DOMException("dolu", "QuotaExceededError"); }; save(); })()`);
+  assert.ok(a.$("#saveErr"), "uyarı çıktı");
+  a.ev("Storage.prototype.setItem = window.__orig");
+  a.click("#saveRetry");
+  assert.equal(a.$("#saveErr"), null, "uyarı kalktı");
+  const b = openApp({ beforeParse: w => w.localStorage.setItem("tilmiz-osmanlica-v1", "{bozuk") });
+  const keys = b.ev("Object.keys(localStorage)");
+  assert.ok(keys.some(k => k.startsWith("tilmiz-osmanlica-v1-okunamadi-")), "bozuk kayıt ayrı saklandı");
+});
