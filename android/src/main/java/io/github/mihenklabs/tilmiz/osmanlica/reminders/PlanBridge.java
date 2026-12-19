@@ -123,7 +123,8 @@ public class PlanBridge extends CustomTabsCallback {
         s.postMessage("tilmiz-native-hello", null);
         // Sayfa bu sürümün neleri desteklediğini öğrensin (eski sürümlerde bu mesaj yok → sayfa Play bağlantısına düşer)
         s.postMessage("{\"type\":\"caps\",\"review\":1,\"backup\":1}", null);
-        // İlerleme yedeği: tarayıcı verisi silinse de uygulamanın kendi deposunda kalır; sayfa yerel kaydı boşsa geri yüklemeyi önerir
+        // İlerleme yedeği: uygulamanın kendi deposunda (paket adına bağlı, web kökeninden bağımsız). Tarayıcı verisi silinse ya da site
+        // yeni bir alan adına taşınsa da kalır; sayfa yerel kaydı boşsa kendiliğinden geri yükler (kökenler arası taşıma bu yolla).
         try {
             android.content.SharedPreferences p = ctx.getSharedPreferences("tilmiz_backup", android.content.Context.MODE_PRIVATE);
             String data = p.getString("data", null);

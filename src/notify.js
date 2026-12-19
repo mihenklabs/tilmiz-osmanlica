@@ -157,8 +157,10 @@ let natPort = null, planTimer = null;
 const notifPath = () => (typeof isPlay === "function" && isPlay()) || natPort
   ? "Bildirim izni kapalı. Telefonun Ayarlar → Uygulamalar → {{APP_NAME}} → Bildirimler bölümünden açabilirsin."
   : "Bildirim izni kapalı. Tarayıcıda adres çubuğundaki site simgesine (kilit ya da ayar) dokun → Site ayarları / İzinler → Bildirimler → İzin ver.";
-// Android yedeği (Play/TWA): kaydın kopyası uygulamanın kendi deposunda (SharedPreferences) tutulur; tarayıcı verisi
-// silinse de kalır. Yerel uygulama açılışta {"type":"backup","t":…,"data":…} gönderir; yerel kayıt boşsa geri yükleme önerilir.
+// Android yedeği (Play/TWA): kaydın kopyası Android uygulamasının kendi deposunda (SharedPreferences) tutulur. Bu depo web kökenine
+// değil uygulamanın paket adına bağlıdır: tarayıcı verisi silinse ya da uygulama yeni bir alan adına (kökene) taşınsa da kalır.
+// Yerel uygulama kanal açılınca {"type":"backup","t":…,"data":…} gönderir; yerel kayıt boşsa (yeni köken, silinmiş veri) kendiliğinden
+// geri yüklenir. Kökenler arası taşıma bu yolla yapılır. Sıfırlamada boş kayıt hemen gönderilir ki eski ilerleme geri gelmesin.
 let natBk = null, natBkAt = 0;
 const natPortOn = () => !!natPort;
 function natBackup(force) {
@@ -170,12 +172,15 @@ function natBackup(force) {
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") try { natBackup(true); } catch (e) {} });
 const localEmpty = () => !Object.keys(S.les).length && !Object.keys(S.log).length;
 function natBackupMsg(d) {
-  if (!d || d.type !== "backup" || !d.data) return false;
-  try { const o = JSON.parse(d.data); const n = Object.values((o.S || {}).les || {}).filter(x => x && x.ok).length; if (o.app === "tilmiz-osmanlica" && (n || Object.keys((o.S || {}).log || {}).length)) natBk = { t: +d.t || Date.now(), data: d.data, n }; } catch (e) {}
-  if (natBk && localEmpty() && typeof render === "function") try { render(); } catch (e) {}
+  if (!d || d.type !== "backup") return false;
+  if (!d.data || !localEmpty()) return true;
+  try {
+    const o = JSON.parse(d.data), st = (o && o.S) || {};
+    if (o.app !== "tilmiz-osmanlica" || (!Object.keys(st.les || {}).length && !Object.keys(st.log || {}).length)) return true;
+    if (!importText(d.data)) { natBk = { t: +d.t || Date.now() }; toast("Önceki ilerlemen bu telefondaki yedekten geri yüklendi."); try { render(); } catch (e) {} }
+  } catch (e) {}
   return true;
 }
-const natRestoreOn = () => !!natBk && localEmpty() && !S.nbSkip;
 const remSupported = () => !IN_CLAUDE && ("serviceWorker" in navigator || !!natPort);
 function schedulePlan() { clearTimeout(planTimer); planTimer = setTimeout(sendPlan, 1500); }
 function sendPlan() {

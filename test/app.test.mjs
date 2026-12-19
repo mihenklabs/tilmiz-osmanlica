@@ -448,3 +448,14 @@ test("sıfırlama basılı tutarak çalışır; kısa dokunuş silmez", async ()
   b.dispatchEvent(new a.window.Event("pointerdown")); await wait(2300);
   assert.equal(Object.keys(a.state().les).length, 0, "basılı tutunca sıfırlandı");
 });
+
+test("Android yedeği: yerel kayıt boşsa kendiliğinden geri yüklenir, doluysa dokunulmaz", () => {
+  const LESd = readData("lessons"), full = { v: 3, welcomed: 1, tour: 1, set: {}, les: { [LESd[0].id]: { ok: 1, n: 1 } }, log: { "2026-12-01": { a: 5, c: 4 } } };
+  const data = JSON.stringify({ app: "tilmiz-osmanlica", v: 3, S: full });
+  const a = openApp();
+  a.ev(`natBackupMsg(${JSON.stringify({ type: "backup", t: 1, data })})`);
+  assert.equal(a.state().les[LESd[0].id].ok, 1, "boş kayda geri yüklendi");
+  const b = openApp({ state: { v: 3, welcomed: 1, tour: 1, set: {}, les: { [LESd[1].id]: { ok: 1 } }, log: {} } });
+  b.ev(`natBackupMsg(${JSON.stringify({ type: "backup", t: 1, data })})`);
+  assert.equal(b.state().les[LESd[0].id], undefined, "dolu kayda dokunulmadı");
+});
