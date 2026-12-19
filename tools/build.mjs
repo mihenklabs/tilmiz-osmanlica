@@ -17,7 +17,8 @@ export function loadParts() {
   const tpl = read("src/index.html");
   const css = read("src/style.css");
   // Hatırlatmalar (notify.js) ve değerlendirme/bildirim kartları (nudge.js) yönlendiriciden önce eklenir (Tilmiz'den uyarlandı)
-  const js = read("src/app.js").replace("// ---------- yönlendirici ----------", read("src/notify.js") + "\n" + read("src/nudge.js") + "\n// ---------- yönlendirici ----------");
+  // Ustalık motoru (src/mastery.js, Tilmiz ailesi ortak modülü) en başa; "use strict" satırından hemen sonra
+  const js = read("src/app.js").replace('"use strict";\n', '"use strict";\n' + read("src/mastery.js") + "\n").replace("// ---------- yönlendirici ----------", read("src/notify.js") + "\n" + read("src/nudge.js") + "\n// ---------- yönlendirici ----------");
   const order = JSON.parse(read("data/_order.json"));
   const data = {};
   for (const k of order) data[k] = JSON.stringify(JSON.parse(read("data/" + k + ".json")));

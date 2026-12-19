@@ -48,12 +48,12 @@ const TX_LV = TX.map(t => Math.max(...t.s.map(s => levelOf(s[0]))));
 
 // ---------- kayıt ----------
 const KEY = "tilmiz-osmanlica-v1";
-const DEF = () => ({ v: 3, t: 0, set: { seq: true, tts: true, fx: true, hap: true, theme: "auto", acc: "firuze" }, streak: { last: "", c: 0 }, log: {}, les: {}, unl: {}, pr: {}, err: {}, werr: {}, tx: {}, bd: {}, pf: {}, dn: 0, welcomed: 0 });
+const DEF = () => ({ v: 3, t: 0, set: { seq: true, tts: true, fx: true, hap: true, theme: "auto", acc: "firuze" }, streak: { last: "", c: 0 }, log: {}, les: {}, unl: {}, pr: {}, err: {}, werr: {}, tx: {}, bd: {}, pf: {}, m: {}, dn: 0, welcomed: 0 });
 const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {};
 function normalize(o) {
   const d = DEF(); o = obj(o);
   const old = (+o.v || 1) < 3, ek1 = old && ((obj(o.les).ek1 || {}).b || 0) >= 6;
-  const r = Object.assign(d, o, { set: Object.assign(d.set, obj(o.set)), streak: Object.assign(d.streak, obj(o.streak)), log: obj(o.log), les: obj(o.les), unl: obj(o.unl), pr: obj(o.pr), err: obj(o.err), werr: obj(o.werr), tx: obj(o.tx), bd: old ? {} : obj(o.bd), pf: obj(o.pf), dn: +o.dn || 0 });
+  const r = Object.assign(d, o, { set: Object.assign(d.set, obj(o.set)), streak: Object.assign(d.streak, obj(o.streak)), log: obj(o.log), les: obj(o.les), unl: obj(o.unl), pr: obj(o.pr), err: obj(o.err), werr: obj(o.werr), tx: obj(o.tx), bd: old ? {} : obj(o.bd), pf: obj(o.pf), m: obj(o.m), dn: +o.dn || 0 });
   delete r.p; delete r.day; // 1. sürümün kelime kartı alanları artık kullanılmıyor
   delete r.pr.ses; // sesli okuma kaldırıldı
   delete r.xp; delete r.set.goal; // XP ve günlük hedef kaldırıldı (10 Aralık 2026)
@@ -64,6 +64,15 @@ function normalize(o) {
 }
 let S = DEF();
 try { const raw = localStorage.getItem(KEY); if (raw) S = normalize(JSON.parse(raw)); } catch (e) {}
+// Ustalık motoru (src/mastery.js, Tilmiz ailesi ortak modülü): her harf, kelime, cümle ve kural sorusu S.m'de izlenir
+const MS = Mastery.create(() => S.m);
+// Önce ustalık motorunun seçimi (tekrar zamanı gelen > yeni > az bilinen; bu oturumda doğru bilinen hariç), havuz biterse eski ağırlık
+function msPick(items, keyOf, extra = () => 1) {
+  const keys = items.map(keyOf), k = MS.pick(keys, x => extra(items[keys.indexOf(x)]));
+  return k !== null ? items[keys.indexOf(k)] : pickW(items, extra);
+}
+// Sorunun ustalık anahtarı: h: harf, w: kelime, y: yazım, c: cümle, q: kural sorusu (uygulama ve veriler değişse de metne bağlı kalır)
+const mkey = q => q.mk || (q.letter ? "h:" + q.letter : q.word !== undefined ? (q.lat ? "y:" : "w:") + W[q.word][0] : null);
 function save() { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 // ---------- ses: efektler, titreşim, okutma ----------
@@ -160,7 +169,7 @@ const POS = { "baş": "başında", "orta": "ortasında", "son": "sonunda" };
 // Harf sorusu. pool: sorulacak harfler; known: seçeneklerde görünebilecek harfler (öğrenilmiş olanlar)
 // Türler: ses (harf → ses), harf (ses → harf), bicim (biçim → harf), yer (harf + yer → biçim)
 function letterQ(pool, known, kind) {
-  const L = pickW(pool, l => 1 + (S.err[l[0]] || 0));
+  const L = msPick(pool, l => "h:" + l[0], l => 1 + (S.err[l[0]] || 0));
   const fam = famOf(L[0]), others = shuffle(known.filter(x => x !== L)).sort((a, b) => fam.includes(b[0]) - fam.includes(a[0]));
   kind = kind || pick1(["ses", "harf", "bicim", "bicim", "yer", "yer"]);
   if ((kind === "bicim" || kind === "yer") && L[0] === "لا") kind = "ses";
@@ -204,12 +213,13 @@ function sentQ(item) {
   const [o, r] = item.s, toks = r.split(" "), cands = shuffle(toks.map((t, i) => i).filter(i => /[a-zçğıöşüâîûñ]{2,}/i.test(toks[i])));
   const wrong = [];
   for (const i of cands) { const m = toks[i].match(/^(.*?)([.,!?؟]*)$/); for (const v of nearMiss(m[1], cands.length > 1 ? 2 : 3)) { const t2 = toks.slice(); t2[i] = v + m[2]; wrong.push(t2.join(" ")); } if (wrong.length >= 6) break; }
-  return { q: "Bu cümle nasıl okunur?", show: o, long: true, opts: opts4(r, shuffle(wrong)), say: r };
+  return { q: "Bu cümle nasıl okunur?", show: o, long: true, opts: opts4(r, shuffle(wrong)), say: r, mk: "c:" + o };
 }
 const wordsUpTo = g => W.map((w, i) => i).filter(i => LEVEL_W[i] <= g);
 const sentsUpTo = g => POOL_S.filter(x => x.lv <= g);
 // Uzun kelimeler daha sık: okumayı ilerletir
-const wordPick = (ids, g) => pickW(ids, i => 1 + (S.werr[i] || 0) + (LEVEL_W[i] === g ? 1 : 0) + Math.max(0, charsOf(W[i][0]).length - 3));
+const wordPick = (ids, g) => msPick(ids, i => "w:" + W[i][0], i => 1 + (S.werr[i] || 0) + (LEVEL_W[i] === g ? 1 : 0) + Math.max(0, charsOf(W[i][0]).length - 3));
+const sentPick = ss => msPick(ss, x => "c:" + x.s[0]);
 
 // Yazım sorusu: okunuşu verilen Arapça/Farsça kelimenin doğru yazılışı. Yanlışlar aynı sesi veren başka harflerle yazılır
 // (s: س ص ث, z: ز ذ ض ظ, t: ت ط, h: ح ه خ, k: ك ق). Başka bir kelimenin doğru yazılışı seçenek olmaz.
@@ -234,16 +244,16 @@ function lessonUnits(L) {
     const ws = wordsUpTo(g), mine = ws.filter(i => LEVEL_W[i] === g);
     if (ws.length >= 3) units.push({ key: "kelime", label: "kelime", gen: () => wordQ(wordPick(mine.length >= 3 ? mine : ws, g)) });
     const ss = sentsUpTo(g).filter(x => x.lv === g);
-    if (g >= 2 && ss.length >= 2) units.push({ key: "cumle", label: "cümle", gen: () => sentQ(pick1(ss)) });
+    if (g >= 2 && ss.length >= 2) units.push({ key: "cumle", label: "cümle", gen: () => sentQ(sentPick(ss)) });
     return units;
   }
   if (L.k === "yazi") {
     const ws = W.map((w, i) => i).filter(i => !W[i][0].includes("ڭ") && charsOf(W[i][0]).length >= (L.font === "kufi" ? 2 : 3)), ss = POOL_S.filter(x => !x.s[0].includes("ڭ") && x.s[0].split(" ").length <= 4);
     const units = Array.from({ length: 6 }, (_, k) => ({ key: "k" + k, gen: () => fontQ(wordQ(wordPick(ws, ALF.length)), L.font) }));
-    if (L.font === "rika") units.push({ key: "c0", gen: () => fontQ(sentQ(pick1(ss)), L.font) }, { key: "c1", gen: () => fontQ(sentQ(pick1(ss)), L.font) });
+    if (L.font === "rika") units.push({ key: "c0", gen: () => fontQ(sentQ(sentPick(ss)), L.font) }, { key: "c1", gen: () => fontQ(sentQ(sentPick(ss)), L.font) });
     return units;
   }
-  return L.q.map((x, k) => ({ key: k, gen: () => Object.assign(splitQ(x.q), { opts: opts4(x.c[0], shuffle(x.c.slice(1))) }) }));
+  return L.q.map((x, k) => ({ key: k, need: 1, gen: () => Object.assign(splitQ(x.q), { opts: opts4(x.c[0], shuffle(x.c.slice(1))), mk: "q:" + L.id + ":" + k }) }));
 }
 const fontQ = (q, f) => Object.assign(q, { font: f, q: q.long ? `Bu ${FONTS[f]} cümle nasıl okunur?` : `Bu ${FONTS[f]} yazı nasıl okunur?` });
 const yaziPool = W.map((w, i) => i).filter(i => !W[i][0].includes("ڭ") && charsOf(W[i][0]).length >= 3);
@@ -328,10 +338,11 @@ function quizView() {
     const cur = gq.cur; cur.a = k; const ok = k >= 0 && q.opts[k].ok;
     if (ok) gq.right++; else gq.wrong++;
     if (k >= 0) fx(ok); buzz(ok); noteResult(q, ok);
+    { const mk = mkey(q); if (mk) MS.answer(mk, ok); }
     tick(ok);
     if (gq.id) { const o = S.pr[gq.id] = S.pr[gq.id] || { r: 0, w: 0 }; o[ok ? "r" : "w"]++; o.p = pctStep(o, ok); }
     if (!gq.units && !ok) (gq.retry = gq.retry || []).push({ q, n: 2 }); // yanlış soru talimde yeniden gelir
-    if (cur.u) { const u = cur.u; if (ok) { u.st++; if (u.st >= NEED) u.done = true; } else { u.st = 0; u.wait = 2; u.miss++; } }
+    if (cur.u) { const u = cur.u; if (ok) { u.st++; if (u.st >= (u.miss ? NEED : u.need || NEED)) u.done = true; } else { u.st = 0; u.wait = 2; u.miss++; } }
     save(); checkBadges(); render();
     if (ok && q.say) say(q.say);
     const heard = ok && q.say && canSpeak(q.say); // sesli kart: Devam'a basılana kadar kalır (O1)
@@ -389,7 +400,7 @@ function lessonsView() {
     // Her bölüm dokununca aşağı açılır; ilk açılışta sıradaki dersin bölümü açık gelir
     h += fold("s-" + sec.id, `<span class="fsec"><b>${esc(sec.t)}</b><small><span class="hl">${done}/${ls.length}</span> · ${esc(sec.d)}</small></span>`, `<div class="lesl">${ls.map(([L, k]) => lesRow(L, k)).join("")}</div>`);
   }
-  h += `<p class="note mut">${S.set.seq === false ? "Ders kilidi kapalı: bütün dersler açık. Ayarlar’dan yeniden açabilirsin." : "Dersler sırayla açılır. Bir dersi bitirmek için her soruyu art arda iki kez doğru cevapla; yanlış yaptığın soru biraz sonra yeniden gelir. Konuyu zaten biliyorsan kilitli derse dokunup açabilirsin."}</p>`;
+  h += `<p class="note mut">${S.set.seq === false ? "Ders kilidi kapalı: bütün dersler açık. Ayarlar’dan yeniden açabilirsin." : "Dersler sırayla açılır. Doğru bildiğin soru yeniden sorulmaz; yanlış yaptığın soru biraz sonra yeniden gelir ve art arda iki kez doğru bilince geçer. Harfler farklı soru türleriyle iki kez sorulur. Konuyu zaten biliyorsan kilitli derse dokunup açabilirsin."}</p>`;
   app.innerHTML = h;
   const gt = $("#goTrain"); if (gt) gt.onclick = () => nav("antrenman");
   const ty = $("#tourYes"); if (ty) ty.onclick = () => startTour(0);
@@ -455,9 +466,9 @@ function goTrain(p) { av = p; gq = null; if (view !== "antrenman") nav("antrenma
 const TR_MODES = [
   { id: "harf", t: "Harfler ve biçimleri", d: "Harfin sesi, başta, ortada ve sondaki biçimi", g: "ـبـ", ok: g => g >= 1, gen: g => letterQ(lettersUpTo(g), lettersUpTo(g)) },
   { id: "kelime", t: "Kelime oku", d: "Kelimenin doğru okunuşunu seç", g: "بابا", ok: g => wordsUpTo(g).length >= 4, gen: g => wordQ(wordPick(wordsUpTo(g), g)) },
-  { id: "cumle", t: "Cümle oku", d: "Cümlenin doğru okunuşunu seç", g: "بو نه؟", ok: g => sentsUpTo(g).length >= 3, gen: g => sentQ(pick1(sentsUpTo(g))) },
+  { id: "cumle", t: "Cümle oku", d: "Cümlenin doğru okunuşunu seç", g: "بو نه؟", ok: g => sentsUpTo(g).length >= 3, gen: g => sentQ(sentPick(sentsUpTo(g))) },
   { id: "yazi", t: "Yazı türleri", d: "Rika, talik ve kûfî yazıyla kelime ve cümle oku", g: "رقعه", ok: () => secOpen("yazi") && level() >= ALF.length, lock: "Yazı türleri bölümü açılınca", gen: () => { const f = pick1(Object.keys(FONTS)); return Math.random() < 0.25 && f === "rika" ? fontQ(sentQ(pick1(POOL_S.filter(x => !x.s[0].includes("ڭ") && x.s[0].split(" ").length <= 4))), f) : fontQ(wordQ(wordPick(yaziPool, ALF.length)), f); } },
-  { id: "yazim", t: "Yazım", d: "İleri: Arapça ve Farsça kelimelerin doğru yazılışını seç", g: "ص س ث", ok: () => secOpen("yazim") && level() >= ALF.length, lock: "Yazım kuralları bölümü açılınca", gen: () => spellQ(pickW(SPELLABLE, i => 1 + (S.werr[i] || 0))) },
+  { id: "yazim", t: "Yazım", d: "İleri: Arapça ve Farsça kelimelerin doğru yazılışını seç", g: "ص س ث", ok: () => secOpen("yazim") && level() >= ALF.length, lock: "Yazım kuralları bölümü açılınca", gen: () => spellQ(msPick(SPELLABLE, i => "y:" + W[i][0], i => 1 + (S.werr[i] || 0))) },
 ];
 function mixedQ(g) {
   const r = Math.random(), ws = wordsUpTo(g), ss = sentsUpTo(g);
@@ -625,15 +636,16 @@ function growth() {
   const hard = Object.entries(S.err).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const nxT = THEMES.find(x => x[2] > earned), acc = S.set.acc || "firuze";
   const sec = id => { const ls = LES.filter(L => L.s === id); return [ls.filter(earnedL).length, ls.length]; };
-  const tr = TR_MODES.map(m => { const o = S.pr[m.id] || {}; return [m.t, Math.floor(pctOf(o)), (o.r || 0) + (o.w || 0)]; });
-  const trU = tr.filter(x => x[2]), avgP = trU.length ? Math.round(trU.reduce((a, x) => a + x[1], 0) / trU.length) : 0;
+  const gl = Math.max(1, lvn), pools = [["Harfler", lettersUpTo(gl).map(l => "h:" + l[0])], ["Kelimeler", wordsUpTo(gl).map(i => "w:" + W[i][0])], ["Cümleler", sentsUpTo(gl).map(x => "c:" + x.s[0])]]
+    .concat(secOpen("yazim") && lvn >= ALF.length ? [["Yazım", SPELLABLE.map(i => "y:" + W[i][0])]] : []).map(([t, ks]) => [t, MS.summary(ks)]);
+  const allK = pools.reduce((a, [, x]) => a + x.total, 0), avgP = allK ? Math.round(pools.reduce((a, [, x]) => a + x.pct * x.total, 0) / allK) : 0, dueN = pools.reduce((a, [, x]) => a + x.due, 0);
     app.innerHTML = `<h2>Terakkî${hdr}</h2>
     <div class="stats"><div class="stat"><b>${streakNow()}</b><span>gün seri</span></div><div class="stat"><b>${np}/${LES.length}</b><span>ders bitti</span></div><div class="stat"><b>${earned}/${BADGES.length}</b><span>rozet</span></div></div>
     ${fold("cal", calSummary(), calBlock())}
     ${fold("ders", `<b>Dersler</b><small>Harfler <span class="hl">${sec("harf").join("/")}</span> · Okuma <span class="hl">${sec("okuma").join("/")}</span> · Yazım <span class="hl">${sec("yazim").join("/")}</span> · Yazı türleri <span class="hl">${sec("yazi").join("/")}</span></small>`,
       `<div class="statsbox">${SECS.map(x => bar(x.t, ...sec(x.id))).join("")}${bar("Bildiğin harfler", nl, LET.length)}<p class="note mut">${Object.keys(S.pf).length} ders hiç yanlış yapmadan bitti.</p></div>`)}
-    ${fold("talim", `<b>Talim</b><small>ustalık <span class="hl">%${avgP}</span>${hard.length ? ` · zorlandığın: ${hard.slice(0, 4).map(([c]) => osm(c)).join(" ")}` : ""}</small>`,
-      `<div class="statsbox">${tr.map(([t, p]) => `<div class="covrow"><span>${esc(t)}</span><b>%${p}</b></div><div class="meter"><i style="width:${p}%"></i></div>`).join("")}<p class="note mut">Doğru cevap verdikçe yüzde artar, yanlış cevapla azalır.</p>
+    ${fold("talim", `<b>Talim</b><small>ustalık <span class="hl">%${avgP}</span>${dueN ? ` · ${dueN} tekrar zamanı` : ""}${hard.length ? ` · zorlandığın: ${hard.slice(0, 4).map(([c]) => osm(c)).join(" ")}` : ""}</small>`,
+      `<div class="statsbox">${pools.map(([t, x]) => `<div class="covrow"><span>${esc(t)}</span><b>${x.known}/${x.total} öğrenildi${x.learning ? ` · ${x.learning} çalışılıyor` : ""}</b></div><div class="meter"><i style="width:${x.pct}%"></i></div>`).join("")}<p class="note mut">Bir şey ancak farklı günlerde (aralıklarla) üç kez doğru bilinince “öğrenildi” sayılır; aynı gün tekrar tekrar bilmek ustalığı artırmaz. Yanlış cevap biraz geri götürür, tekrar zamanı gelen sorular talimde öne çıkar.</p>
       <div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Talim bu harfleri daha sık sorar; doğru bildikçe listeden düşerler.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok; yanlış yaptığın harfler burada birikir.</p>`}</div>`)}
     ${fold("rw", `<span class="rwrow"><span class="rwmini">${mosaic()}</span><span class="rwt"><b>Rozetler <span class="hl">${earned}/${BADGES.length}</span></b><small>${nxT ? `${nxT[2] - earned} rozet sonra “${nxT[1]}” teması` : "Bütün temalar açık"}</small></span></span>`,
       `<div class="rwbody"><div class="rwbig">${mosaic()}</div><p class="note mut">Her rozet mozaiğe bir karo ekler. Bir rozete dokunursan ayrıntısını görürsün.</p>
@@ -738,7 +750,7 @@ function applyTheme() {
 // ---------- Tanıtım turu (ilk açılışta bir kez; Ayarlar → Hakkında'dan yeniden): ekranda ne nerede ----------
 const TOUR = [
   [null, "{{APP_NAME}}’ya hoş geldin", "Türkçenin Arap harfleriyle yazılan eski hâlini, Osmanlı Türkçesini okumayı öğreneceksin. Ücretsiz ve reklamsız; ilerlemen yalnızca bu cihazda kalır."],
-  ['nav a[data-v="dersler"]', "Dersler", "Harflerden başlayıp okuma, yazım kuralları ve rika gibi yazı türlerine adım adım ilerlersin. Her soruyu art arda iki kez doğru bilince ders biter."],
+  ['nav a[data-v="dersler"]', "Dersler", "Harflerden başlayıp okuma, yazım kuralları ve rika gibi yazı türlerine adım adım ilerlersin. Bütün soruları doğru bilince ders biter; yanlış yaptığın soru yeniden gelir."],
   ['nav a[data-v="antrenman"]', "Talim", "Yalnızca öğrendiğin harflerle kelime ve cümle okursun; zorlandıkların daha sık gelir. Okuma metinleri de burada."],
   ['nav a[data-v="gelisim"]', "Terakkî", "Serin, son 30 günün ve rozetlerin. Rozet topladıkça yeni renk temaları açılır."],
   ['[data-hd="sozluk"]', "Sözlük", "Yaklaşık iki bin eski kelime: Osmanlıca yazıyla, okunuşla ya da anlamla ara."],
