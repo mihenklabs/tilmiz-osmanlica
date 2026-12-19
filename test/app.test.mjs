@@ -124,7 +124,8 @@ test("harfleri biliyorum: açılışta sorulur; harf dersleri biter, okuma açı
   assert.equal(a.ev("level()"), ALF.length);
   assert.match(a.$(".nextc").textContent, /Okuma/);
   assert.equal(a.$(".welcome"), null);
-  assert.ok(s.bd.harf && s.bd.ilk);
+  assert.ok(!s.bd.harf && !s.bd.ilk, "atlanan dersler başarı sayılmaz (O3)"); assert.ok(ALF.every(L => s.les[L.id].sk));
+  assert.match(a.text(), /Atlandı/);
   const b = openApp({ state: base() }); b.go("ayarlar"); b.click("#setKnow"); assert.equal(b.ev("level()"), ALF.length, "Ayarlar'dan da atlanır");
   a.go("antrenman"); assert.equal(a.$$("[data-txl]:not(:disabled)").length, 2, "iki metin listesi");
   let nt = 0; for (const w of ["own", "src"]) { a.go("antrenman"); a.click(`[data-txl="${w}"]`); nt += a.$$("[data-tx]:not(:disabled)").length; a.click("#tlBack"); }
@@ -308,9 +309,13 @@ test("yazı türleri: rika, talik, kûfî yazıyla okuma; yazı tipi yerelde", (
 });
 
 test("ilk açılış: tek tanıtım (ekranda ne nerede), bir kez; Ayarlar'dan yeniden", async () => {
-  const a = openApp();
+  const z = openApp(); await wait(500);
+  assert.equal(z.$(".tour"), null, "tur ilk seçimin önüne geçmez (O5)");
+  const a = openApp({ state: passedUpTo(1) });
   await wait(500);
   assert.equal(a.$(".intro"), null, "tam ekran tanıtım sayfaları yok");
+  assert.equal(a.$(".tour"), null); assert.ok(a.$("#tourOffer"), "ilk dersten sonra isteğe bağlı sunulur");
+  a.click("#tourYes");
   assert.ok(a.$(".tour")); assert.match(a.$(".tcard").textContent, /hoş geldin/);
   a.click('[data-tour="next"]'); assert.match(a.$(".tcard").textContent, /Dersler/);
   a.click('[data-tour="skip"]'); assert.equal(a.$(".tour"), null); assert.equal(a.state().tour, 1);
@@ -330,7 +335,7 @@ test("rozetler başta küçük özet, dokununca açılır", () => {
 });
 
 test("puan verme kartı yalnızca Play sürümünde ve yeterli kullanımdan sonra; hatırlatma ayarları", () => {
-  const a = openApp({ state: Object.assign(passedUpTo(2), { twa: 1, use: 60 }) });
+  const a = openApp({ state: Object.assign(passedUpTo(2), { twa: 1, use: 60, tour: 1 }) });
   assert.ok(a.$("#rvCard"), "kart çıktı");
   assert.match(a.$("#rvGo").getAttribute("href"), /io\.github\.mihenklabs\.tilmiz\.osmanlica/);
   a.click("#rvNo"); assert.equal(a.$("#rvCard"), null); assert.equal(a.state().rv.done, 1);
@@ -386,10 +391,10 @@ test("Diğer Tilmiz uygulamaları: Ayarlar'da her zaman, kart 3 saatten sonra bi
   assert.ok(names.length >= 1 && !names.includes("Tilmiz Osmanlıca"), "kendini listelemez: " + names);
   assert.ok(a.$$(".apps .app").every(x => /^https:\/\/mihenklabs\.github\.io\//.test(x.getAttribute("href"))));
   a.go("dersler"); assert.equal(a.$("#apCard"), null, "3 saatten önce kart yok");
-  const b = openApp({ state: Object.assign(passedUpTo(2), { use: 200, rv: { done: 1 }, nq: { off: 1 } }) });
+  const b = openApp({ state: Object.assign(passedUpTo(2), { use: 200, tour: 1, rv: { done: 1 }, nq: { off: 1 } }) });
   b.go("dersler"); assert.ok(b.$("#apCard"), "3 saatten sonra kart çıkar");
   b.click("#apNo"); assert.equal(b.$("#apCard"), null); assert.equal(b.state().ap.done, 1);
-  const c = openApp({ state: Object.assign(passedUpTo(2), { use: 200, nq: { off: 1 }, rv: { done: 1, d: b.ev("dayStr()") } }) });
+  const c = openApp({ state: Object.assign(passedUpTo(2), { use: 200, tour: 1, nq: { off: 1 }, rv: { done: 1, d: b.ev("dayStr()") } }) });
   c.go("dersler"); assert.equal(c.$("#apCard"), null, "değerlendirme kartıyla aynı gün çıkmaz");
 });
 
@@ -403,4 +408,10 @@ test("ders bitince Tekrar çalış ve Sonraki derse geç", () => {
   assert.match(a.$("#rAgain").textContent, /Tekrar çalış/);
   a.click("#rNext");
   assert.equal(a.ev("lv.mode + ':' + lv.k"), "les:1", "sonraki dersin sayfası açıldı");
+});
+
+test("yanlış cevaptan sonra benzer harflerin farkı (O4)", () => {
+  const a = openApp({ state: passedUpTo(1) });
+  const n = a.ev(`(() => { const q = letterQ([letterRow("ب")], lettersUpTo(1), "harf"); const k = q.opts.findIndex(o => !o.ok && /ن|ت|ى/.test(o.h)); return k >= 0 ? marksNote(q, k) : marksNote(q, -1); })()`);
+  assert.match(n, /Be: altta tek nokta/);
 });

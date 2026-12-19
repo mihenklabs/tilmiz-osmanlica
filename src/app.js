@@ -109,7 +109,9 @@ const FONTS = { rika: "rika", talik: "talik", kufi: "kûfî" };
 const fcls = f => f ? "f-" + f : "";
 const NEED = 2;
 const lesOf = L => S.les[L.id] || null;
-const passed = L => !!(lesOf(L) || {}).ok;
+const passed = L => !!(lesOf(L) || {}).ok; // kilit açma için: tamamlanan ya da atlanan
+const skipped = L => !!(lesOf(L) || {}).sk; // "Harfleri biliyorum" ile atlandı (başarı sayılmaz)
+const earnedL = L => passed(L) && !skipped(L); // gerçekten tamamlanan (ilerleme ve rozetler bununla)
 const lesUnlocked = k => S.set.seq === false || k === 0 || passed(LES[k - 1]) || !!S.unl[LES[k].id] || !!lesOf(LES[k]);
 function nextLesson() { return LES.findIndex(L => !passed(L)); }
 // Öğrenilen harf düzeyi: başlanmış ya da geçilmiş son harf dersi (kilit kapalıysa hepsi)
@@ -117,17 +119,34 @@ function level() { if (S.set.seq === false) return ALF.length; let n = 0; ALF.fo
 const secOpen = id => S.set.seq === false || LES.some((L, k) => L.s === id && (lesOf(L) || lesUnlocked(k)));
 function lesDone(L) {
   const s = S.les[L.id] = S.les[L.id] || { n: 0 }, first = !s.ok;
-  s.n = (s.n || 0) + 1; s.ok = 1; s.at = dayStr();
+  s.n = (s.n || 0) + 1; s.ok = 1; delete s.sk; s.at = dayStr();
   if (first) { logDay("L", 1); markStudy(); }
   save(); return first;
 }
 // "Harfleri biliyorum": bütün harf dersleri geçilmiş sayılır
-function knowLetters() { ALF.forEach(L => { const s = S.les[L.id] = S.les[L.id] || { n: 0 }; s.ok = 1; s.at = s.at || dayStr(); }); S.welcomed = 1; save(); }
+function knowLetters() { ALF.forEach(L => { const s = S.les[L.id] = S.les[L.id] || { n: 0 }; if (!s.ok) { s.ok = 1; s.sk = 1; } s.at = s.at || dayStr(); }); S.welcomed = 1; save(); }
 
 // ---------- soru üretimi ----------
 // Benzer harfler: seçenekler önce aynı gövdeli harflerden gelir
 const FAMILY = ["ب پ ت ث ن ى", "ج چ ح خ", "د ذ", "ر ز ژ", "س ش ص ض", "ط ظ", "ع غ", "ف ق", "ك گ ڭ ل", "و ه م", "ا لا"].map(s => s.split(" "));
 const famOf = c => FAMILY.find(f => f.includes(c)) || [c];
+// Benzer gövdeli harflerin ayırt edici işaretleri (yanlış cevaptan sonra gösterilir, O4)
+const MARKS = { "ب": "Be: altta tek nokta", "پ": "Pe: altta üç nokta", "ت": "Te: üstte iki nokta", "ث": "Se: üstte üç nokta",
+  "ن": "Nun: üstte tek nokta, çanağı daha derin", "ى": "Ye: altta iki nokta (kelime sonunda noktasız)",
+  "ج": "Cim: altta tek nokta", "چ": "Çim: altta üç nokta", "ح": "Ha: noktasız", "خ": "Hı: üstte tek nokta",
+  "د": "Dal: noktasız", "ذ": "Zel: üstte tek nokta", "ر": "Re: noktasız", "ز": "Ze: üstte tek nokta", "ژ": "Je: üstte üç nokta",
+  "س": "Sin: noktasız", "ش": "Şın: üstte üç nokta", "ص": "Sad: noktasız", "ض": "Dad: üstte tek nokta", "ط": "Tı: noktasız", "ظ": "Zı: üstte tek nokta",
+  "ع": "Ayın: noktasız", "غ": "Gayın: üstte tek nokta", "ف": "Fe: üstte tek nokta", "ق": "Kaf: üstte iki nokta",
+  "ك": "Kef: içinde küçük işaret", "گ": "Gef: üstte iki çizgi", "ڭ": "Sağır kef: üstte üç nokta" };
+const baseLetter = t => [...String(t).replace(/ـ/g, "")].find(ch => MARKS[ch]);
+function marksNote(q, a) {
+  const right = q.letter && MARKS[q.letter] ? q.letter : baseLetter(q.opts.find(o => o.ok).h);
+  if (!right) return "";
+  const fam = famOf(right), chosen = a >= 0 ? baseLetter(q.opts[a].h) : null;
+  const shown = [right, ...(chosen && chosen !== right && fam.includes(chosen) ? [chosen] : q.opts.map(o => baseLetter(o.h)).filter(c => c && c !== right && fam.includes(c)))];
+  const uniq = [...new Set(shown)].filter(c => MARKS[c]);
+  return uniq.length > 1 ? uniq.map(c => MARKS[c]).join(" · ") : "";
+}
 const letterRow = c => LET.find(l => l[0] === c);
 const lettersUpTo = g => ALF.slice(0, Math.max(1, g)).flatMap(L => L.L).map(letterRow);
 const sounds = s => s.split(/[;,]\s*/).map(x => x.trim().replace(/ .*/, ""));
@@ -289,7 +308,7 @@ function quizView() {
   h += qCard(q) + qOpts(q, a);
   if (a !== null) {
     const ok = a >= 0 && q.opts[a].ok, right = q.opts.find(o => o.ok).h;
-    h += `<div class="fb" role="status"><div class="verdict ${ok ? "good" : "bad"}">${ok ? "Doğru!" : a < 0 ? "Bilmiyorum dedin." : "Yanlış."}</div>${ok ? "" : `<div class="m">Doğrusu: ${txt(right)}</div>`}${q.info && !ok ? `<div class="t">${esc(q.info)}</div>` : ""}</div>`;
+    h += `<div class="fb" role="status"><div class="verdict ${ok ? "good" : "bad"}">${ok ? "Doğru!" : a < 0 ? "Bilmiyorum dedin." : "Yanlış."}</div>${ok ? "" : `<div class="m">Doğrusu: ${txt(right)}</div>`}${q.info && !ok ? `<div class="t">${esc(q.info)}</div>` : ""}${!ok && marksNote(q, a) ? `<div class="t marks">${esc(marksNote(q, a))}</div>` : ""}</div>`;
   }
   const canPrev = peek ? gq.peek > 0 : gq.hist.length > 0;
   h += `<div class="row qnav">${canPrev ? `<button class="btn" id="qPrev">‹ Önceki</button>` : ""}`;
@@ -315,7 +334,9 @@ function quizView() {
     if (cur.u) { const u = cur.u; if (ok) { u.st++; if (u.st >= NEED) u.done = true; } else { u.st = 0; u.wait = 2; u.miss++; } }
     save(); checkBadges(); render();
     if (ok && q.say) say(q.say);
-    if (ok) setTimeout(() => { if (gq && gq.cur === cur && gq.peek === null) quizNext(); }, AUTO_MS);
+    const heard = ok && q.say && canSpeak(q.say); // sesli kart: Devam'a basılana kadar kalır (O1)
+    if (ok && !heard) setTimeout(() => { if (gq && gq.cur === cur && gq.peek === null) quizNext(); }, AUTO_MS);
+    else if (heard) { const n = $("#qNext"); if (n) n.focus({ preventScroll: true }); }
     else { if (q.say) say(q.say); const n = $("#qNext"); if (n) n.focus({ preventScroll: true }); }
   };
   app.querySelectorAll("[data-qo]").forEach(b => b.onclick = () => answer(+b.dataset.qo));
@@ -352,14 +373,15 @@ function goLesson(k) { lv = { mode: "les", k, step: 0 }; gq = null; if (view !==
 function lessonsView() {
   if (gq) return quizView();
   if (lv.mode === "les") return lessonPage(lv.k);
-  const nk = nextLesson(), np = LES.filter(passed).length, fresh = !S.welcomed && !Object.keys(S.les).length;
+  const nk = nextLesson(), np = LES.filter(earnedL).length, fresh = !S.welcomed && !Object.keys(S.les).length;
   let h = `<div class="top"><div class="brand"><span class="ar" lang="ota">ت</span>{{APP_NAME}}</div><div class="streak">${streakTxt()}</div>${hdr}</div>`;
   if (fresh) h += `<section class="welcome askl"><b>Hoş geldin!</b><p>Burada Osmanlı Türkçesini, yani Türkçenin Arap harfleriyle yazılan eski hâlini okumayı öğreneceksin: önce harfler, sonra okuma; yazım kuralları ve yazı türleri ileri seviyededir.</p>
     <div class="askq"><span class="ar" lang="ota">ا ب ت</span><b>Osmanlıca harfleri biliyor musun?</b></div>
     <div class="askb"><button class="btn primary" id="wStart"><b>Hayır</b><small>Harflerden başlayayım</small></button><button class="btn" id="wKnow"><b>Evet</b><small>Doğrudan okumaya geçeyim</small></button></div></section>`;
   else if (nk >= 0) h += `<div class="nextc"><span>${fresh ? "İlk ders" : "Kaldığın yerden devam"} · ${esc(SECS.find(s => s.id === LES[nk].s).t)}</span><b>${esc(LES[nk].t)}</b><p>${esc(lesDesc(LES[nk]))}</p><button class="btn" data-les="${nk}">${lesOf(LES[nk]) ? "Devam et" : "Başla"}</button></div>`;
   else h += `<div class="nextc"><span>Bütün dersler bitti</span><b>Aferin!</b><p>Artık talimlerle okumanı hızlandırabilirsin.</p><button class="btn" id="goTrain">Talime git</button></div>`;
-  if (!fresh) h += nudgeCard();
+  if (!fresh && !S.tour && LES.some(earnedL)) h += `<section class="nudge" id="tourOffer"><b>🧭 Uygulamayı kısaca tanımak ister misin?</b><p>Sekmeler, sözlük ve ayarlar nerede; yarım dakikalık bir tur.</p><div class="row"><button class="btn primary" id="tourYes">Turu başlat</button><button class="btn" id="tourNo">Gerek yok</button></div></section>`;
+  else if (!fresh) h += nudgeCard();
   h += `<div class="sh2"><b>Ders yolu</b><span>${np}/${LES.length}</span></div><div class="meter"><i style="width:${100 * np / LES.length}%"></i></div>`;
   if (!folds.has("_les")) { folds.add("_les"); folds.add("s-" + (nk >= 0 ? LES[nk].s : SECS[0].id)); }
   for (const sec of SECS) {
@@ -370,6 +392,8 @@ function lessonsView() {
   h += `<p class="note mut">${S.set.seq === false ? "Ders kilidi kapalı: bütün dersler açık. Ayarlar’dan yeniden açabilirsin." : "Dersler sırayla açılır. Bir dersi bitirmek için her soruyu art arda iki kez doğru cevapla; yanlış yaptığın soru biraz sonra yeniden gelir. Konuyu zaten biliyorsan kilitli derse dokunup açabilirsin."}</p>`;
   app.innerHTML = h;
   const gt = $("#goTrain"); if (gt) gt.onclick = () => nav("antrenman");
+  const ty = $("#tourYes"); if (ty) ty.onclick = () => startTour(0);
+  const tn = $("#tourNo"); if (tn) tn.onclick = () => { S.tour = 1; save(); render(); };
   app.querySelectorAll("details.fold").forEach(d => d.addEventListener("toggle", () => { if (d.open) folds.add(d.dataset.f); else folds.delete(d.dataset.f); }));
   bindNudge(render);
   const ws = $("#wStart"); if (ws) ws.onclick = () => { S.welcomed = 1; save(); goLesson(0); };
@@ -386,7 +410,7 @@ function lessonsView() {
 const lesDesc = L => L.k === "alf" ? "Yeni harfler: " + L.L.join(" ") : L.steps.map(s => s.h).join(" · ");
 function lesRow(L, k) {
   const s = lesOf(L), open = lesUnlocked(k), ok = passed(L);
-  const sub = !open ? "🔒 Önceki dersi bitir" : ok ? "Tamamlandı" : s ? "Başlandı" : "Başlanmadı";
+  const sub = !open ? "🔒 Önceki dersi bitir" : ok ? (skipped(L) ? "Atlandı (harfleri biliyorum)" : "Tamamlandı") : s ? "Başlandı" : "Başlanmadı";
   const icon = L.k === "alf" ? L.L.join(" ") : (L.steps.find(x => x.ex && x.ex.length) || { ex: [[""]] }).ex[0][0];
   return `<button class="hub${open ? "" : " locked"}${ok ? " passed" : ""}" data-les="${k}"><span class="ar ${fcls(L.font)}" lang="ota">${esc(icon)}</span><span><strong>${ok ? "✓ " : ""}${esc(L.t)}</strong><span>${esc(sub)}</span></span></button>`;
 }
@@ -536,7 +560,7 @@ const bar = (t, a, n, extra = "") => `<div class="covrow"><span>${t}</span><b>${
 const pct = (r, w) => r + w ? Math.round(100 * r / (r + w)) : 0;
 
 // Rozetler: kademeli hedefler; durumdan hesaplanır, kazanıldığı gün S.bd'de tutulur. Her rozet bir değer (val) ve hedef (n) taşır.
-const secDone = id => LES.filter(L => L.s === id).every(passed);
+const secDone = id => LES.filter(L => L.s === id).every(earnedL);
 const corrects = () => Object.values(S.pr).reduce((a, o) => a + (o.r || 0), 0);
 // Talim yüzdesi: doğru cevap kalan yolun %8'ini ekler, yanlış %12 düşürür; eski kayıtta başarı oranından başlar
 const pctOf = o => o.p !== undefined ? o.p : (o.r || o.w) ? Math.round(100 * (o.r || 0) / ((o.r || 0) + (o.w || 0)) * Math.min(1, ((o.r || 0) + (o.w || 0)) / 40)) : 0;
@@ -546,12 +570,12 @@ const BADGE_CATS = [["ders", "Dersler"], ["talim", "Talim"], ["duzen", "Düzen"]
 const BADGES = [];
 const badge = (id, i, t, d, cat, val, n = 1) => BADGES.push({ id, i, t, d, cat, val, n });
 const tier = (cat, idf, i, title, desc, val, list, ids = {}) => list.forEach(n => badge(ids[n] || idf + n, i, title(n), desc(n), cat, val, n));
-badge("ilk", "🌱", "İlk adım", "İlk dersi bitir", "ders", () => LES.filter(passed).length);
+badge("ilk", "🌱", "İlk adım", "İlk dersi bitir", "ders", () => LES.filter(earnedL).length);
 badge("harf", "ا", "Elifbâ", "Bütün harf derslerini bitir", "ders", () => +secDone("harf"));
 badge("okuma", "📖", "Okur", "Okuma bölümünü bitir", "ders", () => +secDone("okuma"));
 badge("yazim", "✒️", "Kâtip", "Yazım kurallarını bitir", "ders", () => +secDone("yazim"));
 badge("yazi", "🖋️", "Hattat", "Yazı türlerini bitir", "ders", () => +secDone("yazi"));
-tier("ders", "L", "📗", n => n === LES.length ? "Bütün dersler" : n + " ders", n => n === LES.length ? "Bütün dersleri bitir" : n + " ders bitir", () => LES.filter(passed).length, [5, 10, 15, LES.length]);
+tier("ders", "L", "📗", n => n === LES.length ? "Bütün dersler" : n + " ders", n => n === LES.length ? "Bütün dersleri bitir" : n + " ders bitir", () => LES.filter(earnedL).length, [5, 10, 15, LES.length]);
 tier("ders", "pf", "💎", n => n === 1 ? "Kusursuz" : n + " kusursuz ders", n => n === 1 ? "Bir dersi hiç yanlış yapmadan bitir" : n + " dersi hiç yanlış yapmadan bitir", () => Object.keys(S.pf).length, [1, 5, 10]);
 tier("talim", "d", "🎯", n => fmt(n) + " doğru", n => "Talimde toplam " + fmt(n) + " doğru cevap", corrects, [25, 100, 250, 500, 1000, 2500, 5000]);
 tier("talim", "kh", "ب", n => fmt(n) + " harf", n => "Harfler ve biçimleri talimi: " + fmt(n) + " doğru", () => prR("harf"), [50, 250]);
@@ -597,10 +621,10 @@ function badgeOpen(id) {
   el.querySelector("#bClose").focus({ preventScroll: true });
 }
 function growth() {
-  const np = LES.filter(passed).length, lvn = level(), nl = lvn ? lettersUpTo(lvn).length : 0, earned = badgeCount();
+  const np = LES.filter(earnedL).length, lvn = level(), nl = lvn ? lettersUpTo(lvn).length : 0, earned = badgeCount();
   const hard = Object.entries(S.err).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const nxT = THEMES.find(x => x[2] > earned), acc = S.set.acc || "firuze";
-  const sec = id => { const ls = LES.filter(L => L.s === id); return [ls.filter(passed).length, ls.length]; };
+  const sec = id => { const ls = LES.filter(L => L.s === id); return [ls.filter(earnedL).length, ls.length]; };
   const tr = TR_MODES.map(m => { const o = S.pr[m.id] || {}; return [m.t, Math.floor(pctOf(o)), (o.r || 0) + (o.w || 0)]; });
   const trU = tr.filter(x => x[2]), avgP = trU.length ? Math.round(trU.reduce((a, x) => a + x[1], 0) / trU.length) : 0;
     app.innerHTML = `<h2>Terakkî${hdr}</h2>
@@ -793,5 +817,5 @@ checkBadges();
 applyTheme();
 route();
 // İlk açılışta tek tanıtım: ekranda ne nerede (kullanıcı kararı, 15 Aralık: tam ekran tanıtım sayfaları kaldırıldı)
-if (!S.tour && view === "dersler") setTimeout(() => { if (!S.tour && view === "dersler" && !document.querySelector(".tour")) startTour(0); }, 350);
+// Tanıtım turu kendiliğinden açılmaz (O5): ilk ders bitince Dersler ekranında isteğe bağlı sunulur
 try { performance.mark("tilmiz-ready"); } catch (e) {}
