@@ -1,6 +1,8 @@
 // Uygulama akışları (jsdom)
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
 import { openApp, readData } from "./helpers.mjs";
 
 const LES = readData("lessons"), W = readData("words");
@@ -351,11 +353,13 @@ test("Terakkî: takvim ve bütün bölümler açılır özetlerle tek sayfada", 
   const d = new Date(), ds = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const a = openApp({ state: Object.assign(passedUpTo(10), { log: { [ds]: { a: 60, c: 55, L: 1 } }, pr: { kelime: { r: 30, w: 10, f: 3 } } }) });
   a.go("gelisim");
-  assert.deepEqual(a.$$("details.fold").map(x => x.dataset.f), ["cal", "ders", "talim", "rw"]);
+  assert.deepEqual(a.$$("details.fold").map(x => x.dataset.f), ["cal", "p-harf", "p-okuma", "p-yazim", "p-yazi", "rw"], "ayrı Dersler/Talim kutusu yok; başlıklar tablo");
   assert.ok(a.$$("details.fold").every(x => !x.open), "hepsi kapalı başlar");
   assert.equal(a.$("svg rect.bar"), null, "bar grafiği yok");
-  assert.match(a.$('details.fold[data-f="ders"] summary').textContent, /Harfler 8\/8 · Okuma 2\/7/);
-  assert.match(a.$('details.fold[data-f="talim"] summary').textContent, /ustalık %\d+/);
+  assert.match(a.$('details.fold[data-f="p-harf"] summary').textContent, /8\/8 ders tamamlandı/);
+  assert.match(a.$('details.fold[data-f="p-okuma"] summary').textContent, /2\/7 ders tamamlandı/);
+  assert.equal(a.$$('details.fold[data-f="p-okuma"] .pgr').length, 7, "başlığın içinde dersleri");
+  assert.match(a.$('details.fold[data-f="p-harf"]').textContent, /Zorlandığın harfler/);
   assert.ok(a.$(".calgrid .cd.today.l3"), "bugün 50+ doğru");
   assert.deepEqual(a.errors, []);
 });
@@ -458,4 +462,15 @@ test("Android yedeği: yerel kayıt boşsa kendiliğinden geri yüklenir, doluys
   const b = openApp({ state: { v: 3, welcomed: 1, tour: 1, set: {}, les: { [LESd[1].id]: { ok: 1 } }, log: {} } });
   b.ev(`natBackupMsg(${JSON.stringify({ type: "backup", t: 1, data })})`);
   assert.equal(b.state().les[LESd[0].id], undefined, "dolu kayda dokunulmadı");
+});
+
+test("ortak Gelişim tablosu (src/progress.js): veri katmanı DOM'suz, ustalık özetini başlık ve derse dağıtır", () => {
+  const ctx = {}; vm.runInNewContext(fs.readFileSync(new URL("../src/mastery.js", import.meta.url), "utf8") + fs.readFileSync(new URL("../src/progress.js", import.meta.url), "utf8") + "\nthis.M = Mastery; this.P = Progress;", ctx);
+  const store = {}, MS = ctx.M.create(() => store);
+  MS.answer("a", true); MS.answer("b", false);
+  const rows = ctx.P.build([{ id: "x", title: "Başlık", lessons: [{ id: "1", title: "Ders 1", state: "done", keys: ["a", "b"] }, { id: "2", title: "Ders 2", state: "skip", keys: [] }] }], MS);
+  assert.equal(rows[0].done, 1); assert.equal(rows[0].skip, 1); assert.equal(rows[0].total, 2);
+  assert.equal(rows[0].m.learning, 2); assert.equal(rows[0].lessons[1].m, null);
+  const html = ctx.P.render(rows, { fold: (id, sum, body) => `<details data-f="${id}"><summary>${sum}</summary>${body}</details>`, esc: x => String(x) });
+  assert.match(html, /1\/2<\/span> ders tamamlandı · 1 atlandı/);
 });

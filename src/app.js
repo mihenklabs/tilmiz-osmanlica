@@ -669,22 +669,29 @@ function badgeOpen(id) {
   el.onclick = e => { if (e.target === el || e.target.id === "bClose") close(); };
   el.querySelector("#bClose").focus({ preventScroll: true });
 }
+// Gelişim tablosunun verisi: Osmanlıca'nın başlıkları (SECS) ve dersleri; her dersin ustalık anahtarları
+function lessonKeys(L) {
+  if (L.k === "alf") { const g = ALF.indexOf(L) + 1; return L.L.map(c => "h:" + c).concat(wordsUpTo(g).filter(i => LEVEL_W[i] === g).map(i => "w:" + W[i][0]), sentsUpTo(g).filter(x => x.lv === g).map(x => "c:" + x.s[0])); }
+  if (L.k === "kural") return L.q.map((x, k) => "q:" + L.id + ":" + k);
+  return []; // yazı türleri: aynı kelimeler başka yazıyla; ayrı ustalık tutulmaz
+}
+const lessonState = (L, k) => passed(L) ? (skipped(L) ? "skip" : "done") : lesOf(L) ? "started" : lesUnlocked(k) ? "open" : "locked";
+const progressSections = () => SECS.map(x => ({ id: x.id, title: x.t,
+  lessons: LES.map((L, k) => [L, k]).filter(([L]) => L.s === x.id).map(([L, k]) => ({ id: L.id, title: L.t, state: lessonState(L, k), keys: lessonKeys(L) })),
+  keys: x.id === "yazim" ? SPELLABLE.map(i => "y:" + W[i][0]) : [] }));
+const harfExtra = (hard, nl) => `<div class="pgx">${bar("Bildiğin harfler", nl, LET.length)}<p class="note mut">${Object.keys(S.pf).length} ders hiç yanlış yapmadan bitti.</p>
+  <div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Talim bu harfleri daha sık sorar; doğru bildikçe listeden düşerler.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok; yanlış yaptığın harfler burada birikir.</p>`}</div>`;
 function growth() {
   const np = LES.filter(earnedL).length, lvn = level(), nl = lvn ? lettersUpTo(lvn).length : 0, earned = badgeCount();
   const hard = Object.entries(S.err).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
   const nxT = THEMES.find(x => x[2] > earned), acc = S.set.acc || "firuze";
-  const sec = id => { const ls = LES.filter(L => L.s === id); return [ls.filter(earnedL).length, ls.length]; };
-  const gl = Math.max(1, lvn), pools = [["Harfler", lettersUpTo(gl).map(l => "h:" + l[0])], ["Kelimeler", wordsUpTo(gl).map(i => "w:" + W[i][0])], ["Cümleler", sentsUpTo(gl).map(x => "c:" + x.s[0])]]
-    .concat(secOpen("yazim") && lvn >= ALF.length ? [["Yazım", SPELLABLE.map(i => "y:" + W[i][0])]] : []).map(([t, ks]) => [t, MS.summary(ks)]);
-  const allK = pools.reduce((a, [, x]) => a + x.total, 0), avgP = allK ? Math.round(pools.reduce((a, [, x]) => a + x.pct * x.total, 0) / allK) : 0, dueN = pools.reduce((a, [, x]) => a + x.due, 0);
+  // Ortak Gelişim tablosu (src/progress.js): başlık → dersler → tamamlanma ve pratikle oturma (ustalık motoru)
+  const rows = Progress.build(progressSections(), MS), all = Progress.overall(progressSections(), MS);
     app.innerHTML = `<h2>Terakkî${hdr}</h2>
     <div class="stats"><div class="stat"><b>${streakNow()}</b><span>gün seri</span></div><div class="stat"><b>${np}/${LES.length}</b><span>ders bitti</span></div><div class="stat"><b>${earned}/${BADGES.length}</b><span>rozet</span></div></div>
     ${fold("cal", calSummary(), calBlock())}
-    ${fold("ders", `<b>Dersler</b><small>Harfler <span class="hl">${sec("harf").join("/")}</span> · Okuma <span class="hl">${sec("okuma").join("/")}</span> · Yazım <span class="hl">${sec("yazim").join("/")}</span> · Yazı türleri <span class="hl">${sec("yazi").join("/")}</span></small>`,
-      `<div class="statsbox">${SECS.map(x => bar(x.t, ...sec(x.id))).join("")}${bar("Bildiğin harfler", nl, LET.length)}<p class="note mut">${Object.keys(S.pf).length} ders hiç yanlış yapmadan bitti.</p></div>`)}
-    ${fold("talim", `<b>Talim</b><small>ustalık <span class="hl">%${avgP}</span>${dueN ? ` · ${dueN} tekrar zamanı` : ""}${hard.length ? ` · zorlandığın: ${hard.slice(0, 4).map(([c]) => osm(c)).join(" ")}` : ""}</small>`,
-      `<div class="statsbox">${pools.map(([t, x]) => `<div class="covrow"><span>${esc(t)}</span><b>${x.known}/${x.total} öğrenildi${x.learning ? ` · ${x.learning} çalışılıyor` : ""}</b></div><div class="meter"><i style="width:${x.pct}%"></i></div>`).join("")}<p class="note mut">Bir şey ancak farklı günlerde (aralıklarla) üç kez doğru bilinince “öğrenildi” sayılır; aynı gün tekrar tekrar bilmek ustalığı artırmaz. Yanlış cevap biraz geri götürür, tekrar zamanı gelen sorular talimde öne çıkar.</p>
-      <div class="sh"><b>Zorlandığın harfler</b></div>${hard.length ? `<div class="hardl">${hard.map(([c]) => `<span class="chip">${osm(c)} ${esc((letterRow(c) || ["", c])[1])}</span>`).join("")}</div><p class="note mut">Talim bu harfleri daha sık sorar; doğru bildikçe listeden düşerler.</p>` : `<p class="note mut">Henüz belirgin bir zorluk yok; yanlış yaptığın harfler burada birikir.</p>`}</div>`)}
+    ${Progress.render(rows, { fold, esc, extra: id => id === "harf" ? harfExtra(hard, nl) : "" })}
+    ${all ? `<p class="note mut pgnote">Pratikle oturma: ${esc(Progress.mtxt(all))}. Bir harf, kelime ya da soru ancak farklı günlerde (aralıklarla) üç kez doğru bilinince “öğrenildi” sayılır; aynı gün tekrar tekrar bilmek artırmaz, yanlış cevap biraz geri götürür.</p>` : ""}
     ${fold("rw", `<span class="rwrow"><span class="rwmini">${mosaic()}</span><span class="rwt"><b>Rozetler <span class="hl">${earned}/${BADGES.length}</span></b><small>${nxT ? `${nxT[2] - earned} rozet sonra “${nxT[1]}” teması` : "Bütün temalar açık"}</small></span></span>`,
       `<div class="rwbody"><div class="rwbig">${mosaic()}</div><p class="note mut">Her rozet mozaiğe bir karo ekler. Bir rozete dokunursan ayrıntısını görürsün.</p>
       <div class="sh"><b>Tema</b></div>
