@@ -3,7 +3,7 @@
 Durum: taslak. Console'u kullanıcı doldurur; aşağıdakiler 0.3.0 (sürüm kodu 300) koduna göre hazırlanmış önerilerdir. Kod değişirse (yeni izin, yeni ağ isteği, yeni SDK) yeniden gözden geçirilmeli.
 
 ## Uygulamanın gerçekte yaptıkları (cevapların dayanağı)
-- Uygulama bir TWA: `https://mihenklabs.github.io/tilmiz-osmanlica/` sitesini açar. Site ve veriler GitHub Pages'ten gelir; başka sunucuya istek yok (site testi denetler: `test/site.test.mjs`).
+- Uygulama bir TWA: `https://tilmiz-osmanlica.github.io/` sitesini açar. Site ve veriler GitHub Pages'ten gelir; başka sunucuya istek yok (site testi denetler: `test/site.test.mjs`).
 - İlerleme, ayarlar, rozetler yalnızca cihazdaki tarayıcı depolamasında (localStorage, IndexedDB `tilmiz-osmanlica`). Yedek dosyası yalnızca kullanıcı isterse cihaza indirilir.
 - Hesap, giriş, reklam, analiz, çökme raporu, üçüncü taraf SDK yok. Uygulama içi satın alma yok.
 - Android izinleri: `POST_NOTIFICATIONS` (hatırlatmalar, kullanıcı izin verirse), `RECEIVE_BOOT_COMPLETED` (telefon yeniden açılınca hatırlatma alarmlarını yeniden kurmak). Mikrofon, konum, kişiler, kamera yok.

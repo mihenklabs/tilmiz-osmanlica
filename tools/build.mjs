@@ -112,7 +112,7 @@ if ("serviceWorker" in navigator) {
 </script>
 `;
   const preload = Object.values(dataUrls).map(u => `<link rel="preload" href="${u}" as="fetch" crossorigin="anonymous">\n`).join("") + `<link rel="preload" href="${jsName}" as="script">\n`;
-  const siteUrl = `https://${cfg.githubUser}.github.io/${cfg.repo}/`;
+  const siteUrl = cfg.siteUrl; // kendi alan adı (20 Ara: tilmiz-osmanlica.github.io); eski adres de aynı derlemeyi yayınlar
   const seoDesc = "Türkçe konuşanlar için ücretsiz, reklamsız Osmanlı Türkçesi: Osmanlı alfabesi, okuma, yazım kuralları, rika ve diğer yazı türleri, sözlük ve kısa okuma metinleri.";
   const ld = { "@context": "https://schema.org", "@type": "WebApplication", name: cfg.name, url: siteUrl, applicationCategory: "EducationalApplication", operatingSystem: "Android, Web", inLanguage: "tr", description: seoDesc, isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" }, author: { "@type": "Organization", name: cfg.developer } };
   const pwaHead = `<meta name="theme-color" content="${cfg.themeColor}">
@@ -129,26 +129,26 @@ ${preload}`;
   emit("index.html", names(fill(p.tpl, head, boot)));
 
   const version = hash(files.slice().sort().map(f => f + ":" + hash(fs.readFileSync(path.join(out, f)))).join("|"));
-  const core = ["./", ...files.filter(f => !/\.(md|txt)$/.test(f) && f !== "LICENSE" && f !== ".nojekyll" && !f.startsWith("ses/"))];
+  const core = ["./", ...files.filter(f => !f.startsWith(".well-known/") && !/\.(md|txt)$/.test(f) && f !== "LICENSE" && f !== ".nojekyll" && !f.startsWith("ses/"))];
   emit("sw.js", names(read("src/pwa/sw.js")).replace("__VERSION__", version).replace("__CORE__", JSON.stringify(core)));
   return { out, files, version };
 }
 
 // Bubblewrap (Android TWA) yapılandırması: tools/android/generate.mjs projeyi bundan üretir.
-// Uygulama https://<githubUser>.github.io/<repo>/ adresini açar; imza anahtarı depoda tutulmaz.
+// Uygulama cfg.siteUrl adresini açar (eski 0.4.2: mihenklabs.github.io/tilmiz-osmanlica/); imza anahtarı depoda tutulmaz.
 export function buildTwa(out = r("dist/twa/twa-manifest.json")) {
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const host = `${cfg.githubUser}.github.io`, base = `https://${host}/${cfg.repo}/`;
+  const base = cfg.siteUrl, host = new URL(base).host;
   const [maj, min = 0, pat = 0] = pkgVersion.split(".").map(Number);
   const dark = "#15120F", bg = "#F3EFE8";
   const m = {
     packageId: cfg.packageId, host, name: cfg.name, launcherName: cfg.shortName,
     display: "standalone", orientation: "portrait", themeColor: cfg.themeColor, themeColorDark: dark,
     navigationColor: cfg.themeColor, navigationColorDark: dark, navigationDividerColor: cfg.themeColor, navigationDividerColorDark: dark,
-    backgroundColor: bg, enableNotifications: true, splashScreenFadeOutDuration: 300, startUrl: `/${cfg.repo}/`,
+    backgroundColor: bg, enableNotifications: true, splashScreenFadeOutDuration: 300, startUrl: new URL(base).pathname,
     iconUrl: base + "icons/icon-512.png", maskableIconUrl: base + "icons/maskable-512.png", monochromeIconUrl: base + "icons/monochrome-192.png",
     webManifestUrl: base + "manifest.webmanifest", fallbackType: "customtabs",
-    appVersion: pkgVersion, appVersionCode: maj * 10000 + min * 100 + pat,
+    appVersion: pkgVersion, appVersionCode: maj * 10000 + min * 1000 + pat * 10,
     features: {}, enableSiteSettingsShortcut: false, isChromeOSOnly: false, isMetaQuest: false, minSdkVersion: 24,
     signingKey: { path: "D:/Tilmiz/tilmiz-imza/tilmiz-upload.keystore", alias: "tilmiz" },
     generatorApp: "bubblewrap-cli", shortcuts: [], additionalTrustedOrigins: [], retainedBundles: [], fingerprints: [],

@@ -52,5 +52,5 @@ Geliştirici: Mihenk Labs
 
 ## İletişim
 - E-posta: app.config.json `contactEmail`
-- Gizlilik politikası: https://mihenklabs.github.io/tilmiz-osmanlica/privacy.html
-- Web sitesi: https://mihenklabs.github.io/tilmiz-osmanlica/
+- Gizlilik politikası: https://tilmiz-osmanlica.github.io/privacy.html
+- Web sitesi: https://tilmiz-osmanlica.github.io/

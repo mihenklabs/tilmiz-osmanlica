@@ -4,6 +4,7 @@
   "developer": "Mihenk Labs",
   "githubUser": "mihenklabs",
   "repo": "tilmiz-osmanlica",
+  "siteUrl": "https://tilmiz-osmanlica.github.io/",
   "packageId": "io.github.mihenklabs.tilmiz.osmanlica",
   "tagline": "Osmanlı Türkçesi okumayı öğren: harfler, kurallar, okuma antrenmanı.",
   "themeColor": "#5A2A27",

@@ -26,7 +26,7 @@ test("service worker: sürümlü önbellek, bütün çekirdek dosyalar listede",
 
 test("üçüncü taraf isteği yok: index.html ve uygulama kodu dış kaynak yüklemez", () => {
   const idx = read("index.html"), js = read(fs.readdirSync(site).find(f => /^app\..*\.js$/.test(f)));
-  const ext = [...(idx + js).matchAll(/(?:src|href)=["'](https?:)?\/\/[^"']+/g)].map(m => m[0]).filter(u => !u.includes(`${cfg.githubUser}.github.io/${cfg.repo}/`));
+  const ext = [...(idx + js).matchAll(/(?:src|href)=["'](https?:)?\/\/[^"']+/g)].map(m => m[0]).filter(u => !u.includes(`${cfg.githubUser}.github.io/${cfg.repo}/`) && !u.includes(cfg.siteUrl));
   assert.deepEqual(ext.filter(u => !/mailto:/.test(u)), []);
   assert.ok(!/fonts\.googleapis|gstatic|google-analytics|googletagmanager/.test(idx + js));
 });

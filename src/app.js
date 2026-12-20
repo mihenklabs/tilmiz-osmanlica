@@ -72,7 +72,7 @@ try {
     loadErr = "Önceki kayıt okunamadı; silinmedi, ayrı saklandı. Yedek dosyan varsa Ayarlar → Geri yükle.";
   }
 } catch (e) {}
-// Ortak köken (mihenklabs.github.io) tarayıcı depolamasını üç Tilmiz uygulaması paylaşır; tarayıcıdan kalıcı depolama istenir
+// Eski ortak köken (mihenklabs.github.io) depolamayı üç Tilmiz uygulamasıyla paylaşıyordu; yeni adres kendi kökeni; tarayıcıdan kalıcı depolama istenir
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 // Kayıt boyutu (karakter): Ayarlar'da gösterilir; kökenin bütün localStorage'ı da ölçülür (K1, ortak kota)
 const saveSize = () => { try { return (localStorage.getItem(KEY) || "").length; } catch (e) { return 0; } };
