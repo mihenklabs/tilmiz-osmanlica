@@ -413,7 +413,7 @@ function quizEnd() {
 let view = "dersler";
 let lv = { mode: "list" }; // Dersler
 let av = { mode: "hub" }; // Talim
-const hdr = `<span class="hdi"><button class="ib" data-hd="sozluk" aria-label="Sözlük" title="Sözlük"><span class="emo" aria-hidden="true">📖</span><span class="ar" lang="ota">لغت</span></button><button class="ib" data-hd="ayarlar" aria-label="Ayarlar">⚙</button></span>`;
+const hdr = `<span class="hdi"><button class="ib" data-hd="sozluk" aria-label="Sözlük" title="Sözlük"><span class="emo" aria-hidden="true">📖</span></button><button class="ib" data-hd="ayarlar" aria-label="Ayarlar">⚙</button></span>`;
 const streakTxt = () => { const st = streakNow(); return st ? "🔥 " + st + " gün" : ""; };
 
 // Dersler: tek yol, sırayla; dört bölüm
