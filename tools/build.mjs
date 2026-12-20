@@ -37,7 +37,7 @@ async function otherApps() {
   if (!list) try { const r = await fetch("https://raw.githubusercontent.com/mihenklabs/tilmiz/main/src/root/uygulamalar.json"); if (r.ok) list = await r.json(); } catch (e) {}
   if (!list) { console.warn("uyarı: uygulamalar.json okunamadı; Diğer Tilmiz uygulamaları boş"); return []; }
   return list.filter(a => a.repo !== cfg.repo) // kendini repo alanına göre çıkarır (Tilmiz'deki gibi)
-    .map(a => { const url = `https://${cfg.githubUser}.github.io/${a.repo}/`; return { name: a.name, ar: a.ar, color: a.color, tagline: a.tagline, url, icon: a.icon ? new URL(a.icon, url).href : url + "icons/icon-192.png" }; });
+    .map(a => { const url = a.url || `https://${cfg.githubUser}.github.io/${a.repo}/`; /* kendi alan adı (url), yoksa eski adres */ return { name: a.name, ar: a.ar, color: a.color, tagline: a.tagline, url, icon: a.icon ? new URL(a.icon, url).href : url + "icons/icon-192.png" }; });
 }
 const DIGER_APPS = JSON.stringify(await otherApps());
 const names = s => s.replaceAll("{{DIGER_APPS}}", DIGER_APPS).replaceAll("{{APP_NAME}}", cfg.name).replaceAll("{{APP_SHORT}}", cfg.shortName).replaceAll("{{DEV_NAME}}", cfg.developer)
