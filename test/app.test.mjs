@@ -462,6 +462,17 @@ test("Android yedeği: yerel kayıt boşsa kendiliğinden geri yüklenir, doluys
   const b = openApp({ state: { v: 3, welcomed: 1, tour: 1, set: {}, les: { [LESd[1].id]: { ok: 1 } }, log: {} } });
   b.ev(`natBackupMsg(${JSON.stringify({ type: "backup", t: 1, data })})`);
   assert.equal(b.state().les[LESd[0].id], undefined, "dolu kayda dokunulmadı");
+  // Yerel kayıt boş, yedek henüz gelmeden sayfa gizlenir: yedeğe boş kayıt yazılmamalı; sıfırlama ise yazar
+  const c = openApp();
+  c.ev(`window.__sent = []; natPort = { postMessage: m => /tilmiz-backup/.test(m) && window.__sent.push(m) }; natCapsMsg({ type: "caps", backup: 1 })`);
+  Object.defineProperty(c.document, "visibilityState", { value: "hidden", configurable: true });
+  c.document.dispatchEvent(new c.window.Event("visibilitychange"));
+  c.ev("save(); natBackup(true)");
+  assert.equal(c.ev("window.__sent.length"), 0, "boş kayıt yedeğin üstüne yazılmadı");
+  c.ev("natBackup(true, true)");
+  assert.equal(c.ev("window.__sent.length"), 1, "sıfırlama boş kaydı gönderir");
+  c.ev(`natBackupMsg(${JSON.stringify({ type: "backup", t: 1, data })}); natBackup(true)`);
+  assert.match(c.ev("window.__sent[1]"), /tilmiz-backup/, "geri yüklendikten sonra yedek yine yazılır");
 });
 
 test("ortak Gelişim tablosu (src/progress.js): veri katmanı DOM'suz, ustalık özetini başlık ve derse dağıtır", () => {

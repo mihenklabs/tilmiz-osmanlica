@@ -799,7 +799,7 @@ function settings() {
   $("#bkFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const err = importText(String(r.result)); toast(err || "Yedek geri yüklendi."); if (!err) settings(); }; r.readAsText(f); };
   $("#bkCopy").onclick = () => { $("#bkTxt").value = exportText(); $("#bkTxt").select(); };
   $("#bkPaste").onclick = () => { const err = importText($("#bkTxt").value.trim()); toast(err || "Yedek geri yüklendi."); if (!err) settings(); };
-  holdButton($("#reset"), 2000, () => { S = DEF(); save(); try { natBackup(true); } catch (e) {} applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); });
+  holdButton($("#reset"), 2000, () => { S = DEF(); save(); try { natBackup(true, true); } catch (e) {} applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); });
 }
 function applyTheme() {
   const t = S.set.theme, de = document.documentElement; if (t === "light" || t === "dark") de.dataset.theme = t; else delete de.dataset.theme;

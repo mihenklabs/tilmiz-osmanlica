@@ -163,8 +163,10 @@ const notifPath = () => (typeof isPlay === "function" && isPlay()) || natPort
 // geri yüklenir. Kökenler arası taşıma bu yolla yapılır. Sıfırlamada boş kayıt hemen gönderilir ki eski ilerleme geri gelmesin.
 let natBk = null, natBkAt = 0;
 const natPortOn = () => !!natPort;
-function natBackup(force) {
+// Yerel kayıt boşken yedeğe yazılmaz (yedek henüz gelmeden sayfa gizlenirse boş kayıt eski ilerlemeyi silerdi); yalnızca sıfırlama (reset) boş kayıt gönderir.
+function natBackup(force, reset) {
   if (!natPort || !natCaps.backup) return;
+  if (localEmpty() && !reset) return;
   if (!force && Date.now() - natBkAt < 60000) return; // en çok dakikada bir
   natBkAt = Date.now();
   try { natPort.postMessage(JSON.stringify({ type: "tilmiz-backup", data: exportText() })); } catch (e) {}
