@@ -38,7 +38,7 @@ TERAKKÎ
 
 GİZLİLİK
 • Reklam yok, abonelik yok, hesap açmak gerekmez.
-• Hiçbir kişisel veri toplanmaz; ilerlemen yalnızca telefonunda saklanır, istersen yedek dosyası alırsın.
+• Hiçbir kişisel veri toplanmaz; ilerlemen telefonunda saklanır ve bize gönderilmez, istersen yedek dosyası alırsın.
 • Yazı tipleri uygulamanın içinde; açılışta üçüncü taraf sunucuya istek gönderilmez.
 
 Uygulama 7 yaş ve üzeri için uygundur. Tamamen ücretsizdir: reklam, abonelik ya da uygulama içi satın alma yoktur.
