@@ -189,9 +189,22 @@ const letterRow = c => LET.find(l => l[0] === c);
 const lettersUpTo = g => ALF.slice(0, Math.max(1, g)).flatMap(L => L.L).map(letterRow);
 const sounds = s => s.split(/[;,]\s*/).map(x => x.trim().replace(/ .*/, ""));
 const soundClash = (a, b) => sounds(a).some(x => sounds(b).includes(x));
-function opts4(correct, wrongs) {
+// Şık kuralı (CLASH; Tilmiz Tecvid ile aynı ilke): doğru cevapla aynı anlama gelen ya da onun da doğru sayılabileceği bir yanlış şık konmaz.
+// Okumada bu, gösterilen yazılışın başka bir geçerli okunuşudur (عالم âlim/âlem, قوم kavm/kum): READS veriden (kelime havuzu, sözlük,
+// cümle ve metinlerin kelime kelime eşlemesi) yazılış → okunuşlar tablosudur. CLASH elle eklenen çiftlerdir [doğru, yanında olamayacak şık].
+// Test bütün bankayı tarar ("şıklarda eş anlam ve kapsama yok") ve ayrıca elle yazılmış KABUL listesine bakar.
+const CLASH = [];
+const tokOf = s => s.replace(/[.,!?؟:;«»“”"()…]+/g, "");
+const READS = (() => { const m = new Map(), add = (o, r) => { o = tokOf(o); r = plainR(tokOf(r)); if (!o || !r) return; if (!m.has(o)) m.set(o, new Set()); m.get(o).add(r); };
+  for (const x of W.concat(DICT)) add(x[0], x[1]);
+  for (const s of SEN.concat(TX.flatMap(t => t.s))) { const o = s[0].split(/\s+/), r = s[1].split(/\s+/); if (o.length === r.length) o.forEach((x, i) => add(x, r[i])); }
+  return m; })();
+function plainR(s) { return s.toLocaleLowerCase("tr").replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u").replace(/-/g, ""); }
+// shown: gösterilen Osmanlıca yazılış (okuma sorusunda); o yazılışın bilinen başka okunuşu yanlış şık olamaz
+const clash = (c, w, shown) => CLASH.some(([a, b]) => (a === c || a === "*") && b === w) || (!!shown && plainR(w) !== plainR(c) && !!(READS.get(tokOf(shown)) || { has: () => 0 }).has(plainR(tokOf(w))));
+function opts4(correct, wrongs, shown) {
   const seen = new Set([correct]), o = [{ h: correct, ok: true }];
-  for (const w of wrongs) { if (o.length >= 4) break; if (seen.has(w)) continue; seen.add(w); o.push({ h: w, ok: false }); }
+  for (const w of wrongs) { if (o.length >= 4) break; if (seen.has(w) || clash(correct, w, shown)) continue; seen.add(w); o.push({ h: w, ok: false }); }
   return shuffle(o);
 }
 const POS = { "baş": "başında", "orta": "ortasında", "son": "sonunda" };
@@ -236,12 +249,12 @@ function nearMiss(reading, n = 3) {
 function nearMiss1(v) { const low = lowTr(v), r = []; [...low].forEach((c, i) => { if (SWAP[c]) for (const x of SWAP[c]) r.push(low.slice(0, i) + x + low.slice(i + 1)); }); return r; }
 function wordQ(i) {
   const w = W[i];
-  return { q: "Nasıl okunur?", show: w[0], opts: opts4(w[1], nearMiss(w[1], 3)), say: w[1], word: i };
+  return { q: "Nasıl okunur?", show: w[0], opts: opts4(w[1], nearMiss(w[1], 6), w[0]), say: w[1], word: i };
 }
 function sentQ(item) {
   const [o, r] = item.s, toks = r.split(" "), cands = shuffle(toks.map((t, i) => i).filter(i => /[a-zçğıöşüâîûñ]{2,}/i.test(toks[i])));
   const wrong = [];
-  for (const i of cands) { const m = toks[i].match(/^(.*?)([.,!?؟]*)$/); for (const v of nearMiss(m[1], cands.length > 1 ? 2 : 3)) { const t2 = toks.slice(); t2[i] = v + m[2]; wrong.push(t2.join(" ")); } if (wrong.length >= 6) break; }
+  for (const i of cands) { const m = toks[i].match(/^(.*?)([.,!?؟]*)$/); const ot = o.split(/\s+/)[i]; for (const v of nearMiss(m[1], cands.length > 1 ? 3 : 5)) { if (ot && clash(m[1], v, ot)) continue; const t2 = toks.slice(); t2[i] = v + m[2]; wrong.push(t2.join(" ")); } if (wrong.length >= 6) break; }
   return { q: "Bu cümle nasıl okunur?", show: o, long: true, opts: opts4(r, shuffle(wrong)), say: r, mk: "c:" + o };
 }
 const wordsUpTo = g => W.map((w, i) => i).filter(i => LEVEL_W[i] <= g);
@@ -282,7 +295,7 @@ function lessonUnits(L) {
     if (L.font === "rika") units.push({ key: "c0", gen: () => fontQ(sentQ(sentPick(ss)), L.font) }, { key: "c1", gen: () => fontQ(sentQ(sentPick(ss)), L.font) });
     return units;
   }
-  return L.q.map((x, k) => ({ key: k, need: 1, gen: () => Object.assign(splitQ(x.q), { opts: opts4(x.c[0], shuffle(x.c.slice(1))), mk: "q:" + L.id + ":" + k }) }));
+  return L.q.map((x, k) => ({ key: k, need: 1, gen: () => (q => Object.assign(q, { opts: opts4(x.c[0], shuffle(x.c.slice(1)), /okunur/.test(q.q) ? q.show : undefined), mk: "q:" + L.id + ":" + k }))(splitQ(x.q)) }));
 }
 const fontQ = (q, f) => Object.assign(q, { font: f, q: q.long ? `Bu ${FONTS[f]} cümle nasıl okunur?` : `Bu ${FONTS[f]} yazı nasıl okunur?` });
 const yaziPool = W.map((w, i) => i).filter(i => !W[i][0].includes("ڭ") && charsOf(W[i][0]).length >= 3);
@@ -422,7 +435,7 @@ function lessonsView() {
   if (gq) return quizView();
   if (lv.mode === "les") return lessonPage(lv.k);
   const nk = nextLesson(), np = LES.filter(earnedL).length, fresh = !S.welcomed && !Object.keys(S.les).length;
-  let h = `<div class="top"><div class="brand"><span class="ar" lang="ota">ت</span>{{APP_NAME}}</div><div class="streak">${streakTxt()}</div>${hdr}</div>`;
+  let h = `<div class="top"><div class="brand"><span class="ar" lang="ota">ت</span>{{APP_NAME}}</div><div class="streak">${streakTxt()}</div>${hdr}</div>` + recoveryCard(true);
   if (fresh) h += `<section class="welcome askl"><b>Hoş geldin!</b><p>Burada Osmanlı Türkçesini, yani Türkçenin Arap harfleriyle yazılan eski hâlini okumayı öğreneceksin: önce harfler, sonra okuma; yazım kuralları ve yazı türleri ileri seviyededir.</p>
     <div class="askq"><span class="ar" lang="ota">ا ب ت</span><b>Osmanlıca harfleri biliyor musun?</b></div>
     <div class="askb"><button class="btn primary" id="wStart"><b>Hayır</b><small>Harflerden başlayayım</small></button><button class="btn" id="wKnow"><b>Evet</b><small>Doğrudan okumaya geçeyim</small></button></div></section>`;
@@ -443,7 +456,7 @@ function lessonsView() {
   const ty = $("#tourYes"); if (ty) ty.onclick = () => startTour(0);
   const tn = $("#tourNo"); if (tn) tn.onclick = () => { S.tour = 1; save(); render(); };
   app.querySelectorAll("details.fold").forEach(d => d.addEventListener("toggle", () => { if (d.open) folds.add(d.dataset.f); else folds.delete(d.dataset.f); }));
-  bindNudge(render);
+  bindNudge(render); bindRecovery();
   const ws = $("#wStart"); if (ws) ws.onclick = () => { S.welcomed = 1; save(); goLesson(0); };
   const wk = $("#wKnow"); if (wk) wk.onclick = () => { knowLetters(); checkBadges(); toast("Harf dersleri tamam sayıldı. Okuma bölümü açıldı."); render(); };
   app.querySelectorAll("[data-les]").forEach(b => b.onclick = () => {
@@ -756,6 +769,61 @@ function importText(t) {
   if (!o || o.app !== "tilmiz-osmanlica" || !o.S || typeof o.S !== "object") return "Bu dosya Tilmiz Osmanlıca yedeği değil.";
   S = normalize(o.S); save(); applyTheme(); return null;
 }
+// Eski adresten kurtarma (20 Ara taşıması; Tilmiz Arapça'daki kurtar.html yolunun uyarlaması): 0.4.0/0.4.1'den doğrudan
+// yeni adrese geçenin Android yedeği yok, eski kaydı mihenklabs.github.io kökeninde kalır. "Eski ilerlememi geri getir" aynı
+// sekmede eski adresin kurtar.html sayfasına gider; o sayfa kaydı bu tarafın ürettiği tek kullanımlık anahtarla AES-GCM ile
+// şifreleyip #geri-<paket> ile geri yollar (gizli iframe yolu depolama bölümlemesi yüzünden güvenilir değil). Anahtar 5 dakika geçerli.
+const REC_NEW = "https://tilmiz-osmanlica.github.io", REC_OLD = "https://mihenklabs.github.io", REC_PAGE = REC_OLD + "/tilmiz-osmanlica/kurtar.html";
+const REC_KEY = KEY + "-return-key", REC_TTL = 300000;
+const recOn = () => location.origin === REC_NEW || !!window.__recTest;
+const hasProgress = o => !!o && ["les", "log", "p"].some(k => Object.keys(obj(o[k])).length > 0);
+function recoveryCard(main) {
+  if (!recOn() || (main && !localEmpty())) return "";
+  return `<section class="nudge" id="recCard"><b>Güncellemeden sonra ilerlemen görünmüyor mu?</b><p>Eski adresteki kaydını bu cihazda arayacağız. Burada da ilerleme varsa önce sana soracağız.</p><button class="btn" id="findOld">Eski ilerlememi geri getir</button></section>`;
+}
+function bindRecovery() { const b = $("#findOld"); if (b) b.onclick = () => { try { location.replace(recoveryURL()); } catch (e) { toast("Aktarım başlatılamadı."); } }; }
+function recoveryURL() {
+  const secret = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  localStorage.setItem(REC_KEY, JSON.stringify({ secret, time: Date.now() }));
+  return REC_PAGE + "#don-" + secret;
+}
+async function receiveTransfer(packet) {
+  let pending = null;
+  try { pending = JSON.parse(localStorage.getItem(REC_KEY)); } catch (e) {}
+  try { localStorage.removeItem(REC_KEY); } catch (e) {}
+  if (!pending || !pending.secret || Date.now() - pending.time > REC_TTL) { toast("Aktarımın süresi doldu. “Eski ilerlememi geri getir”e yeniden bas; eski kayıt korunuyor."); return "expired"; }
+  if (packet === "empty") { toast("Eski adreste bu tarayıcıda kayıt bulunamadı. Uygulamayı kullandığın tarayıcıda dene."); return "empty"; }
+  let raw;
+  try {
+    const bytes = v => Uint8Array.from(atob(v), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey("raw", bytes(pending.secret), "AES-GCM", false, ["decrypt"]);
+    const p = bytes(decodeURIComponent(packet).replace(/-/g, "+").replace(/_/g, "/"));
+    raw = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: p.slice(0, 12) }, key, p.slice(12)));
+  } catch (e) { toast("Aktarım verisi doğrulanamadı. Eski kayıt korunuyor."); return "bad"; }
+  return applyOldRecord(raw);
+}
+function applyOldRecord(raw) {
+  let data; try { data = JSON.parse(raw); } catch (e) { data = null; }
+  if (!hasProgress(data)) { toast("Eski kayıtta ilerleme bulunamadı. Şimdiki kayıt değiştirilmedi."); return "none"; }
+  const sum = o => Object.values(obj(o.les)).filter(x => x && x.ok).length + " ders, " + Object.keys(obj(o.log)).length + " çalışma günü";
+  const before = localStorage.getItem(KEY);
+  if (!localEmpty() || loadErr) {
+    if (!confirm("Eski kayıt: " + sum(data) + "\nŞimdiki kayıt: " + sum(S) + "\n\nEski kayıt şimdikinin yerini alacak; kayıtlar birleştirilmez. Şimdiki kaydın bir kopyası bu cihazda saklanır. Devam edilsin mi?")) { toast("Şimdiki kayıt korundu."); return "kept"; }
+  }
+  try {
+    if (before) { const snap = KEY + "-aktarim-oncesi-" + Date.now(); localStorage.setItem(snap, before); if (localStorage.getItem(snap) !== before) throw Error(); }
+    S = normalize(data); save(); if (saveFailed) throw Error();
+  } catch (e) { if (before) try { localStorage.setItem(KEY, before); S = normalize(JSON.parse(before)); } catch (x) {} toast("Kayıt cihazda saklanamadı. Eski kayıt korunuyor."); return "fail"; }
+  applyTheme(); checkBadges(); toast("Eski ilerlemen geri yüklendi."); lv = { mode: "list" }; render();
+  return "ok";
+}
+function handleTransferReturn() {
+  if (!recOn() || !location.hash.startsWith("#geri-")) return false;
+  const packet = location.hash.slice(6);
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  window.__recDone = receiveTransfer(packet);
+  return true;
+}
 // Basılı tutunca çalışan düğme (yanlışlıkla basılmasın): doluş çubuğu ms boyunca dolar, erken bırakınca iptal. Klavyede Enter/boşluk basılı tutulur.
 function holdButton(b, ms, done) {
   if (!b) return;
@@ -778,7 +846,7 @@ function settings() {
   ${remCard()}
   <div class="set"><h3>Ses efektleri ve titreşim</h3>${pills("fx", [[true, "Ses efektleri açık"], [false, "Kapalı"]])}<div style="height:8px"></div>${pills("hap", [[true, "Titreşim açık"], [false, "Kapalı"]])}</div>
   <div class="set"><h3>Görünüm</h3>${pills("theme", [["auto", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]])}</div>
-  <div class="set"><h3>Yedekle ve geri yükle</h3><p>İlerlemen yalnızca bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.${natPortOn() ? " Play uygulaması ilerlemenin bir kopyasını ayrıca kendi içinde saklar; tarayıcı verisi silinirse açılışta kendiliğinden geri yükler." : ""}</p><p class="note mut">Kayıt boyutu: ${Math.ceil(saveSize() / 1024)} KB (bu sitedeki bütün Tilmiz uygulamaları: ${Math.ceil(originSize() / 1024)} KB).</p>
+  ${recoveryCard(false)}<div class="set"><h3>Yedekle ve geri yükle</h3><p>İlerlemen yalnızca bu cihazda saklanır. Telefon değiştirirken yedek dosyası alıp yeni cihazda geri yükleyebilirsin.${natPortOn() ? " Play uygulaması ilerlemenin bir kopyasını ayrıca kendi içinde saklar; tarayıcı verisi silinirse açılışta kendiliğinden geri yükler." : ""}</p><p class="note mut">Kayıt boyutu: ${Math.ceil(saveSize() / 1024)} KB (bu sitedeki bütün Tilmiz uygulamaları: ${Math.ceil(originSize() / 1024)} KB).</p>
     <div class="row"><button class="btn" id="bkSave">Yedek dosyası al</button><label class="btn" for="bkFile">Yedeği geri yükle</label><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
     <details class="bkp"><summary>Metin olarak kopyala / yapıştır</summary><textarea id="bkTxt" rows="4" spellcheck="false"></textarea><div class="row"><button class="btn" id="bkCopy">Yedeği göster</button><button class="btn" id="bkPaste">Yapıştırılanı yükle</button></div></details></div>
   <div class="set"><h3>Sıfırla</h3><p>Bütün ilerlemeyi siler. Geri alınamaz; önce yedek almanı öneririz.</p><button class="btn danger hold" id="reset"><i class="holdbar"></i><span>Sıfırlamak için basılı tut</span></button></div>
@@ -793,7 +861,7 @@ function settings() {
   const sk = $("#setKnow"); if (sk) sk.onclick = () => { if (!confirm("Bütün harf dersleri bitmiş sayılsın mı?")) return; knowLetters(); checkBadges(); toast("Harf dersleri tamam sayıldı."); settings(); };
   $("#setBack").onclick = () => { if (history.length > 1) history.back(); else nav("dersler"); };
   app.querySelectorAll("[data-set]").forEach(b => b.onclick = () => { const raw = b.dataset.v, v = raw === "true" ? true : raw === "false" ? false : isNaN(+raw) ? raw : +raw; S.set[b.dataset.set] = v; save(); applyTheme(); if (/^rem/.test(b.dataset.set)) schedulePlan(); settings(); });
-  bindRemCard();
+  bindRemCard(); bindRecovery();
   const tr = $("#tourAgain"); if (tr) tr.onclick = () => { nav("dersler"); setTimeout(() => startTour(0), 200); };
   $("#bkSave").onclick = () => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], { type: "application/json" })); a.download = "tilmiz-osmanlica-yedek-" + dayStr() + ".json"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Yedek dosyası indirildi."); } catch (e) { toast("Dosya kaydedilemedi; metin olarak kopyalayabilirsin."); } };
   $("#bkFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const err = importText(String(r.result)); toast(err || "Yedek geri yüklendi."); if (!err) settings(); }; r.readAsText(f); };
@@ -887,6 +955,10 @@ app.addEventListener("click", e => {
 checkBadges();
 applyTheme();
 route();
+handleTransferReturn(); // eski adresten şifreli dönüş (#geri-…)
+addEventListener("hashchange", handleTransferReturn);
+// Süresi geçmiş aktarım anahtarı bırakılmaz
+try { const p = JSON.parse(localStorage.getItem(REC_KEY)); if (p && Date.now() - p.time > REC_TTL && !location.hash.startsWith("#geri-")) localStorage.removeItem(REC_KEY); } catch (e) {}
 // İlk açılışta tek tanıtım: ekranda ne nerede (kullanıcı kararı, 15 Aralık: tam ekran tanıtım sayfaları kaldırıldı)
 // Tanıtım turu kendiliğinden açılmaz (O5): ilk ders bitince Dersler ekranında isteğe bağlı sunulur
 // O2: yarım kalan ders alıştırması varsa (son 7 gün) açılışta doğrudan oraya dönülür

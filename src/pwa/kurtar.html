@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>{{APP_NAME}} | İlerleme kurtarma</title>
+<style>body{max-width:38rem;margin:6vh auto;padding:1.25rem;font:17px/1.55 system-ui,sans-serif;color:#3a1c1a;background:#f3efe8}h1{line-height:1.2}article{padding:1rem;background:#fff;border-radius:14px;margin:1rem 0}a{color:#5a2a27}article a{display:block;background:#5a2a27;color:#fff;padding:.75rem;border-radius:8px;text-align:center;text-decoration:none;margin-top:.6rem}</style>
+<main><strong>{{APP_NAME}}</strong><h1>İlerleme kurtarma</h1>
+<p id="source"></p><p>Kayıtlar bu cihazda kalır; hiçbir sunucuya gönderilmez. Uygulamadan başlatılan aktarımda eski kayıt şifrelenip yalnızca yeni adrese iletilir.</p>
+<section id="results"></section>
+<p id="help"></p>
+<h2>Elle geri yükleme</h2><p>Kaydı “Yedeği indir” ile dosya olarak al. Uygulamada <b>Ayarlar → Yedeği geri yükle</b> ile bu dosyayı seç. Yükleme şimdiki kaydın yerine geçer; uygulamada da ilerlemen varsa önce onun yedeğini al.</p>
+<p>Uygulamayı kaldırma, tarayıcı verilerini temizleme. Yedek dosyanı başkalarıyla paylaşma.</p></main>
+<script>
+const key='tilmiz-osmanlica-v1', target='https://tilmiz-osmanlica.github.io', out=document.querySelector('#results'), help=document.querySelector('#help');
+const old=location.hostname==='mihenklabs.github.io';
+document.querySelector('#source').textContent=old?'Eski uygulama adresi':'Yeni uygulama adresi';
+// Yeni adresin ürettiği tek kullanımlık anahtarla (AES-GCM, 32 bayt) şifreli paket: [12 bayt iv][şifreli metin], base64url
+async function returnPacket(secret,raw){
+ if(!raw)return 'empty';
+ const bytes=Uint8Array.from(atob(secret),c=>c.charCodeAt(0));
+ if(bytes.length!==32)throw Error('anahtar');
+ const aes=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const enc=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,new TextEncoder().encode(raw)));
+ const packet=new Uint8Array(12+enc.length);packet.set(iv);packet.set(enc,12);
+ let bin='';for(let i=0;i<packet.length;i+=8192)bin+=String.fromCharCode(...packet.subarray(i,i+8192));
+ if(bin.length>1450000)throw Error('boyut');
+ return btoa(bin).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+if(old && top===self && location.hash.startsWith('#don-')){
+ const secret=location.hash.slice(5);
+ history.replaceState(null,'',location.pathname);
+ document.querySelector('main').textContent='Eski ilerlemen aranıyor…';
+ Promise.resolve().then(()=>returnPacket(secret,localStorage.getItem(key)))
+  .then(p=>location.replace(target+'/#geri-'+p))
+  .catch(()=>{document.querySelector('main').textContent='Aktarım yapılamadı. Eski kayıt korunuyor. Uygulamaya dönüp yeniden dene.'});
+}else{
+ try{
+  const keys=[key,...Object.keys(localStorage).filter(k=>k.startsWith(key+'-okunamadi-')||k.startsWith(key+'-aktarim-oncesi-'))];
+  for(const k of keys){
+   const raw=localStorage.getItem(k);if(!raw)continue;
+   const card=document.createElement('article'),link=document.createElement('a');
+   let valid=false,body=raw;
+   card.textContent=k===key?'Ana kayıt':k.includes('-aktarim-oncesi-')?'Aktarım öncesi kopya':'Ayrı saklanan kayıt';
+   try{
+    const S=JSON.parse(raw);
+    if(S&&typeof S==='object'&&!Array.isArray(S)&&(S.les||S.p)&&typeof (S.les||S.p)==='object'){
+     valid=true;
+     card.textContent+=' · '+Object.values(S.les||{}).filter(x=>x&&x.ok).length+' ders · '+Object.keys(S.log||{}).length+' çalışma günü';
+     body=JSON.stringify({app:'tilmiz-osmanlica',v:3,at:new Date().toISOString(),S});
+    }
+   }catch{}
+   if(!valid)card.textContent+=' · Okunamadı; bu dosyayı doğrudan yükleme.';
+   link.href=URL.createObjectURL(new Blob([body],{type:'application/json'}));
+   link.download='tilmiz-osmanlica-'+(old?'eski':'yeni')+'-'+Date.now()+'-'+out.childElementCount+(valid?'.json':'.txt');
+   link.textContent=valid?'Yedeği indir':'Ham kopyayı sakla';
+   card.append(link);out.append(card);
+  }
+  if(!out.childElementCount)help.textContent='Burada kayıt bulunamadı. Uygulamayı kullandığın telefonda, aynı tarayıcıda dene. ';
+ }catch{help.textContent='Tarayıcı depolamasına erişilemedi. Normal (gizli olmayan) sekmede yeniden dene. '}
+ const other=document.createElement('a');
+ other.href=old?target+'/kurtar.html':'https://mihenklabs.github.io/tilmiz-osmanlica/kurtar.html';
+ other.textContent=old?'Yeni adresi kontrol et':'Eski adresi kontrol et';
+ help.append(other);
+}
+</script></html>

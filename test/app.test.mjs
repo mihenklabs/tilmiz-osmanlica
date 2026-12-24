@@ -485,3 +485,40 @@ test("ortak Gelişim tablosu (src/progress.js): veri katmanı DOM'suz, ustalık 
   const html = ctx.P.render(rows, { fold: (id, sum, body) => `<details data-f="${id}"><summary>${sum}</summary>${body}</details>`, esc: x => String(x) });
   assert.match(html, /1\/2<\/span> ders tamamlandı · 1 atlandı/);
 });
+
+// CLASH (Tilmiz Tecvid ile aynı ilke): bütün banka taranır; hiçbir soruda doğru sayılabilecek bir cevap yanlış şık olmaz.
+// KABUL: üretim kodundan (READS/clash) bağımsız, elle yazılmış ve veriden ayrı hesaplanan kabul edilebilir okunuşlar.
+const KABUL = { "âlim": ["âlem"], "âlem": ["âlim"], "kavm": ["kum"], "kum": ["kavm"], "âlet": ["alt"], "alt": ["âlet"], "mühür": ["mihr"], "mihr": ["mühür"] };
+test("şıklar: eş anlam ve kapsama yok (CLASH); aynı yazılışın başka okunuşu yanlış şık olmaz (KABUL, bütün banka)", () => {
+  const pl = s => s.toLocaleLowerCase("tr").replace(/[.,!?؟:;«»“”"()…]+/g, "").replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u").replace(/-/g, "");
+  const reads = new Map(), add = (o, r) => { o = o.replace(/[.,!?؟:;«»“”"()…]+/g, ""); if (!reads.has(o)) reads.set(o, new Set()); reads.get(o).add(pl(r)); };
+  for (const x of W.concat(readData("dict"))) add(x[0], x[1]);
+  for (const s of readData("sentences").concat(readData("texts").flatMap(t => t.s))) { const o = s[0].split(/\s+/), r = s[1].split(/\s+/); if (o.length === r.length) o.forEach((x, i) => add(x, r[i])); }
+  const les = {}; for (const L of LES) les[L.id] = { n: 1, ok: 1 };
+  const a = openApp({ state: { v: 3, welcomed: 1, tour: 1, set: {}, les, log: {} } });
+  const qs = a.ev(`(() => { const out = [], add = (q, src) => q && q.opts && out.push({ src, show: q.show || "", q: q.q, ok: q.opts.find(o => o.ok).h, wrong: q.opts.filter(o => !o.ok).map(o => o.h), n: q.opts.length });
+    for (let i = 0; i < W.length; i++) for (let k = 0; k < 4; k++) add(wordQ(i), "kelime");
+    for (const x of POOL_S) for (let k = 0; k < 2; k++) add(sentQ(x), "cümle");
+    for (const L of LES) for (const u of lessonUnits(L)) for (let k = 0; k < 6; k++) add(u.gen(), L.id);
+    for (const m of TR_MODES) if (m.ok(ALF.length)) for (let k = 0; k < 200; k++) add(m.gen(ALF.length), m.id);
+    for (const i of SPELLABLE) add(spellQ(i), "yazım");
+    return out; })()`);
+  assert.ok(qs.length > 3000, "banka tarandı: " + qs.length);
+  const bad = new Set();
+  for (const q of qs) {
+    if (q.n < 2) bad.add(q.src + " tek şık: " + q.q);
+    for (const w of q.wrong) {
+      if (a.ev(`clash(${JSON.stringify(q.ok)}, ${JSON.stringify(w)}, ${JSON.stringify(q.show)})`)) bad.add(q.src + " çakışan şık: " + q.ok + " / " + w);
+      if ((KABUL[pl(q.ok)] || KABUL[q.ok] || []).some(x => pl(x) === pl(w))) bad.add(q.src + " KABUL: " + q.ok + " / " + w);
+      // tek kelimelik okuma: gösterilen yazılışın veriden bilinen başka okunuşu
+      const rs = reads.get(q.show.replace(/[.,!?؟:;«»“”"()…]+/g, ""));
+      if (rs && /okunur/.test(q.q) && pl(w) !== pl(q.ok) && rs.has(pl(w))) bad.add(q.src + " başka okunuş: " + q.show + " " + q.ok + " / " + w);
+      // cümle: değişen kelime o yazılışın başka okunuşu olmamalı
+      if (q.src === "cümle") { const o = q.show.split(/\s+/), r = q.ok.split(" "), x = w.split(" "); r.forEach((t, i) => { if (t !== x[i]) { const s = reads.get((o[i] || "").replace(/[.,!?؟:;«»“”"()…]+/g, "")); if (s && s.has(pl(x[i]))) bad.add("cümle başka okunuş: " + o[i] + " " + t + " / " + x[i]); } }); }
+    }
+  }
+  assert.deepEqual([...bad].slice(0, 20), []);
+  // kural, en az bir çakışmayı gerçekten eler (veride عالم âlim/âlem var)
+  assert.equal(a.ev(`clash("âlim", "âlem", "عالم")`), true);
+  assert.equal(a.ev(`clash("âlim", "âlün", "عالم")`), false);
+});

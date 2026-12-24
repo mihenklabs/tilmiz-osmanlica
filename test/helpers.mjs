@@ -19,13 +19,13 @@ export const KEY = "tilmiz-osmanlica-v1";
  * Uygulamayı açar. state verilirse localStorage'a önceden yazılır; confirm her zaman `confirmAnswer` döner.
  * Dönen nesne: { window, document, errors, $, $$, ev(kod), click(seçici), go(sekme), text(), state() }
  */
-export function openApp({ state, hash = "", confirmAnswer = true, beforeParse } = {}) {
+export function openApp({ state, hash = "", confirmAnswer = true, beforeParse, url = "https://osmanlica.test/" } = {}) {
   const errors = [];
   const vc = new VirtualConsole();
   vc.on("jsdomError", e => errors.push(String(e && (e.stack || e.message) || e)));
   vc.on("error", (...a) => errors.push(a.map(String).join(" ")));
   const dom = new JSDOM(standaloneHtml(), {
-    url: "https://osmanlica.test/" + (hash ? "#" + hash : ""),
+    url: url + (hash ? "#" + hash : ""),
     runScripts: "dangerously",
     pretendToBeVisual: true,
     virtualConsole: vc,
