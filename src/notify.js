@@ -176,6 +176,7 @@ const localEmpty = () => !Object.keys(S.les).length && !Object.keys(S.log).lengt
 function natBackupMsg(d) {
   if (!d || d.type !== "backup") return false;
   if (!d.data || !localEmpty()) return true;
+  if (S.nbReset) { natBackup(true, true); return true; } // bilerek sıfırlandı: eski yedek yüklenmez, boş kayıt yedeğe yazılır
   try {
     const o = JSON.parse(d.data), st = (o && o.S) || {};
     if (o.app !== "tilmiz-osmanlica" || (!Object.keys(st.les || {}).length && !Object.keys(st.log || {}).length)) return true;
@@ -201,7 +202,7 @@ window.addEventListener("message", e => {
   natPort = e.ports[0];
   natPort.onmessage = m => {
     if (m.data === "tilmiz-native-hello") { sendPlan(); if (view === "ayarlar") settings(); return; }
-    try { const d = JSON.parse(m.data); if (d.type === "shown") remShown(d.tag, d.at); else if (!natBackupMsg(d)) { natCapsMsg(d); if (d.type === "caps" && !localEmpty()) natBackup(true); } } catch (x) {}
+    try { const d = JSON.parse(m.data); if (d.type === "shown") remShown(d.tag, d.at); else if (!natBackupMsg(d)) { natCapsMsg(d); if (d.type === "caps") natBackup(true, !!S.nbReset && localEmpty()); } } catch (x) {}
   };
   sendPlan();
   if (view === "ayarlar") settings();

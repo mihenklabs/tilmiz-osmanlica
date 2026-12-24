@@ -778,7 +778,7 @@ const REC_KEY = KEY + "-return-key", REC_TTL = 300000;
 const recOn = () => location.origin === REC_NEW || !!window.__recTest;
 const hasProgress = o => !!o && ["les", "log", "p"].some(k => Object.keys(obj(o[k])).length > 0);
 function recoveryCard(main) {
-  if (!recOn() || (main && !localEmpty())) return "";
+  if (!recOn() || (main && (!localEmpty() || S.nbReset))) return "";
   return `<section class="nudge" id="recCard"><b>Güncellemeden sonra ilerlemen görünmüyor mu?</b><p>Eski adresteki kaydını bu cihazda arayacağız. Burada da ilerleme varsa önce sana soracağız.</p><button class="btn" id="findOld">Eski ilerlememi geri getir</button></section>`;
 }
 function bindRecovery() { const b = $("#findOld"); if (b) b.onclick = () => { try { location.replace(recoveryURL()); } catch (e) { toast("Aktarım başlatılamadı."); } }; }
@@ -824,6 +824,9 @@ function handleTransferReturn() {
   window.__recDone = receiveTransfer(packet);
   return true;
 }
+// Sıfırlama: S.nbReset bilerek sıfırlandığını kalıcı olarak işaretler. Android köprüsü o an kapalıysa yedek dolu kalır; sonraki açılışta
+// gelen eski yedek yüklenmez ve boş kayıt yedeğe gönderilir (notify.js). Yedek gönderme/geri yükleme eşzamanlıdır, araya giremez.
+function doReset() { S = Object.assign(DEF(), { nbReset: 1 }); save(); try { natBackup(true, true); } catch (e) {} applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); }
 // Basılı tutunca çalışan düğme (yanlışlıkla basılmasın): doluş çubuğu ms boyunca dolar, erken bırakınca iptal. Klavyede Enter/boşluk basılı tutulur.
 function holdButton(b, ms, done) {
   if (!b) return;
@@ -867,7 +870,7 @@ function settings() {
   $("#bkFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const err = importText(String(r.result)); toast(err || "Yedek geri yüklendi."); if (!err) settings(); }; r.readAsText(f); };
   $("#bkCopy").onclick = () => { $("#bkTxt").value = exportText(); $("#bkTxt").select(); };
   $("#bkPaste").onclick = () => { const err = importText($("#bkTxt").value.trim()); toast(err || "Yedek geri yüklendi."); if (!err) settings(); };
-  holdButton($("#reset"), 2000, () => { S = DEF(); save(); try { natBackup(true, true); } catch (e) {} applyTheme(); toast("İlerleme sıfırlandı."); lv = { mode: "list" }; nav("dersler"); });
+  holdButton($("#reset"), 2000, doReset);
 }
 function applyTheme() {
   const t = S.set.theme, de = document.documentElement; if (t === "light" || t === "dark") de.dataset.theme = t; else delete de.dataset.theme;

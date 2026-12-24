@@ -522,3 +522,20 @@ test("şıklar: eş anlam ve kapsama yok (CLASH); aynı yazılışın başka oku
   assert.equal(a.ev(`clash("âlim", "âlem", "عالم")`), true);
   assert.equal(a.ev(`clash("âlim", "âlün", "عالم")`), false);
 });
+
+test("sıfırlama: Android köprüsü kapalıyken sıfırlanırsa sonraki açılışta eski yedek geri yüklenmez, yedek de boşaltılır; yedek eşzamanlı (yarış yok)", () => {
+  const LESd = readData("lessons"), full = { v: 3, welcomed: 1, tour: 1, set: {}, les: { [LESd[0].id]: { ok: 1, n: 1 } }, log: { "2026-12-01": { a: 5, c: 4 } } };
+  const data = JSON.stringify({ app: "tilmiz-osmanlica", v: 3, S: full });
+  const a = openApp({ state: full });
+  a.ev(`natPort = null; doReset()`); // basılı tutunca çalışan sıfırlama; Android köprüsü o an kapalı
+  const st = a.state(); a.window.close();
+  const b = openApp({ state: st });
+  b.ev(`window.__sent = []; natPort = { postMessage: m => /tilmiz-backup/.test(m) && window.__sent.push(JSON.parse(m)) }`);
+  b.ev(`natCapsMsg({ type: "caps", backup: 1 })`);
+  b.ev(`natBackupMsg(${JSON.stringify({ type: "backup", t: 1, data })})`);
+  assert.equal(b.state().les[LESd[0].id], undefined, "eski ilerleme geri gelmedi");
+  assert.equal(b.ev("window.__sent.length"), 1, "boş kayıt yedeğe gönderildi");
+  assert.equal(Object.keys(JSON.parse(b.ev("window.__sent[0].data")).S.les).length, 0);
+  // gönderme ve geri yükleme eşzamanlıdır: arada sıfırlama işlenemez
+  assert.equal(b.ev("natBackup.constructor.name"), "Function"); assert.equal(b.ev("natBackupMsg.constructor.name"), "Function");
+});
